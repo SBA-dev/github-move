@@ -1601,3 +1601,10 @@ button.lecon-du-parcours[data-etat="prochaine"] { border-color: var(--principale
   from { transform: translateY(100%); }
   to { transform: translateY(0); }
 }
+
+/* Pendant une question, le personnage guide se pose par-dessus la zone de parole : son apparition ou sa disparition ne déplace ni l'exercice ni « Réécouter ».
+   Tant qu'il est là, la zone garde la hauteur qu'elle avait : la bulle de sa parole prend la place de la consigne sans la changer. */
+.guide-et-parole[data-en-question] { position: relative; flex-wrap: nowrap; }
+.guide-et-parole[data-en-question] .personnage-guide-et-sa-scene { display: block; position: absolute; top: 50%; left: 0; z-index: 1; width: 44px; transform: translateY(-50%); pointer-events: none; }
+.guide-et-parole[data-en-question] .personnage-guide { width: 100%; }
+.guide-et-parole[data-en-question]:has(.personnage-guide-et-sa-scene) .parole-et-reecouter { padding-inline-start: 52px; }

@@ -48,6 +48,7 @@ import { useGardeDuRetour } from "../navigation.ts";
 import { useDeroulementDeSeance } from "./useDeroulementDeSeance.ts";
 import { usePauseDeLaSeance } from "./usePauseDeLaSeance.ts";
 import { reecouterEstActif } from "./reecouter-actif.ts";
+import { useHauteurTenue } from "./useHauteurTenue.ts";
 import { useLecon } from "./useLecon.ts";
 import { useSceneDeReponseFausse } from "./useSceneDeReponseFausse.ts";
 
@@ -222,6 +223,7 @@ function SeanceEnCours(
   const laBulleNeGardeQueLaQuestion = !personnageParle && (consigne !== undefined || paroleEstUneQuestion);
   const questionDansLaBulle = personnageParle ? undefined : questionAfficheeDansLaBulle(deroulement.parole, exerciceDeLaLecon, schema?.enonce);
   const texteDeLaBulle = laBulleNeGardeQueLaQuestion ? questionDansLaBulle : deroulement.parole?.texte;
+  const { zone: zoneDeParole, hauteurTenue } = useHauteurTenue(dansUneQuestion && personnageMontre && !celebrationDeLUnivers);
   const reecouterInactif = !reecouterEstActif({
     figee: figee !== undefined,
     presentationEnCours: deroulement.presentationEnCours,
@@ -315,7 +317,12 @@ function SeanceEnCours(
                   </>
                 )
                 : (
-                  <div className="guide-et-parole">
+                  <div
+                    className="guide-et-parole"
+                    data-en-question={dansUneQuestion || undefined}
+                    ref={zoneDeParole}
+                    style={{ height: hauteurTenue }}
+                  >
                     {personnageMontre && !celebrationDeLUnivers && (
                       <PersonnageGuideEtSaScene univers={univers} humeur={deroulement.humeur} reponseFausse={reponseFausse} />
                     )}
