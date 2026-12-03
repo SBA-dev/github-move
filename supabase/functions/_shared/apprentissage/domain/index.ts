@@ -33,7 +33,8 @@ export {
   TestDeDepartIncoherent,
   TestDeDepartNonFini,
 } from "./erreurs.ts";
-export { texteALireDeLEtape } from "./etape-de-lecon-lue.ts";
+export { parolesFixesDApprentissage } from "./paroles-fixes-d-apprentissage.ts";
+export { texteALireDeLEtape, texteDitDeLEtape } from "./etape-de-lecon-lue.ts";
 export { lectureDesChoix } from "./lecture-des-choix.ts";
 export {
   explicationDeLaReponse,
@@ -105,6 +106,7 @@ export { historiqueDeCalcul } from "./historique-de-calcul.ts";
 export { AdaptationDeLaDifficulte } from "./adaptation-de-la-difficulte.ts";
 export { NOMS_DES_COLONNES_A_L_ECRAN } from "./rangs-d-addition.ts";
 export {
+  etatDeLaVoixPourLaDictee,
   exerciceDemandeLeSon,
   LIBELLE_DU_BOUTON_ACTIVER_LE_SON,
   messageDeLaDicteeSansVoix,
@@ -179,3 +181,6 @@ export type { DefiTermineAEnregistrer } from "./defi-termine-a-enregistrer.ts";
 export { matiereReussieParLaSeance } from "./matiere-reussie-par-la-seance.ts";
 export { QuestionDHorloge } from "./question-d-horloge.ts";
 export type { ChampDeLHeure, HorlogeEnCours } from "./question-d-horloge.ts";
+export { motsDitsLentementDansLaLecon, textesDitsDansLaLecon } from "./textes-dits-dans-la-lecon.ts";
+export { textesDitsPendantLaDictee } from "./textes-dits-pendant-la-dictee.ts";
+export type { TextesDitsPendantLaDictee } from "./textes-dits-pendant-la-dictee.ts";

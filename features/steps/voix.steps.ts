@@ -1,10 +1,10 @@
-import { type BrowserContext, expect, type Page } from "@playwright/test";
+import { type BrowserContext, expect, type Page, test } from "@playwright/test";
 import type { Famille } from "../support/famille.ts";
 export { terminerLaLecture } from "../support/lecture-vocale.ts";
 import { terminerLaLecture } from "../support/lecture-vocale.ts";
 import { avecLesReglagesPrevus } from "../support/reglages-prevus.ts";
+import { DUREE_DU_MP3_DE_TEST_MS, installerLAudioDeTest, messageDeVoixIndisponible, repertoireDeTest } from "../support/voix-enregistree.ts";
 import {
-  bulle,
   commencerLaSeanceComplete,
   injecter,
   interceptertLaBibliotheque,
@@ -14,7 +14,7 @@ import {
 import { estSurUnProfilReel } from "./profil-reel.ts";
 import { choisirSonProfil, modifierLeProfil } from "./profils-enfants.steps.ts";
 import { allerALaQuestion, avancerJusquAuxChoix, bulleDeChoix, demarrer, textesDesChoix } from "./exercices-a-choix.steps.ts";
-import { After, Given, Then, When } from "./fixtures.ts";
+import { After, Given, litLesVraisMp3, Then, When } from "./fixtures.ts";
 
 // --- Préparation du scénario (avant l'ouverture de la page)
 
@@ -32,7 +32,7 @@ export type Scenario = {
   voixImposee: string | undefined;
   /** #79 : Léa relit la consigne pendant que Noisette lit la question ; `lotsAvant` = lectures déjà faites à ce moment-là. */
   relitPendantLaQuestion: { relue: boolean; lotsAvant: number | undefined } | undefined;
-  /** #7 : Léa réécoute la consigne d'ouverture pendant qu'elle est lue (« Réécouter », actif pendant la présentation, 79.12). */
+  /** #182 : la consigne d'ouverture est en train d'être lue quand Léa touche « Réécouter » : Léa n'attend pas la fin de la présentation. */
   reecouteLaConsigneDOuverture: boolean;
 };
 
@@ -100,6 +100,7 @@ export function installerLeFaux(config: ConfigurationDuFaux) {
     langue: string;
     pitch: number;
     rate: number;
+    nature: string | null;
   };
   const faux = {
     journal: [] as Entree[],
@@ -152,12 +153,13 @@ export function installerLeFaux(config: ConfigurationDuFaux) {
         langue: enonce.lang,
         pitch: enonce.pitch,
         rate: enonce.rate,
+        nature: document.querySelector('[data-testid="parole"]')?.getAttribute("data-nature") ?? null,
       });
       if (faux.bloque) setTimeout(() => enonce.onerror?.({ error: "not-allowed" }), 0);
     },
     cancel() {
       faux.actifs = [];
-      faux.journal.push({ type: "cancel", lot: faux.lot, texte: "", voix: null, voixLangue: null, langue: "", pitch: 0, rate: 0 });
+      faux.journal.push({ type: "cancel", lot: faux.lot, texte: "", voix: null, voixLangue: null, langue: "", pitch: 0, rate: 0, nature: null });
     },
     resume() {},
     pause() {},
@@ -270,6 +272,8 @@ export async function terminerLaLectureJusquACeQueSoitDit(page: Page, voulu: str
 export async function reappliquerLAppareil(page: Page) {
   const etat = scenario(page);
   await page.addInitScript(installerLeFaux, { voix: etat.voix, bloque: etat.bloque, absent: etat.absent });
+  // Paroles fixes et leçons d'un niveau fabriqués : le vrai répertoire et les vrais MP3 sont servis (aucune interception) ; seul le lecteur est journalisé.
+  if (litLesVraisMp3(test.info().tags)) await page.addInitScript(installerLAudioDeTest, { dureeMs: DUREE_DU_MP3_DE_TEST_MS });
   await page.addInitScript(
     ([cleSon, muet]) => {
       if (muet === "oui") localStorage.setItem(cleSon, "muet");
@@ -317,7 +321,7 @@ const TITRE_DE_LA_LECON_DE_TEST = "Écoute";
 const QUESTION_DE_LA_LECON_DE_TEST = "Combien font 1 + 2 ?";
 
 /** Une leçon de test d'un exercice bulles : sa consigne est lue au début de l'exercice, puis la question est posée. */
-function leconDeLaConsigne(consigne: string) {
+export function leconDeLaConsigne(consigne: string) {
   return leconDeTest("test-consigne", TITRE_DE_LA_LECON_DE_TEST, [{
     type: "bulles",
     titre: "Écoute",
@@ -328,23 +332,35 @@ function leconDeLaConsigne(consigne: string) {
 
 // Le nombre de lectures une fois la consigne lue.
 const lecturesApresLaConsigne = new WeakMap<Page, number>();
+// Le nombre de lots de parole juste avant que Léa touche « Réécouter ».
+const lotsAvantLeClicSurReecouter = new WeakMap<Page, number>();
 
-export function sansVoix(page: Page): boolean {
-  const { absent, muet } = scenario(page);
-  return absent || muet;
+function aUneVoixFrancaise(etat: Scenario): boolean {
+  return etat.voix.some(({ langue }) => langue.toLowerCase().startsWith("fr"));
 }
 
-async function ouvrirLaPageDeLaLeconDeTest(page: Page, etat: Scenario, consigne: string) {
+/** Story #182 : sans voix française ni phrase enregistrée dans le répertoire de test, rien ne peut être lu à voix haute. */
+function sansVoixPour(page: Page, etat: Scenario): boolean {
+  const sansPhraseEnregistree = repertoireDeTest(page)?.phrases.size === 0;
+  return etat.absent || etat.muet || (sansPhraseEnregistree && !aUneVoixFrancaise(etat));
+}
+
+export function sansVoix(page: Page): boolean {
+  return sansVoixPour(page, scenario(page));
+}
+
+export async function ouvrirLaPageDeLaLeconDeTest(page: Page, etat: Scenario, consigne: string) {
   await preparerLaPage(page, etat);
   await injecter(page, leconDeLaConsigne(consigne));
-  await interceptertLaBibliotheque(page);
+  // Scénarios @pwa : la leçon est déjà dans la bibliothèque publiée par le relais de test, et l'interception de page n'a pas sa place.
+  if (!test.info().tags.includes("@pwa")) await interceptertLaBibliotheque(page);
   await ouvrirLaPageDeLaLecon(page, TITRE_DE_LA_LECON_DE_TEST);
 }
 
-async function commencerLaSeanceDeTest(page: Page, etat: Scenario) {
+export async function commencerLaSeanceDeTest(page: Page, etat: Scenario) {
   const avant = (await journal(page)).lots;
   await commencerLaSeanceComplete(page);
-  if (!etat.absent && !etat.muet) await expect.poll(async () => (await journal(page)).lots).toBeGreaterThan(avant);
+  if (!sansVoixPour(page, etat)) await expect.poll(async () => (await journal(page)).lots).toBeGreaterThan(avant);
   lecturesApresLaConsigne.set(page, (await journal(page)).lots);
 }
 
@@ -354,6 +370,8 @@ export async function ouvrir(page: Page) {
   if (etat.ouvert) return;
   etat.ouvert = true;
   await ouvrirLaPageDeLaLeconDeTest(page, etat, etat.consigne.texte);
+  // Story #182 : le message de voix indisponible est déjà à l'écran quand la séance commence.
+  if (repertoireDeTest(page)?.messageDeVoixIndisponibleAVoirAvant) await expect(messageDeVoixIndisponible(page)).toHaveCount(1);
   await commencerLaSeanceDeTest(page, etat);
 }
 
@@ -412,7 +430,7 @@ export function normaliser(texte: string): string {
   return texte.replace(/\s+/g, " ").trim();
 }
 
-function messageDeVoixBloquee(page: Page) {
+export function messageDeVoixBloquee(page: Page) {
   return page.getByRole("status").filter({ hasText: "est bloquée par ce navigateur" });
 }
 
@@ -495,7 +513,6 @@ Given(/^le navigateur ne bloque plus la voix$/, async ({ page }) => {
 
 Given(/^Noisette est en train de lire la consigne « (.+) »$/, async ({ page }, texte: string) => {
   scenario(page).consigne.texte = texte;
-  scenario(page).reecouteLaConsigneDOuverture = true;
   await ouvrir(page);
   await attendreUneLecture(page);
   expect((await journal(page)).actifs).toBeGreaterThan(0);
@@ -533,37 +550,50 @@ When(/^la consigne suivante s'affiche$/, async ({ page }) => {
   const etat = scenario(page);
   const avant = (await journal(page)).speaks;
   await commencerLaSeanceDeTest(page, etat);
-  await expect.poll(async () => (await journal(page)).speaks).toBeGreaterThan(avant);
+  if (!sansVoix(page)) await expect.poll(async () => (await journal(page)).speaks).toBeGreaterThan(avant);
   await laisserPasserLeDelaiDeLecture(page);
 });
 
 When(/^Léa demande à réécouter la consigne$/, async ({ page }) => {
   await demarrer(page);
   const etat = scenario(page);
-  const relire = page.getByRole("button", { name: "Relire la consigne", exact: true });
+  // #183 : un seul bouton rond « Réécouter » remplace « Relire la consigne ».
+  const reecouter = page.getByRole("button", { name: "Réécouter", exact: true });
   if (etat.relitPendantLaQuestion) {
     await attendreUneLecture(page);
     await terminerLaLecture(page);
     // Le StrictMode du mode développement peut lire la consigne en deux lots : on attend la lecture de la question.
     await expect.poll(async () => (await journal(page)).lecture.texte).toContain("Combien font");
-    // 79.12 : pendant la présentation de l'exercice, relire la consigne est inactif.
-    await expect(relire).toHaveAttribute("aria-disabled", "true");
+    // 79.12 : pendant la présentation de l'exercice (lecture de la question), « Réécouter » est inactif.
+    await expect(reecouter).toHaveAttribute("aria-disabled", "true");
     // La présentation finie (les choix apparaissent), il devient actif.
     await avancerJusquAuxChoix(page);
-    await expect(relire).not.toHaveAttribute("aria-disabled", "true");
+    await expect(reecouter).not.toHaveAttribute("aria-disabled", "true");
     etat.relitPendantLaQuestion.relue = true;
     etat.relitPendantLaQuestion.lotsAvant = (await journal(page)).lots;
   }
-  // #7 : la consigne d'ouverture est réécoutée pendant sa lecture, avec « Réécouter » (« Relire la consigne » y est inactif).
-  const bouton = etat.reecouteLaConsigneDOuverture
-    ? page.getByRole("button", { name: "Réécouter", exact: true })
-    : relire;
-  await bouton.click();
+  // Toucher un bouton pendant une parole ne fait pas entendre « bouton touché » : Léa touche « Réécouter » quand le personnage guide
+  // a fini de présenter l'exercice (la consigne, puis l'indication qui la suit).
+  if (!etat.relitPendantLaQuestion && !etat.reecouteLaConsigneDOuverture && (await journal(page)).speaks > 0) {
+    let parolesVuesAvant = -1;
+    await expect.poll(async () => {
+      const { actifs, speaks } = await journal(page);
+      if (actifs > 0) await terminerLaLecture(page);
+      const silencieux = actifs === 0 && speaks === parolesVuesAvant;
+      parolesVuesAvant = actifs === 0 ? speaks : -1;
+      return silencieux;
+    }, { intervals: [300] }).toBe(true);
+  }
+  // Pendant la lecture de la consigne d'ouverture (#7), « Réécouter » relance la présentation ; ensuite il relit la consigne.
+  await expect(reecouter).not.toHaveAttribute("aria-disabled", "true");
+  lotsAvantLeClicSurReecouter.set(page, (await journal(page)).lots);
+  await reecouter.click();
 });
 
 When(/^Léa quitte l'écran de la consigne$/, async ({ page }) => {
-  await page.getByRole("banner").getByRole("button", { name: "Savanturier" }).click();
-  await expect(page).toHaveURL(/\/$/);
+  // #183 : pendant la séance, la barre du haut remplace l'en-tête. Avant toute réponse, Retour ramène à la page de la leçon.
+  await page.getByRole("button", { name: "Retour", exact: true }).click();
+  await expect(page).not.toHaveURL(/\/seance/);
 });
 
 When(/^Léa passe en Muet$/, async ({ page }) => {
@@ -656,12 +686,15 @@ Then(/^Léa n'entend plus Noisette$/, async ({ page }) => {
 });
 
 Then(/^la lecture reprend depuis le début de la consigne$/, async ({ page }) => {
-  await expect.poll(async () => (await journal(page)).lots).toBe((lecturesApresLaConsigne.get(page) ?? 1) + 1);
-  const { lecture } = await journal(page);
-  expect(lecture.texte).toBe(normaliser(scenario(page).consigne.texte));
+  // #183.13 : la présentation relancée peut ajouter des paroles après la consigne : on attend un lot postérieur au clic dont la première parole est la consigne.
+  const lotsAvant = lotsAvantLeClicSurReecouter.get(page) ?? lecturesApresLaConsigne.get(page) ?? 1;
+  await expect.poll(async () => {
+    const { lots, lecture } = await journal(page);
+    return lots > lotsAvant && lecture.enonces[0]?.texte === normaliser(scenario(page).consigne.texte);
+  }).toBe(true);
   // La reprise va jusqu'au bout : la consigne relue terminée, l'exercice s'ouvre sur sa question et ses choix.
   await terminerLaLecture(page);
-  await expect(bulle(page)).toContainText(QUESTION_DE_LA_LECON_DE_TEST);
+  await expect(page.getByTestId("exercice-en-cours")).toContainText(QUESTION_DE_LA_LECON_DE_TEST);
   await avancerJusquAuxChoix(page);
   for (const choix of ["1", "2", "3"]) await expect(bulleDeChoix(page, choix)).toBeVisible();
 });

@@ -5,7 +5,7 @@ import {
   indicationDuGeste,
   Reponse,
   type Seance,
-  texteALireDeLEtape,
+  texteDitDeLEtape,
 } from "@domain/apprentissage";
 import type { EtapeDeLecon, Lecon } from "@domain/catalogue";
 import type { EffetSonore } from "@domain/voix";
@@ -28,20 +28,20 @@ import { useAdditionPosee } from "./exercices/addition/useAdditionPosee.ts";
 import { useBattementDeLaFluence, useFluence } from "./exercices/fluence/useFluence.ts";
 import { type SuiteDuCalcul, useCalcul } from "./exercices/useCalcul.ts";
 import { seJoueCommeUneQuestionIllustree, useQuestionIllustree } from "./exercices/useQuestionIllustree.ts";
-import { paroleDeLaConsigneDHorloge, useHorloge } from "./exercices/horloge/useHorloge.ts";
+import { useHorloge } from "./exercices/horloge/useHorloge.ts";
 import { useDictee } from "./exercices/useDictee.ts";
 import { useEtiquettesAPlacer } from "./exercices/useEtiquettesAPlacer.ts";
 import { useMemorisation } from "./exercices/useMemorisation.ts";
 import { useQuestionFigee } from "./exercices/useQuestionFigee.ts";
 import { useQuestionsAChoix } from "./exercices/useQuestionsAChoix.ts";
 import { type SourceDuTemps, sourceDuTempsDuNavigateur } from "./source-du-temps.ts";
-import { type ParoleADire, usePersonnageQuiParle } from "./usePersonnageQuiParle.ts";
+import { estUneReactionDuPersonnageGuide, type ParoleADire, usePersonnageQuiParle } from "./usePersonnageQuiParle.ts";
 
 const PAUSE_ENTRE_DEUX_PAROLES_MS = 400;
 const PAUSE_AVEC_MOUVEMENTS_REDUITS_MS = 150;
 
 function paroleDeLEtape(etape: EtapeDeLecon): ParoleADire {
-  return { texte: etape.texte, aLire: texteALireDeLEtape(etape).join(" "), nature: "etape" };
+  return { texte: etape.texte, aLire: texteDitDeLEtape(etape), nature: "etape" };
 }
 
 /**
@@ -55,6 +55,7 @@ export function useDeroulementDeSeance(
   personnageGuide: PersonnageGuide,
   toutLireAVoixHaute: boolean,
   prenom: string,
+  attendreLaFinDeLaPause: () => Promise<void>,
   sourceDuTemps: SourceDuTemps = sourceDuTempsDuNavigateur,
 ) {
   const personnage = usePersonnageQuiParle(voix);
@@ -74,7 +75,7 @@ export function useDeroulementDeSeance(
     [],
   );
 
-  const reussite = useQuestionFigee(seance, personnage.paroleEntendue);
+  const reussite = useQuestionFigee(seance, personnage.paroleEntendue, attendreLaFinDeLaPause);
   const questions = useQuestionsAChoix({
     seance,
     lecon,
@@ -215,14 +216,6 @@ export function useDeroulementDeSeance(
     if (numero === sequence.current) await presenterLaQuestionDeLExercice(numero);
   }, [commencerLaPresentation, lireLaConsigneDeLExercice, presenterLaQuestionDeLExercice]);
 
-  /** Dit seulement la consigne : la question reste posée. Sans effet pendant la présentation de l'exercice. */
-  const relireLaConsigne = useCallback(() => {
-    const question = seance.questionDHorlogeEnCours();
-    const consigne = consigneDeLExercice();
-    if (consigne === undefined || presentationEnCours() || reussite.estFigee.current) return;
-    void dire(question ? paroleDeLaConsigneDHorloge(question) : { texte: consigne, nature: "consigne" });
-  }, [seance, consigneDeLExercice, presentationEnCours, reussite.estFigee, dire]);
-
   const direLeFait = useCallback((fait: FaitDeSeance): Promise<boolean> => {
     if (fait.type === "EtapesDeLeconFinies") {
       const invitation = inviterAJouerApresLesEtapes(hasardDuNavigateur);
@@ -339,17 +332,33 @@ export function useDeroulementDeSeance(
     if (monPlacement === dernierPlacement.current) await apresUnPlacement();
   }, [placerUneEtiquette, enchainerSurLExercice, apresUnPlacement]);
 
+  /** Relit la consigne, puis la question quand elle se relit par la lecture existante (choix, boîte, barres). */
+  const relireLaConsigneEtLaQuestion = useCallback(async (consigne: string) => {
+    const numero = ++sequence.current;
+    if (!(await dire({ texte: consigne, nature: "consigne" })) || numero !== sequence.current) return;
+    if (!relireLaPresentation()) relireLaQuestion();
+  }, [dire, relireLaPresentation, relireLaQuestion]);
+
+  const nature = personnage.parole?.nature;
+  /** Le personnage guide est montré à la place de la consigne tant qu'il dit autre chose que la consigne ou la question. */
+  const personnageGuideReagit = estUneReactionDuPersonnageGuide(nature) && (personnage.enParole || reussite.figee !== undefined);
+
   const reecouter = useCallback(() => {
     if (reussite.figee) return;
-    if (presentationEnCours() && personnage.parole?.nature === "consigne") {
+    if (presentationEnCours() && nature === "consigne") {
       void ouvrirLExercice(++sequence.current);
       return;
     }
-    if (personnage.parole?.nature === "question" && (relireLaPresentation() || relireLaQuestion())) return;
+    const consigne = consigneDeLExercice();
+    if (!personnageGuideReagit && consigne !== undefined) {
+      if (!presentationEnCours()) void relireLaConsigneEtLaQuestion(consigne);
+      return;
+    }
+    if (nature === "question" && (relireLaPresentation() || relireLaQuestion())) return;
     if (relireLeTexte() || memorisation.reecouter()) return;
     sequence.current++;
     relire();
-  }, [reussite.figee, presentationEnCours, ouvrirLExercice, personnage.parole, relireLaPresentation, relireLaQuestion, relireLeTexte, memorisation.reecouter, relire]);
+  }, [reussite.figee, presentationEnCours, ouvrirLExercice, nature, personnageGuideReagit, consigneDeLExercice, relireLaConsigneEtLaQuestion, relireLaPresentation, relireLaQuestion, relireLeTexte, memorisation.reecouter, relire]);
 
   const { parolesDeFin: parolesDeFinDeLaFluence, issueDuRecord } = fluence;
   /** Une fluence seule a déjà dit ses paroles de fin : elles sont reprises avec ce que la séance a fait gagner. Sans épisode ni quête accomplie, seuls les effets de la fin sont joués. */
@@ -382,7 +391,7 @@ export function useDeroulementDeSeance(
     faireSilence();
   }, [faireSilence, reussite.continuer]);
 
-  const { parole, rangDuMotPrononce, humeur } = personnage;
+  const { parole, rangDuMotPrononce, humeur, gesteMuet } = personnage;
   const { figee, avancementAnnonce } = reussite;
   const {
     choixVisiblesPour,
@@ -398,6 +407,7 @@ export function useDeroulementDeSeance(
     parole,
     rangDuMotPrononce,
     humeur,
+    gesteMuet,
     retour,
     figee,
     choixVisiblesPour,
@@ -446,7 +456,7 @@ export function useDeroulementDeSeance(
     jeNeSaisPasDeLAddition,
     demarrerLaFluence,
     relireLaPhrase,
-    relireLaConsigne,
+    personnageGuideReagit,
     presentationEnCours: presentationAffichee && presentationEnCours(),
     enfantAttendu: reussite.enfantAttendu,
     continuerApresLaReussite: reussite.continuer,

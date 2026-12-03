@@ -157,6 +157,26 @@ export async function ouvrirLaSeanceDirectement(page: Page, titre: string, posit
   await expect(recipient(page)).toBeVisible();
 }
 
+export function boutonRetour(page: Page) {
+  return page.getByRole("button", { name: "Retour", exact: true });
+}
+
+export function laPause(page: Page) {
+  return page.getByRole("dialog", { name: "On fait une pause ?" });
+}
+
+/**
+ * Léa quitte la séance par Retour (#183) : avant toute réponse Retour ramène à la page de la leçon ; à partir de la
+ * première réponse il ouvre la pause, où elle choisit « Retour à la leçon ». Le même geste sert aux deux cas.
+ */
+export async function quitterLaSeanceParRetour(page: Page) {
+  await boutonRetour(page).click();
+  const pause = laPause(page);
+  await expect.poll(async () => (await pause.isVisible()) || (await recipient(page).count()) === 0).toBe(true);
+  if (await pause.isVisible()) await pause.getByRole("button", { name: "Retour à la leçon", exact: true }).click();
+  await expect(recipient(page)).toHaveCount(0);
+}
+
 export async function commencerLaSeanceComplete(page: Page) {
   await page.getByRole("button", { name: "Leçon et tous les jeux", exact: true }).click();
   await expect(recipient(page)).toBeVisible();
@@ -249,6 +269,8 @@ Given(/^Léa a un profil enfant préparé de niveau (\S+) dans l'univers « (.+)
     !$testInfo.title.includes("sans profil réel au serveur") && !$testInfo.title.includes("profil de démonstration");
   // Story #163 : les étoiles et la tenue de Léa sont lues sur le serveur pour le seul scénario de la tenue portée dans la scène.
   const tenueDeLaScene = $tags.includes("@issue-163") && $testInfo.title.includes("porte la tenue choisie par Léa");
+  // Story #182 : la salutation avec le prénom se joue après « Qui joue ? », donc avec le vrai profil de Léa.
+  const salutAvecLePrenom = $tags.includes("@issue-182") && $testInfo.title.includes("prénom");
   // Story #26 : la bibliothèque de test des leçons des classes d'avant est servie avant l'accueil, qui la charge dès son ouverture.
   if ($tags.includes("@issue-26")) await servirLaBibliothequeDesClassesDAvant(page);
   // Story #99 : la bibliothèque de test du dessin du parcours (identifiants « e2e-99- »), servie de la même façon.
@@ -259,7 +281,9 @@ Given(/^Léa a un profil enfant préparé de niveau (\S+) dans l'univers « (.+)
   if (accueilSeul) await servirLaBibliothequeDeLAccueil(page);
   // Story #30 : les jours de séance sont lus sous RLS pour le vrai profil de Léa.
   // Story #96 : les écrans de l'enfant se jouent avec le vrai profil de Léa (parcours, médailles, séances, révision, épisode).
-  if ($tags.includes("@issue-99") || $tags.includes("@issue-97") || $tags.includes("@issue-96") || $tags.includes("@issue-24") || accueilSeul || tenueDeLaScene || $tags.includes("@issue-25") || $tags.includes("@issue-26") || $tags.includes("@issue-27") || $tags.includes("@issue-30") || cabaneSurLeServeur) {
+  if (salutAvecLePrenom || $tags.includes("@issue-99") || $tags.includes("@issue-97") || $tags.includes("@issue-96") || $tags.includes("@issue-24") || accueilSeul || tenueDeLaScene || $tags.includes("@issue-25") || $tags.includes("@issue-26") || $tags.includes("@issue-27") || $tags.includes("@issue-30") || cabaneSurLeServeur) {
+    // Le .feature de #182 ne dit pas que Paul est connecté : le vrai profil de Léa est créé pour lui.
+    if (salutAvecLePrenom) await famille.connecterSansEmail("tablette", "Paul");
     await jouerAvecLeProfilReel(famille, monde, page);
   }
 });
@@ -565,15 +589,18 @@ Then(/^Léa voit la page de la leçon « (.+) »$/, async ({ page }, titre: stri
   await verifierQueRetourNeDupliquePasLHistorique(page, titre);
 });
 
+const TOLERANCE_D_ARRONDI_PX = 0.5;
+
 Then(/^chaque commande de la séance mesure au moins 44 px de haut et de large$/, async ({ page }) => {
   const seance = page.getByRole("region").filter({ has: recipient(page) });
-  const commandes = await seance.getByRole("button").all();
+  // La barre d'action est posée dans l'application, hors de la région de la séance : ses boutons comptent aussi.
+  const commandes = [...(await seance.getByRole("button").all()), ...(await page.getByTestId("barre-d-action").getByRole("button").all())];
   expect(commandes.length).toBeGreaterThan(0);
   for (const commande of commandes) {
     const boite = await commande.boundingBox();
     const nom = await commande.textContent();
     expect(boite, `commande « ${nom} » visible`).not.toBeNull();
-    expect(boite?.width ?? 0, `largeur de « ${nom} »`).toBeGreaterThanOrEqual(44);
-    expect(boite?.height ?? 0, `hauteur de « ${nom} »`).toBeGreaterThanOrEqual(44);
+    expect(boite?.width ?? 0, `largeur de « ${nom} »`).toBeGreaterThanOrEqual(44 - TOLERANCE_D_ARRONDI_PX);
+    expect(boite?.height ?? 0, `hauteur de « ${nom} »`).toBeGreaterThanOrEqual(44 - TOLERANCE_D_ARRONDI_PX);
   }
 });

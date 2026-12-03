@@ -1,11 +1,14 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { CIBLE_DE_LA_ZONE_DE_REPONSE, useRetourDe } from "../../retours/index.ts";
 import { useUnivers } from "../../univers/index.ts";
+import { usePauseOuverte } from "./PauseDeLaSeance.ts";
+import { ActionDeLExercice, useDansLaBarreDAction } from "./ActionDeLExercice.tsx";
 import { DessinDeLUnivers } from "./claviers/DessinDeLUnivers.tsx";
 import { dessinDuCristal } from "./claviers/dessins-des-claviers.ts";
 import { EclatDeLaTouche } from "./claviers/EclatDeLaTouche.tsx";
 
 const DUREE_DE_L_ECLAT_MS = 200;
+const DUREE_DU_RETOUR_MS = 500;
 const EFFACER = "effacer";
 const CHIFFRES = ["1", "2", "3", "4", "5", "6", "7", "8", "9"] as const;
 
@@ -41,6 +44,20 @@ function useEclat() {
     minuterie.current = setTimeout(() => setToucheEclatante(undefined), DUREE_DE_L_ECLAT_MS);
   }, []);
   return { toucheEclatante, eclater };
+}
+
+/** « Valider » reste monté, désactivé, le temps que son rebond se joue (350 ms au plus), puis il se retire de la barre d'action. */
+function useValiderMonte(desactive: boolean): boolean {
+  const [monte, setMonte] = useState(!desactive);
+  useEffect(() => {
+    if (!desactive) {
+      setMonte(true);
+      return;
+    }
+    const minuterie = setTimeout(() => setMonte(false), DUREE_DU_RETOUR_MS);
+    return () => clearTimeout(minuterie);
+  }, [desactive]);
+  return monte;
 }
 
 /** Les touches du clavier physique : chiffres, Retour arrière, Entrée (sauf sur un bouton, qui reçoit déjà Entrée). */
@@ -79,7 +96,10 @@ export function PaveDeCristaux({ onTaper, onEffacer, onValider, chiffresQuiBrill
   const effacerAvecEclat = useCallback(() => {
     if (onEffacer()) eclater(EFFACER);
   }, [onEffacer, eclater]);
-  useClavierPhysique(!desactive, taperAvecEclat, effacerAvecEclat, onValider, onAutreTouche);
+  const dansLaBarre = useDansLaBarreDAction();
+  const validerMonte = useValiderMonte(desactive);
+  const enPause = usePauseOuverte();
+  useClavierPhysique(!desactive && !enPause, taperAvecEclat, effacerAvecEclat, onValider, onAutreTouche);
   /** La réponse est validée par « Valider » : c'est lui qui rebondit ou se balance. */
   const retour = useRetourDe<HTMLButtonElement>(CIBLE_DE_LA_ZONE_DE_REPONSE);
   const touche = (chiffre: string) => (
@@ -99,33 +119,39 @@ export function PaveDeCristaux({ onTaper, onEffacer, onValider, chiffresQuiBrill
       {toucheEclatante === chiffre && <EclatDeLaTouche />}
     </button>
   );
+  const boutonValider = (
+    <button
+      ref={retour.ref}
+      type="button"
+      className={dansLaBarre ? undefined : "cristal action valider"}
+      data-testid="valider"
+      data-donne-une-reponse="true"
+      {...retour.attributs}
+      aria-disabled={desactive ? true : undefined}
+      onClick={() => !desactive && onValider()}
+    >
+      Valider
+    </button>
+  );
   return (
-    <div className="cristaux">
-      {CHIFFRES.map(touche)}
-      <button
-        type="button"
-        className="cristal action"
-        data-testid="effacer"
-        data-eclat={toucheEclatante === EFFACER ? "true" : undefined}
-        aria-disabled={desactive ? true : undefined}
-        onClick={() => !desactive && effacerAvecEclat()}
-      >
-        Effacer
-        {toucheEclatante === EFFACER && <EclatDeLaTouche />}
-      </button>
-      {touche("0")}
-      <button
-        ref={retour.ref}
-        type="button"
-        className="cristal action valider"
-        data-testid="valider"
-        data-donne-une-reponse="true"
-        {...retour.attributs}
-        aria-disabled={desactive ? true : undefined}
-        onClick={() => !desactive && onValider()}
-      >
-        Valider
-      </button>
-    </div>
+    <>
+      <div className="cristaux">
+        {CHIFFRES.map(touche)}
+        <button
+          type="button"
+          className="cristal action"
+          data-testid="effacer"
+          data-eclat={toucheEclatante === EFFACER ? "true" : undefined}
+          aria-disabled={desactive ? true : undefined}
+          onClick={() => !desactive && effacerAvecEclat()}
+        >
+          Effacer
+          {toucheEclatante === EFFACER && <EclatDeLaTouche />}
+        </button>
+        {touche("0")}
+        {!dansLaBarre && boutonValider}
+      </div>
+      {dansLaBarre && validerMonte && <ActionDeLExercice>{boutonValider}</ActionDeLExercice>}
+    </>
   );
 }
