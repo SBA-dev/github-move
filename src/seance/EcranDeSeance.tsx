@@ -223,7 +223,7 @@ function SeanceEnCours(
   const laBulleNeGardeQueLaQuestion = !personnageParle && (consigne !== undefined || paroleEstUneQuestion);
   const questionDansLaBulle = personnageParle ? undefined : questionAfficheeDansLaBulle(deroulement.parole, exerciceDeLaLecon, schema?.enonce);
   const texteDeLaBulle = laBulleNeGardeQueLaQuestion ? questionDansLaBulle : deroulement.parole?.texte;
-  const { zone: zoneDeParole, hauteurTenue } = useHauteurTenue(dansUneQuestion && personnageMontre && !celebrationDeLUnivers);
+  const { zone: zoneDeParole, hauteurTenue } = useHauteurTenue(dansUneQuestion && personnageParle);
   const reecouterInactif = !reecouterEstActif({
     figee: figee !== undefined,
     presentationEnCours: deroulement.presentationEnCours,
@@ -317,12 +317,7 @@ function SeanceEnCours(
                   </>
                 )
                 : (
-                  <div
-                    className="guide-et-parole"
-                    data-en-question={dansUneQuestion || undefined}
-                    ref={zoneDeParole}
-                    style={{ height: hauteurTenue }}
-                  >
+                  <div className="guide-et-parole" data-en-question={dansUneQuestion || undefined} ref={zoneDeParole} style={{ minHeight: hauteurTenue }}>
                     {personnageMontre && !celebrationDeLUnivers && (
                       <PersonnageGuideEtSaScene univers={univers} humeur={deroulement.humeur} reponseFausse={reponseFausse} />
                     )}

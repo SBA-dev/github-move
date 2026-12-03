@@ -1602,9 +1602,10 @@ button.lecon-du-parcours[data-etat="prochaine"] { border-color: var(--principale
   to { transform: translateY(0); }
 }
 
-/* Pendant une question, le personnage guide se pose par-dessus la zone de parole : son apparition ou sa disparition ne déplace ni l'exercice ni « Réécouter ».
-   Tant qu'il est là, la zone garde la hauteur qu'elle avait : la bulle de sa parole prend la place de la consigne sans la changer. */
-.guide-et-parole[data-en-question] { position: relative; flex-wrap: nowrap; }
-.guide-et-parole[data-en-question] .personnage-guide-et-sa-scene { display: block; position: absolute; top: 50%; left: 0; z-index: 1; width: 44px; transform: translateY(-50%); pointer-events: none; }
+/* Pendant une question, le personnage guide se pose par-dessus la marge gauche de la zone de parole : la zone a toujours sa hauteur
+   (au moins 78 px, puis celle qu'elle avait avant qu'il parle ; le personnage la déborde de quelques pixels sans rien toucher), donc son apparition ou sa disparition ne déplace ni l'exercice ni « Réécouter ». */
+.guide-et-parole[data-en-question] { --taille-du-personnage-guide: 64px; position: relative; flex-wrap: nowrap; min-height: 78px; }
+.guide-et-parole[data-en-question] .personnage-guide-et-sa-scene { display: block; position: absolute; top: 50%; left: 0; z-index: 1; width: var(--taille-du-personnage-guide); transform: translateY(-50%); pointer-events: none; }
 .guide-et-parole[data-en-question] .personnage-guide { width: 100%; }
-.guide-et-parole[data-en-question]:has(.personnage-guide-et-sa-scene) .parole-et-reecouter { padding-inline-start: 52px; }
+.guide-et-parole[data-en-question]:has(.personnage-guide-et-sa-scene) .parole-et-reecouter { padding-inline-start: calc(var(--taille-du-personnage-guide) + 4px); }
+.guide-et-parole[data-en-question]:has(.personnage-guide-et-sa-scene) .bulle { padding: 8px 14px; font-size: 1.05rem; line-height: 1.3; }
