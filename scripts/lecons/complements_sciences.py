@@ -239,21 +239,6 @@ LECONS = [
                ("Une clé de détermination sert à…", ["trouver le nom d'une espèce", "ouvrir une porte", "mesurer un animal"])])],
           competence="Je classe des êtres vivants selon ce qu'ils possèdent",
           citation_exacte="Identifier des espèces en utilisant une clé de détermination."),
-    lecon("sc-cm1-ovipare-vivipare", S, "CM1", "Ovipare ou vivipare ?", 6, C3.format("cm1", "reproduction-croissance-et-developpement"),
-          ["ovipare", "vivipare"],
-          [("Chez les animaux, la vie d'un petit commence par la fécondation. Il se forme alors un embryon.", ["la fécondation", "l'embryon"]),
-           ("Chez les ovipares, l'embryon grandit dans un œuf, hors du corps de la mère. Chez les vivipares, il grandit dans le ventre de sa mère.", ["la poule : ovipare", "la vache : vivipare"]),
-           "Chez la truite ou la grenouille, la fécondation a lieu dans l'eau, hors du corps : elle est externe. Chez les oiseaux et les mammifères, elle est interne."],
-          [classer("Œuf ou ventre ?", "Range chaque animal selon son mode de reproduction.", {
-              "Ovipare (il naît d'un œuf pondu)": ["la poule", "la tortue", "la grenouille", "le saumon", "le crocodile"],
-              "Vivipare (il naît du ventre de sa mère)": [("le dauphin", "Le dauphin vit dans la mer, mais c'est un mammifère : le petit grandit dans le ventre de sa mère."), "la vache", "le chien", "le lapin"]}),
-           ordre("La vie du poussin", "Remets les étapes dans l'ordre.", ["La poule pond un œuf fécondé", "L'embryon grandit dans l'œuf, au chaud", "Le poussin casse la coquille : c'est l'éclosion", "Le poussin grandit et devient une poule"]),
-           bulles("Interne ou externe ?", [
-               ("Chez la grenouille, la fécondation se fait dans l'eau. Elle est…", ["externe", "interne"]),
-               ("Chez la chatte, la fécondation est…", ["interne", "externe"]),
-               ("Comment s'appelle la sortie du petit hors de l'œuf ?", ["l'éclosion", "la naissance d'un arbre", "la mue"])])],
-          competence="Je distingue les animaux ovipares et vivipares",
-          citation_exacte="L'élève distingue les modes de reproduction d'une espèce vivipare et d’une espèce ovipare."),
     lecon("sc-cm1-meteo", S, "CM1", "Mesurer la météo", 45, C3.format("cm1", "la-terre-une-planete-active"),
           ["mesures"],
           [("Le thermomètre mesure la température, en degrés Celsius. Le pluviomètre mesure la pluie tombée, en millimètres.", ["le thermomètre", "le pluviomètre"]),
@@ -275,21 +260,6 @@ LECONS = [
           citation_exacte="L'élève réalise des mesures régulières de paramètres"),
 
     # ---------------- CM2 ----------------
-    lecon("sc-cm2-fossiles", S, "CM2", "Fossiles et temps très longs", 15, C3.format("cm2", "unite-et-diversite-du-vivant"),
-          ["fossiles"],
-          [("Un fossile est un reste ou une trace d'un être vivant très ancien, conservé dans la roche : une coquille, une empreinte, un os.", ["une ammonite", "une empreinte"]),
-           ("L'histoire de la Terre se compte en millions d'années. La Terre s'est formée il y a environ 4 milliards et demi d'années.", ["4 600 000 000 ans"]),
-           "Il y a 66 millions d'années, les grands dinosaures ont disparu, avec beaucoup d'autres espèces. D'autres espèces, comme les mammifères, se sont ensuite beaucoup développées."],
-          [ordre("La frise de la Terre", "Range ces événements, du plus ancien au plus récent.", ["La Terre se forme", "Les premiers êtres vivants apparaissent dans l'océan", "Les dinosaures vivent sur la Terre", "Les grands dinosaures disparaissent", "Les premiers humains apparaissent"]),
-           bulles("Lire les grands nombres", [
-               ("Comment s'écrit 66 millions ?", ["66 000 000", "66 000", "6 600 000"]),
-               ("Lequel est le plus ancien ?", ["il y a 200 millions d'années", "il y a 66 millions d'années", "il y a 3 millions d'années"], "Plus le nombre d'années est grand, plus c'est ancien.")]),
-           bulles("Les fossiles", [
-               ("Qu'est-ce qu'un fossile ?", ["la trace d'un être vivant ancien dans la roche", "un caillou de couleur", "un animal d'aujourd'hui"]),
-               ("Les humains et les grands dinosaures ont-ils vécu en même temps ?", ["Non", "Oui"], "Les grands dinosaures avaient disparu des millions d'années avant l'arrivée des premiers humains."),
-               ("Après la disparition des dinosaures, quels animaux se sont beaucoup développés ?", ["les mammifères", "aucun", "seulement les dinosaures"])])],
-          competence="Je situe des espèces sur l'échelle des temps géologiques",
-          citation_exacte="L'élève établit l'existence d'une extinction massive des espèces et d’un remplacement rapide par d'autres espèces, à partir de l'exemple de la crise Crétacé-Tertiaire avec l'extinction des dinosaures."),
     lecon("sc-cm2-changements-etat", S, "CM2", "Les changements d'état", 33, C3.format("cm2", "etats-et-constitution-de-la-matiere-a-l-echelle-macroscopique"),
           ["états physiques"],
           [("Un solide a une forme et un volume propres. Un liquide a un volume propre, mais prend la forme du récipient. Un gaz n'a ni forme ni volume propres : on peut le comprimer.", ["solide", "liquide", "gaz"]),
