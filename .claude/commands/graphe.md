@@ -151,12 +151,12 @@ Suis .claude/commands/equipe.md.
 
 | Commentaire d'une équipe | Ce que tu fais |
 |---|---|
-| `CADRAGE PRÊT` (résumé du modèle, scénarios, questions) | label `graphe:validation`. Regroupe avec les autres cadrages prêts (⛔ n°1 groupée, plus bas). |
+| `CADRAGE PRÊT` (résumé du modèle, scénarios, décisions prises) | label `graphe:dev` ; résumé groupé au PO pour information, ⛔ seulement pour les questions du point 1 de la décision 0045. |
 | `VERROU <ressource>` | libre : inscris l'équipe comme détentrice dans le tableau, puis annonce `[Responsable] VERROU <ressource> accordé à #<n>`. Pris : inscris-la dans la file et dis-lui d'attendre. |
 | `LIBÈRE <ressource>` | retire-la du tableau et accorde le verrou au suivant de la file. |
 | `DÉCISION` (besoin d'un numéro) | réserve le numéro suivant dans le tableau et annonce-le. |
 | `REVUE` (PR ouverte, lien) | label `graphe:revue`, lien de la PR dans le tableau. |
-| `PRÊTE À MERGER` | label `graphe:pret-a-merger`. Présente-la à l'humain (⛔ n°2). |
+| `PRÊTE À MERGER` | label `graphe:pret-a-merger`. Accorde le verrou `merge` (Étape 4) ; pas d'autorisation à demander (décision 0045). |
 | `MERGÉE` | voir Étape 4. |
 | `APPRIS` (une information utile aux autres) | si elle concerne d'autres équipes, annonce-la `[Responsable] À SAVOIR` en nommant les équipes concernées. Sinon, ne fais rien. |
 | `ESCALADE` | label `graphe:bloquee`, pose la question à l'humain avec tout le contexte, puis transmets sa réponse. |
@@ -168,28 +168,21 @@ Suis .claude/commands/equipe.md.
 
 **Surveille aussi les sessions**, pas seulement les commentaires : à chaque réveil, regarde l'état de chaque session d'équipe (`get_session`, champ `status_bucket` ; le champ `usage` donne sa consommation de tokens et son coût, à relever pour les mesures). Une session `blocked` attend souvent une autorisation dans sa propre fenêtre, que personne ne voit : dis à l'humain laquelle ouvrir et ce qu'elle demande (`list_events`). Une session `failed`, ou un commentaire `Avancement` immobile depuis plus de 2 heures : signale-le aussi.
 
-### ⛔ VALIDATION HUMAINE n°1 groupée : cadrage
+### Cadrage : décisions des équipes (décision 0045)
 
-Présente à l'humain (dans cette conversation, et en commentaire `[Responsable]` sur l'issue de coordination pour qu'il puisse répondre depuis GitHub), pour chaque story prête à valider :
-- contexte, agrégats et nouveaux termes du glossaire
-- règles et titres de scénarios
-- questions ouvertes, numérotées `#<story>.<n>` pour que l'humain puisse répondre à plusieurs stories dans un seul message
+Un cadrage prêt ne s'arrête pas : l'équipe répond elle-même aux questions (option recommandée, notée dans « Décisions de l'agent (révisables par le PO) » de `docs/stories/<n>/acceptance.md`) et passe en `graphe:dev`. Tu présentes à l'humain, **pour information**, un résumé groupé (règles, titres de scénarios, décisions prises), dans cette conversation et en commentaire `[Responsable]` sur l'issue de coordination. Une réponse ultérieure du PO est annoncée à l'équipe concernée.
 
-**Attends la réponse.** Annonce à chaque équipe **ses** réponses et **son** « OK » explicite, en recopiant mot pour mot la réponse de l'humain. Une story sans « OK » reste en `graphe:validation`. Si les scénarios ont déjà été validés par lot, l'équipe ne s'arrête que pour les questions nouvelles.
+**⛔ Arrêt groupé, seulement** pour les questions du point 1 de la décision 0045 (règle absolue, données d'enfants, sécurité, promesse produit, pas d'option par défaut), numérotées `#<story>.<n>`. Attends la réponse pour ces questions-là, recopie-la mot pour mot à l'équipe ; le reste de la story avance.
 
-Sur « OK » : label `graphe:dev`.
+### Merge : autorisé par défaut (décision 0045)
 
-### ⛔ VALIDATION HUMAINE n°2 : autorisation de merge
-
-Une équipe merge **elle-même** sa PR, mais seulement avec l'autorisation de l'humain. Présente : lien de la PR, scénarios couverts, verdict de review, E2E, dette restante.
-Rappelle à l'humain de **donner l'autorisation plutôt que de cliquer « Merge » lui-même** : l'équipe doit avoir intégré `main`, tout repassé au vert et fini de pousser avant le merge.
-L'humain répond pour une PR (« merge #19 »), pour plusieurs (« merge #19 #20 ») ou pour toute la vague (« merge autorisé pour la vague »). Inscris l'autorisation dans le tableau, avec la date et la phrase de l'humain, et annonce-la aux équipes concernées. **À l'ouverture d'une vague, propose d'abord l'autorisation pour toute la vague** (décision 0022) : une PR prête le soir n'attend plus la nuit. Une autorisation pour la vague vaut aussi pour les stories lancées plus tard dans cette vague, jusqu'à ce que l'humain la retire.
+Une équipe merge **elle-même** sa PR dès qu'elle remplit les conditions de `equipe.md` (section 5), sans demander d'autorisation : la décision 0045 vaut autorisation permanente, jusqu'à ce que le PO la retire pour une story (« je merge moi-même #<n> »), ce que tu inscris dans le tableau et annonces à l'équipe. Tu annonces chaque merge au PO en une ligne.
 
 ## Étape 4 : File de merge
 
 Les merges passent **un par un**, par le verrou `merge` :
 
-1. Accorde le verrou `merge` à **une** équipe autorisée (ordre : chemin critique d'abord).
+1. Accorde le verrou `merge` à **une** équipe prête (ordre : chemin critique d'abord).
 2. L'équipe intègre `main` dans sa branche, relance les vérifications (voir `equipe.md`), pousse, attend la CI verte, merge la PR (merge commit), puis écrit `MERGÉE`.
 3. Toi :
    - fermes l'issue si GitHub ne l'a pas fait (`Closes #<n>`), retires les labels `graphe:*` ;

@@ -10,7 +10,7 @@ argument-hint: <description libre du problème ou de l'idée>
 
 Tu es l'**orchestrateur** d'un signalement. Le signalement de l'humain : **$ARGUMENTS** (s'il est vide, prends-le dans la conversation, sinon demande-le).
 
-Lancer ce skill vaut demande explicite de **créer l'issue**, de **créer la branche**, de **pousser** et d'**ouvrir la PR** (voir `CLAUDE.md`, « Workflow de livraison »). Tu **ne merges jamais** : le merge reste un ⛔ humain.
+Lancer ce skill vaut demande explicite de **créer l'issue**, de **créer la branche**, de **pousser** et d'**ouvrir la PR** (voir `CLAUDE.md`, « Workflow de livraison »). Tu **merges toi-même** la PR quand elle remplit les conditions de la décision 0045 (review APPROUVÉ, `main` intégré, tout vert, pas de commentaire humain en suspens).
 
 Tiens une todo list : l'humain suit l'avancement.
 
@@ -68,12 +68,12 @@ Si une issue ouverte couvre le signalement, **ne crée rien** : propose à l'hum
 |---|---|---|
 | **Bug** dont le comportement attendu est écrit dans un scénario ou une issue livrée | correction directe (étape 6A) | **non** : crée l'issue et enchaîne |
 | **Bug de contenu** (leçon de la bibliothèque) | correction directe (étape 6C) | **non**, sauf si la correction change le programme ou la progression |
-| **Bug** dont le comportement attendu n'est écrit nulle part | comme une amélioration | **oui** |
-| **Amélioration** (petite : un écran, un contexte, sans nouvelle table ni nouveau concept du glossaire) | traitement direct (étape 6B) | **oui** : un seul arrêt |
-| **Amélioration** qui introduit un nouveau concept, une nouvelle table, ou touche plusieurs contextes | story complète : `/feature <n>` | **oui** |
-| **Nouvelle fonctionnalité** | story complète : `/feature <n>` (ou `/graphe` si elle entre dans une vague) | **oui** |
+| **Bug** dont le comportement attendu n'est écrit nulle part | comme une amélioration | **non** : comportement choisi par l'agent, écrit dans l'issue (décision 0045) |
+| **Amélioration** (petite : un écran, un contexte, sans nouvelle table ni nouveau concept du glossaire) | traitement direct (étape 6B) | **non** : critères choisis par l'agent, écrits dans l'issue (décision 0045) |
+| **Amélioration** qui introduit un nouveau concept, une nouvelle table, ou touche plusieurs contextes | story complète : `/feature <n>` | **non**, sauf question du point 1 de la décision 0045 |
+| **Nouvelle fonctionnalité** | story complète : `/feature <n>` (ou `/graphe` si elle entre dans une vague) | **non**, sauf question du point 1 de la décision 0045 |
 
-**⛔ L'arrêt** (quand il est prévu) : présente en un seul message le brouillon de l'issue (titre, type, où, contexte, ce qui se passe, ce qui est attendu, critères, questions ouvertes numérotées) et le traitement prévu. **Attends un « OK » explicite.** Les réponses aux questions entrent dans l'issue. Ne suppose jamais la réponse.
+**Décisions de l'agent** : écris dans l'issue une section « Décisions de l'agent (révisables par le PO) » (comportement attendu, critères, réponses aux questions) et enchaîne. **⛔ Arrêt** seulement pour une question du point 1 de la décision 0045 (règle absolue, données d'enfants, sécurité, promesse produit, pas d'option par défaut) : présente en un seul message le brouillon de l'issue (titre, type, où, contexte, ce qui se passe, ce qui est attendu, critères, questions ouvertes numérotées) et le traitement prévu. **Attends un « OK » explicite.** Les réponses aux questions entrent dans l'issue. Ne suppose jamais la réponse.
 
 Pendant une vague `/graphe` en cours (issue `[Coordination des équipes]` ouverte) : signale le nouveau sujet dans cette issue de coordination, préfixé `[Signalement]`, pour que le responsable des équipes le voie ; ne modifie ni `docs/graphe/` ni `docs/feuille-de-route.md`.
 
@@ -138,7 +138,7 @@ Seulement des corrections de bugs (`CLAUDE.md`, « deux mondes »). Si l'écran 
 2. Crée la PR vers `main` avec le modèle de `modeles.md` (`Closes #<n>`), titre au format Conventional Commits : `fix(#<n>): …` ou `feat(#<n>): …`. `gh pr create`, sinon `mcp__github__create_pull_request`. PR prête (pas en brouillon) quand tout est vert.
 3. `mr-reviewer` publie sa review finale sur la PR.
 4. **Suis la PR** : abonne la session à son activité (`subscribe_pr_activity` dans un conteneur cloud) pour corriger la CI rouge et répondre aux commentaires de review, en suivant les règles que reçoit l'abonnement. Hors conteneur cloud, propose à l'humain de relancer le skill sur la PR quand un retour arrive.
-5. ⛔ **Merge humain** : tu ne merges pas. Termine par une synthèse courte :
+5. **Merge par l'agent** (décision 0045) : quand toutes les conditions sont réunies, merge (merge commit) ; sinon dis ce qui manque. Termine par une synthèse courte :
    - liens de l'issue et de la PR ;
    - type, écran, composant, contexte ;
    - cause (bug) ou comportement livré (amélioration) ;

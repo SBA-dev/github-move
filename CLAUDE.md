@@ -221,21 +221,23 @@ Décisions déjà prises, à respecter partout (code, interface, scénarios) :
 ## Workflow de livraison
 
 `/feature <n° issue>` orchestre toute la livraison d'une story :
-domaine → critères d'acceptance → ⛔ validation humaine → TDD → review → E2E → PR → ⛔ merge humain.
-Voir `.claude/commands/feature.md`.
+domaine → critères d'acceptance (décisions prises par l'agent, PO informé) → TDD → review → E2E → PR → merge par l'agent.
+Voir `.claude/commands/feature.md` et la décision 0045.
 
-- Lancer `/feature` ou `/graphe` vaut demande explicite d'ouvrir la PR de la story (de chaque story lancée pour `/graphe`). Lancer `/signaler` vaut demande explicite de créer l'issue et, pour un bug ou une petite amélioration, d'ouvrir sa PR (décision 0043). En dehors de ces workflows, on n'ouvre pas de PR sans qu'on le demande.
+- Lancer `/feature` ou `/graphe` vaut demande explicite d'ouvrir la PR de la story (de chaque story lancée pour `/graphe`). Lancer `/signaler` vaut demande explicite de créer l'issue et, pour un bug ou une petite amélioration, d'ouvrir sa PR (décision 0043). La décision 0045 autorise l'agent à merger ses propres PR vertes. En dehors de ces workflows, on n'ouvre pas de PR sans qu'on le demande.
 - On travaille sur la branche fournie par la session ou créée pour la story, jamais directement sur la branche par défaut.
 - La **branche de base** est `main`, branche par défaut du dépôt. Chaque story part de `main` à jour et y revient par PR.
-- Les deux ⛔ sont des arrêts réels : l'agent attend la réponse humaine et ne la suppose jamais.
+- **Autonomie (décision 0045)** : l'agent répond lui-même aux questions de cadrage (option recommandée, notée dans « Décisions de l'agent (révisables par le PO) » de `docs/stories/<n>/acceptance.md`), informe le PO et continue. Il **merge lui-même** sa PR (merge commit) quand la review est APPROUVÉ, que `main` est intégré et que tout est vert après intégration (tsc, build, tests unitaires, pytest si `scripts/` change, E2E du périmètre), sans commentaire humain en suspens ni contenu en doute, et hors gel (0022).
+- **⛔ Arrêts qui restent** (l'agent attend la réponse et ne la suppose jamais) : doute sur la règle absolue des contenus pour les enfants, données d'enfants et RGPD, sécurité (RLS élargie, secret, service tiers), changement de promesse produit (retrait, coût, suppression irréversible), question sans option raisonnable par défaut ; la mise en ligne et toute action sur la production restent au PO.
+- **Cap produit** : aider l'enfant à préparer ses devoirs ; le parent saisit un devoir et l'application en construit un exercice ludique. Ce chemin passe en premier (#186, #188, #103, #40, #41, #36, #37 ; décision 0045).
 
 ### Signaler un bug ou une idée : `/signaler`
 
 `/signaler <description libre>` (`.claude/skills/signaler/`) : l'agent identifie le type (bug, amélioration, nouvelle fonctionnalité), l'écran, la section, le composant et le bounded context, vérifie les doublons, crée l'issue, puis la traite (décision 0043) :
 - **bug** dont le comportement attendu est déjà écrit (scénario ou issue livrée) : pas d'arrêt, test qui reproduit le bug, correction, review, E2E du périmètre, PR ;
-- **petite amélioration** : un seul ⛔ sur le brouillon de l'issue et ses critères, puis même chemin ;
+- **petite amélioration** : critères choisis par l'agent et écrits dans l'issue, sans arrêt (décision 0045), puis même chemin ;
 - **nouvelle fonctionnalité** ou amélioration large : l'issue est créée comme une story, puis `/feature <n>` prend le relais.
-La PR est suivie (CI, commentaires de review) ; le merge reste un ⛔ humain.
+La PR est suivie (CI, commentaires de review) et mergée par l'agent aux conditions de la décision 0045.
 
 ### Plusieurs stories en parallèle : `/graphe`
 
@@ -243,7 +245,7 @@ La PR est suivie (CI, commentaires de review) ; le merge reste un ⛔ humain.
 - le graphe des dépendances est `docs/graphe/stories.md` ; une story ne commence son code que quand ses dépendances sont mergées ;
 - le **responsable des équipes** (`.claude/commands/graphe.md`) lance 2 équipes par défaut, 3 au maximum (`docs/graphe/nombre-d-equipes.md`), suit leurs avancées, partage les informations utiles, regroupe les validations ⛔, accorde les verrous (`base`, `email`, `merge`) et ordonne les merges ;
 - chaque **équipe** (`.claude/commands/equipe.md`) est une session, son orchestrateur et les 6 subagents, sur sa branche `feature/<n>-<slug>`, et suit `/feature` avec les règles du parallèle ;
-- les ⛔ restent : validation des cadrages (groupée) et autorisation de merge (par PR ou pour toute la vague). **Une fois autorisée, l'équipe merge elle-même**, un merge à la fois, après avoir intégré `main` et tout repassé au vert ;
+- pas d'arrêt de cadrage par défaut ni d'autorisation de merge à demander (décision 0045) : **l'équipe merge elle-même**, un merge à la fois sous le verrou `merge`, après avoir intégré `main` et tout repassé au vert ; seules les questions du point 1 de 0045 sont groupées et présentées au PO ;
 - la coordination passe par les **issues GitHub** : commentaire « Avancement » de chaque équipe sur l'issue de sa story, issue `[Coordination des équipes] Vague <k>` tenue par le responsable (tableau, annonces, questions au PO). Commentaires préfixés `[Responsable]` / `[Équipe #<n>]`, jamais de secret ni de donnée d'enfant ;
 - pendant une vague, seul le responsable modifie `docs/feuille-de-route.md` et `docs/graphe/` ; le glossaire et la context map ne reçoivent que des ajouts.
 
