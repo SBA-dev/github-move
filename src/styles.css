@@ -1603,9 +1603,26 @@ button.lecon-du-parcours[data-etat="prochaine"] { border-color: var(--principale
 }
 
 /* Pendant une question, le personnage guide se pose par-dessus la marge gauche de la zone de parole : la zone a toujours sa hauteur
-   (au moins 78 px, puis celle qu'elle avait avant qu'il parle ; le personnage la déborde de quelques pixels sans rien toucher), donc son apparition ou sa disparition ne déplace ni l'exercice ni « Réécouter ». */
-.guide-et-parole[data-en-question] { --taille-du-personnage-guide: 64px; position: relative; flex-wrap: nowrap; min-height: 78px; }
+   (au moins `--hauteur-de-la-zone-de-parole`, puis celle qu'elle avait avant qu'il parle ; le personnage la déborde de quelques pixels sans rien toucher), donc son apparition ou sa disparition ne déplace ni l'exercice ni « Réécouter ».
+   Les valeurs sont des variables pour que les écrans compacts (addition posée, #127) les resserrent sans se battre avec cette règle.
+   - taille du personnage : celle d'une marge qui laisse la bulle lisible à 360 px ;
+   - hauteur de la zone : celle du personnage (64 px) plus la marge de son ombre ;
+   - bulle : un peu plus serrée que la bulle des étapes de leçon (12px 18px, 1.25rem), pour tenir sur deux lignes. */
+.guide-et-parole[data-en-question] {
+  --taille-du-personnage-guide: 64px;
+  --hauteur-de-la-zone-de-parole: 78px;
+  --marge-de-la-bulle-en-question: 8px 14px;
+  --corps-de-la-bulle-en-question: 1.05rem;
+  position: relative;
+  flex-wrap: nowrap;
+  min-height: var(--hauteur-de-la-zone-de-parole);
+}
 .guide-et-parole[data-en-question] .personnage-guide-et-sa-scene { display: block; position: absolute; top: 50%; left: 0; z-index: 1; width: var(--taille-du-personnage-guide); transform: translateY(-50%); pointer-events: none; }
-.guide-et-parole[data-en-question] .personnage-guide { width: 100%; }
+/* Le dessin remplit sa boîte absolue, quelle que soit la largeur que donnent les règles d'écran (#131). */
+.seance .guide-et-parole[data-en-question] .personnage-guide-et-sa-scene .personnage-guide { width: 100%; }
 .guide-et-parole[data-en-question]:has(.personnage-guide-et-sa-scene) .parole-et-reecouter { padding-inline-start: calc(var(--taille-du-personnage-guide) + 4px); }
-.guide-et-parole[data-en-question]:has(.personnage-guide-et-sa-scene) .bulle { padding: 8px 14px; font-size: 1.05rem; line-height: 1.3; }
+.guide-et-parole[data-en-question]:has(.personnage-guide-et-sa-scene) .bulle { padding: var(--marge-de-la-bulle-en-question); font-size: var(--corps-de-la-bulle-en-question); line-height: 1.3; }
+[data-mode-dys="true"] .guide-et-parole[data-en-question]:has(.personnage-guide-et-sa-scene) .bulle { line-height: inherit; }
+@media (max-width: 480px) {
+  .seance:has(.addition-posee) .guide-et-parole[data-en-question] { --taille-du-personnage-guide: 40px; --hauteur-de-la-zone-de-parole: 40px; --marge-de-la-bulle-en-question: 4px 10px; --corps-de-la-bulle-en-question: 1rem; }
+}
