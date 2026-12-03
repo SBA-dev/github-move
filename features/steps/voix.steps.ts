@@ -332,6 +332,8 @@ export function leconDeLaConsigne(consigne: string) {
 
 // Le nombre de lectures une fois la consigne lue.
 const lecturesApresLaConsigne = new WeakMap<Page, number>();
+// Le nombre de lots de parole juste avant que Léa touche « Réécouter ».
+const lotsAvantLeClicSurReecouter = new WeakMap<Page, number>();
 
 function aUneVoixFrancaise(etat: Scenario): boolean {
   return etat.voix.some(({ langue }) => langue.toLowerCase().startsWith("fr"));
@@ -584,6 +586,7 @@ When(/^Léa demande à réécouter la consigne$/, async ({ page }) => {
   }
   // Pendant la lecture de la consigne d'ouverture (#7), « Réécouter » relance la présentation ; ensuite il relit la consigne.
   await expect(reecouter).not.toHaveAttribute("aria-disabled", "true");
+  lotsAvantLeClicSurReecouter.set(page, (await journal(page)).lots);
   await reecouter.click();
 });
 
@@ -683,9 +686,12 @@ Then(/^Léa n'entend plus Noisette$/, async ({ page }) => {
 });
 
 Then(/^la lecture reprend depuis le début de la consigne$/, async ({ page }) => {
-  await expect.poll(async () => (await journal(page)).lots).toBe((lecturesApresLaConsigne.get(page) ?? 1) + 1);
-  const { lecture } = await journal(page);
-  expect(lecture.texte).toBe(normaliser(scenario(page).consigne.texte));
+  // #183.13 : la présentation relancée peut ajouter des paroles après la consigne : on attend un lot postérieur au clic dont la première parole est la consigne.
+  const lotsAvant = lotsAvantLeClicSurReecouter.get(page) ?? lecturesApresLaConsigne.get(page) ?? 1;
+  await expect.poll(async () => {
+    const { lots, lecture } = await journal(page);
+    return lots > lotsAvant && lecture.enonces[0]?.texte === normaliser(scenario(page).consigne.texte);
+  }).toBe(true);
   // La reprise va jusqu'au bout : la consigne relue terminée, l'exercice s'ouvre sur sa question et ses choix.
   await terminerLaLecture(page);
   await expect(page.getByTestId("exercice-en-cours")).toContainText(QUESTION_DE_LA_LECON_DE_TEST);
