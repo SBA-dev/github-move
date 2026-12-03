@@ -160,7 +160,7 @@ async function ecrireLHeure(page: Page, ecrite: string): Promise<void> {
 }
 
 async function validerLHeure(page: Page): Promise<void> {
-  await clavier(page).getByRole("button", { name: "Valider", exact: true }).click();
+  await page.getByTestId("valider").click();
 }
 
 async function ecrireEtValider(page: Page, ecrite: string): Promise<void> {
