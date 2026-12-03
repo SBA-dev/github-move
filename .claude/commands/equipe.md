@@ -106,7 +106,7 @@ Règles de la base partagée :
 **Ta PR reste en brouillon jusqu'au bout.** À l'étape 6 de `feature.md`, ouvre-la en brouillon (`gh pr create --draft`, ou `mcp__github__create_pull_request` avec `draft: true`). Un brouillon ne peut pas être mergé par erreur pendant que tu pousses encore. Passe-la en « prête » (`gh pr ready`, ou `mcp__github__update_pull_request` avec `draft: false`) seulement quand tu écris `PRÊTE À MERGER`, et ne pousse plus rien ensuite sauf l'intégration de `main` sous verrou `merge`.
 
 Tu merges **toi-même**, à quatre conditions :
-1. une annonce `[Responsable]` dit que l'humain autorise ce merge (pour cette PR, ou pour toute la vague) ;
+1. le merge est autorisé : il l'est par défaut (décision 0045), sauf si une annonce `[Responsable]` dit que le PO a retiré l'autorisation pour ta story ;
 2. le tableau de l'issue de coordination t'inscrit comme détentrice du verrou `merge` ;
 3. après intégration de `main` dans ta branche, tout est vert **sur le dernier commit** :
    - `deno test --permit-no-files supabase/functions/`, lint, format, `npx tsc --noEmit`, `npm run build`

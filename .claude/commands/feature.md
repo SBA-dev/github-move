@@ -1,5 +1,5 @@
 ---
-description: Orchestre la livraison complète d'une issue GitHub (DDD → BDD → ⛔ validation → TDD → review → E2E → PR → ⛔ merge humain)
+description: Orchestre la livraison complète d'une issue GitHub (DDD → BDD → décisions de l'agent → TDD → review → E2E → PR → merge par l'agent, décision 0045)
 argument-hint: <numéro d'issue GitHub>
 ---
 
@@ -34,16 +34,15 @@ Sinon, saute l'étape et note pourquoi dans le journal.
 
 Délègue au subagent `po-acceptance`.
 
-## ⛔ VALIDATION HUMAINE n°1 : critères d'acceptance
+## Cadrage : décisions de l'agent (décision 0045)
 
-**Arrête-toi et attends ma réponse.** Présente :
-- le résumé du modèle de domaine : contexte, agrégats, nouveaux termes
-- les règles et les titres de scénarios
-- **toutes les questions ouvertes** (domain-modeler + po-acceptance), numérotées
+**Pas d'arrêt par défaut.** Pour chaque question ouverte (domain-modeler + po-acceptance) :
+- choisis l'option recommandée (la plus simple, la plus proche de l'existant et du glossaire, la plus prudente pour l'enfant) ;
+- fais-la écrire par `po-acceptance` dans `docs/stories/<n>/acceptance.md`, section « Décisions de l'agent (révisables par le PO) » (question, réponse, raison), et par `domain-modeler` dans le modèle si besoin.
 
-Quand je réponds :
-- s'il y a des réponses ou des corrections, renvoie-les à `po-acceptance` (et à `domain-modeler` si le modèle change), puis présente à nouveau le résultat
-- ne continue **que sur un « OK » explicite** de ma part
+Puis **informe** le PO en un message court (contexte, règles, titres de scénarios, décisions prises) et **continue sans attendre**. Une réponse du PO qui arrive ensuite est appliquée (story en cours, ou story de suivi).
+
+**⛔ Arrêt réel, seulement** pour une question qui touche : un doute sur la règle absolue des contenus pour les enfants ; les données d'enfants ou le RGPD ; la sécurité (RLS élargie, secret, service tiers) ; un changement de promesse produit (retrait d'une fonctionnalité, coût nouveau, suppression irréversible) ; ou une question sans option raisonnable par défaut qui change la valeur de la story. Regroupe-les en un seul message, avance sur le reste si possible, et ne continue la partie concernée **que sur une réponse explicite**.
 
 ## Étape 3 : Boucle TDD (`test-writer` ⇄ `implementer`)
 
@@ -113,16 +112,23 @@ EOF
 
 3. Demande à `mr-reviewer` de publier sa review finale sur la PR, en lui donnant le numéro de PR.
 
-## ⛔ VALIDATION HUMAINE n°2 : merge
+## Merge par l'agent (décision 0045)
 
-**Tu ne merges jamais** (en équipe lancée par `/graphe`, voir `equipe.md` : l'équipe merge elle-même après l'autorisation humaine). Termine par une synthèse :
-- lien de la PR
-- scénarios couverts
-- verdict de la review
-- résultat E2E
-- nombre de cycles TDD
-- escalades
+Tu merges toi-même la PR (merge commit : `gh api -X PUT repos/<owner>/<dépôt>/pulls/<n>/merge -f merge_method=merge`, sinon `gh pr merge --merge`) quand **toutes** ces conditions sont vraies :
+1. verdict `mr-reviewer` **APPROUVÉ**, sans bloquant ouvert ;
+2. `main` intégré dans la branche (`git fetch origin main && git merge origin/main`, jamais de rebase), et **après l'intégration** : `npx tsc --noEmit`, `npm run build`, `deno test --permit-no-files supabase/functions/ src/`, `python3 -m pytest scripts/tests` si `scripts/` a changé, E2E du périmètre sur `telephone` verts (un échec instable : une relance, signalée dans la PR) ;
+3. aucun commentaire de review humain sans réponse ; CI verte si le dépôt en a une ;
+4. aucun contenu pour l'enfant en doute dans la PR (sinon sors-le dans une PR à part, pour le PO) ;
+5. `main` n'est pas gelé (décision 0022), sauf pour la PR `fix(#<n>)` qui lève le gel.
+
+Si une condition manque, tu ne merges pas et tu dis laquelle. Après le merge : ferme l'issue si besoin, vérifie que la branche est supprimée, mets à jour `docs/feuille-de-route.md`, et termine par une synthèse :
+- lien de la PR et du merge commit
+- ce que l'enfant ou le parent y gagne
+- scénarios couverts, verdict de la review, résultat E2E
+- décisions de l'agent à relire par le PO
 - reste à faire
+
+Tous les 3 merges, et avant une mise en ligne, lance la non-régression complète sur `main` (KO = gel, décision 0022). La mise en ligne et la production restent au PO.
 
 ---
 
@@ -135,5 +141,5 @@ EOF
   - le résultat attendu
 - Tu ne mets jamais d'identifiant de modèle d'IA dans un commit, une PR ou un commentaire.
 - Tu ne modifies aucun fichier de code ni de test toi-même. Seule exception : `docs/stories/<n>/journal.md`.
-- **En cas de doute métier, tu me poses la question. Tu n'inventes jamais.**
+- **En cas de doute métier**, choisis l'option recommandée et note-la dans « Décisions de l'agent » ; tu poses la question (⛔) seulement dans les cas de la section « Cadrage ». Tu n'inventes jamais un terme absent du glossaire : tu le signales.
 - Si un agent sort de son rôle (par exemple `implementer` qui modifie un test), annule son commit (`git revert`), note-le dans le journal et relance la délégation en rappelant la règle.
