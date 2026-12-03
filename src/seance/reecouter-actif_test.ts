@@ -20,7 +20,10 @@ Deno.test("« Réécouter » est inactif pendant la félicitation dite entre deu
 });
 
 Deno.test("« Réécouter » est inactif quand la question est figée", () => {
-  assertEquals(reecouterEstActif({ ...pendantLaPresentation, figee: true, presentationEnCours: false, nature: "consigne" }), false);
+  assertEquals(
+    reecouterEstActif({ ...pendantLaPresentation, figee: true, presentationEnCours: false, nature: "consigne" }),
+    false,
+  );
 });
 
 Deno.test("« Réécouter » reste actif pendant la première lecture d'un texte (129.4)", () => {
