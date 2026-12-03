@@ -93,7 +93,7 @@ export function installerLEnregistreurDeLaStory129() {
     return { x: boite.left + window.scrollX, y: boite.top + window.scrollY };
   };
   const boutonParTexte = (texte: string): Element | null =>
-    [...document.querySelectorAll("button")].find((bouton) => (bouton.textContent ?? "").trim() === texte) ?? null;
+    [...document.querySelectorAll("button")].find((bouton) => (bouton.textContent ?? "").trim() === texte || bouton.getAttribute("aria-label") === texte) ?? null;
 
   const regarder = () => {
     if (journal129.instantDuRefus === null && (document.body.textContent ?? "").includes("est bloquée par ce navigateur")) {
