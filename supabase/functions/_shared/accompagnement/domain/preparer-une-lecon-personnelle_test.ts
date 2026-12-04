@@ -19,6 +19,7 @@ import { reconnaitreLaForme } from "./forme-du-texte.ts";
 import { leconEnBrut } from "./lecon-en-brut.ts";
 import { ORDRE_DES_LECONS_PERSONNELLES, preparerUneLeconPersonnelle } from "./preparer-une-lecon-personnelle.ts";
 import { TexteDuParent } from "./texte-du-parent.ts";
+import { validerLaLeconPersonnelle } from "./valider-la-lecon-personnelle.ts";
 
 const LISTE_DE_MOTS = "chaton, maison, poisson, garçon";
 const LISTE_DE_VERBES = "chanter, finir, prendre, manger";
@@ -365,5 +366,86 @@ Deno.test("la préparation d'une leçon de numération est déterministe", () =>
   assertEquals(
     preparerUneLeconPersonnelle(demandeDeNumeration, [sectionDeMathsDuCM1]),
     preparerUneLeconPersonnelle(demandeDeNumeration, [sectionDeMathsDuCM1]),
+  );
+});
+
+const DEMANDES_PAR_FORME = [
+  ["liste de mots", demande(LISTE_DE_MOTS), [sectionDeFrancaisDuCE1]],
+  ["liste de verbes", demande(LISTE_DE_VERBES), [sectionDeFrancaisDuCE1]],
+  ["poésie", demande(POESIE), [sectionDeFrancaisDuCE1]],
+  ["texte documentaire", demande(TEXTE_DOCUMENTAIRE), [sectionDeFrancaisDuCE1]],
+  ["texte sur un métier", demande(TEXTE_SUR_UN_METIER), [sectionDeFrancaisDuCE1]],
+  [
+    "texte sur la numération",
+    { texte: TEXTE_SUR_LA_NUMERATION, niveau: CM1, matiere: laMatiere("maths") },
+    [sectionDeMathsDuCM1],
+  ],
+] as const;
+
+Deno.test("la leçon préparée d'une poésie garde « mémoriser » pour seul exercice, les autres sont complémentaires", () => {
+  const { lecon, exercicesPossibles } = preparerUneLeconPersonnelle(demande(POESIE), [sectionDeFrancaisDuCE1]);
+
+  assertEquals(lecon.exercices.map((exercice) => exercice.type), ["memoriser"]);
+  assertEquals(exercicesPossibles.map((possible) => possible.exercice.type), ["memoriser", "trous", "ordre"]);
+});
+
+Deno.test("la leçon préparée d'une liste de mots garde la dictée pour seul exercice, « Mon texte » est complémentaire", () => {
+  const { lecon, exercicesPossibles } = preparerUneLeconPersonnelle(demande(LISTE_DE_MOTS), [
+    sectionDeFrancaisDuCE1,
+  ]);
+
+  assertEquals(lecon.exercices.map((exercice) => exercice.type), ["dictee"]);
+  assertEquals(exercicesPossibles.map((possible) => possible.principal), [true, false]);
+});
+
+Deno.test("la leçon préparée d'un texte sur la numération garde ses deux exercices, sans « Mon texte »", () => {
+  const { lecon, exercicesPossibles } = preparerUneLeconPersonnelle(
+    { texte: TEXTE_SUR_LA_NUMERATION, niveau: CM1, matiere: laMatiere("maths") },
+    [sectionDeMathsDuCM1],
+  );
+
+  assertEquals(lecon.exercices.map((exercice) => exercice.type), ["classer", "bulles"]);
+  assertEquals(exercicesPossibles.map((possible) => possible.exercice.type), ["classer", "bulles"]);
+});
+
+for (const [nom, uneDemande, sections] of DEMANDES_PAR_FORME) {
+  Deno.test(`les exercices de la leçon préparée de la forme « ${nom} » sont ses exercices possibles principaux`, () => {
+    const { lecon, exercicesPossibles } = preparerUneLeconPersonnelle(uneDemande, [...sections]);
+
+    assertEquals(
+      lecon.exercices,
+      exercicesPossibles.filter((possible) => possible.principal).map((possible) => possible.exercice),
+    );
+  });
+
+  Deno.test(`chaque exercice possible de la forme « ${nom} » suffit à faire une leçon personnelle valide`, () => {
+    const preparee = preparerUneLeconPersonnelle(uneDemande, [...sections]);
+
+    for (const possible of preparee.exercicesPossibles) {
+      const seul = { ...preparee, lecon: { ...preparee.lecon, exercices: [possible.exercice] } };
+
+      validerLaLeconPersonnelle(seul, "perso-1", [...sections]);
+    }
+  });
+}
+
+Deno.test("en maths, aucun exercice possible n'est une dictée, une conjugaison ni un exercice à mémoriser", () => {
+  const { exercicesPossibles } = preparerUneLeconPersonnelle(
+    { texte: TEXTE_SUR_LA_NUMERATION, niveau: CM1, matiere: laMatiere("maths") },
+    [sectionDeMathsDuCM1],
+  );
+
+  const interdits = exercicesPossibles
+    .map((possible) => possible.exercice.type)
+    .filter((type) => ["dictee", "conjugaison", "memoriser"].includes(type));
+  assertEquals(interdits, []);
+});
+
+Deno.test("la leçon préparée donne à chaque exercice possible son rang et son exemple de question", () => {
+  const { exercicesPossibles } = preparerUneLeconPersonnelle(demande(LISTE_DE_MOTS), [sectionDeFrancaisDuCE1]);
+
+  assertEquals(
+    exercicesPossibles.map(({ rang, exempleDeQuestion }) => ({ rang, exempleDeQuestion })),
+    [{ rang: 0, exempleDeQuestion: "chaton" }, { rang: 1, exempleDeQuestion: "chaton" }],
   );
 });
