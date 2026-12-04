@@ -1,13 +1,7 @@
 import { assertEquals, assertThrows } from "@std/assert";
 import { Niveau } from "../../catalogue/domain/index.ts";
 import { NombreDuTableauInvalide } from "./erreurs.ts";
-import {
-  chiffreDuRang,
-  NombreDuTableau,
-  nomDuRang,
-  nombresDeLaLecon,
-  rangsDuNiveau,
-} from "./tableau-de-numeration.ts";
+import { chiffreDuRang, NombreDuTableau, nombresDeLaLecon, nomDuRang, rangsDuNiveau } from "./tableau-de-numeration.ts";
 import { TexteDuParent } from "./texte-du-parent.ts";
 
 const cp = Niveau.de("CP");
