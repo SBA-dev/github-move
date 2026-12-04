@@ -1,5 +1,5 @@
 # language: fr
-@issue-186 @wip
+@issue-186
 Fonctionnalité: Une leçon personnelle de maths ne devient jamais une dictée
   En tant que parent
   Quand je crée une leçon personnelle de mathématiques, je veux des exercices de maths en rapport avec ma leçon,
