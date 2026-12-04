@@ -8,7 +8,7 @@ import type {
   ExerciceOrdre,
   ExerciceTrous,
 } from "../../catalogue/domain/index.ts";
-import { LeconImpossibleAPreparer } from "./erreurs.ts";
+import { LeconDeMathsImpossibleAPreparer, LeconImpossibleAPreparer } from "./erreurs.ts";
 import type { FormeDuTexte } from "./forme-du-texte.ts";
 import { groupeDuVerbe } from "./groupe-du-verbe.ts";
 import { estUnMotDictable } from "./mot-dictable.ts";
@@ -129,6 +129,8 @@ function leconSelon(texte: TexteDuParent, forme: FormeDuTexte) {
     case "texteDocumentaire":
     case "texteSurUnMetier":
       return leconDeTexte(texte);
+    case "texteSurLaNumeration":
+      throw new LeconDeMathsImpossibleAPreparer();
   }
 }
 
@@ -142,6 +144,8 @@ function lignesDuRepli(texte: TexteDuParent, forme: FormeDuTexte): string[] {
     case "texteDocumentaire":
     case "texteSurUnMetier":
       return texte.phrases();
+    case "texteSurLaNumeration":
+      throw new LeconDeMathsImpossibleAPreparer();
   }
 }
 

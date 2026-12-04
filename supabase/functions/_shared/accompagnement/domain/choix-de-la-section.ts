@@ -13,6 +13,7 @@ export const MOTS_INDICES_PAR_FORME: Record<FormeDuTexte, string[]> = {
   listeDeVerbes: ["verbe", "conjug", "groupe", "terminaison", "radical", "infinitif"],
   texteDocumentaire: ["comprendre", "texte", "lire"],
   texteSurUnMetier: ["service", "public", "metiers", "pompiers", "police"],
+  texteSurLaNumeration: [],
 };
 
 const INTITULE_DE_LA_SECTION_PAR_FORME: Partial<Record<FormeDuTexte, RegExp>> = {

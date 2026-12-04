@@ -1,3 +1,5 @@
+import type { Matiere } from "../../catalogue/domain/index.ts";
+import { LeconDeMathsImpossibleAPreparer } from "./erreurs.ts";
 import { TexteDuParent } from "./texte-du-parent.ts";
 
 export type FormeDuTexte =
@@ -5,7 +7,8 @@ export type FormeDuTexte =
   | "listeDeVerbes"
   | "poesie"
   | "texteDocumentaire"
-  | "texteSurUnMetier";
+  | "texteSurUnMetier"
+  | "texteSurLaNumeration";
 
 const NOMBRE_MINIMAL_D_ELEMENTS_DE_LISTE = 3;
 const NOMBRE_MAXIMAL_DE_MOTS_D_UN_ELEMENT_COURT = 3;
@@ -25,7 +28,17 @@ const MOTS_DE_METIER = [
   "travaille",
 ];
 
-export function reconnaitreLaForme(texte: TexteDuParent): FormeDuTexte {
+const INDICES_DE_NUMERATION = [
+  /numeration/,
+  /classe des (mille|unites)/,
+  /(unites?|dizaines?|centaines?) de mille/,
+  /chiffre des/,
+];
+const INDICES_DE_NUMERATION_EN_MATHS = [/dizaines?/, /centaines?/];
+
+export function reconnaitreLaForme(texte: TexteDuParent, matiere?: Matiere): FormeDuTexte {
+  if (parleDeNumeration(texte, matiere)) return "texteSurLaNumeration";
+  if (matiere?.code === "maths") throw new LeconDeMathsImpossibleAPreparer();
   if (parleDUnMetier(texte)) return "texteSurUnMetier";
   const elementsCourts = elementsCourtsDUneListe(texte);
   if (elementsCourts !== null) {
@@ -33,6 +46,15 @@ export function reconnaitreLaForme(texte: TexteDuParent): FormeDuTexte {
   }
   if (estUnePoesie(texte)) return "poesie";
   return "texteDocumentaire";
+}
+
+function parleDeNumeration(texte: TexteDuParent, matiere?: Matiere): boolean {
+  if (matiere !== undefined && matiere.code !== "maths") return false;
+  const indices = matiere === undefined
+    ? INDICES_DE_NUMERATION
+    : [...INDICES_DE_NUMERATION, ...INDICES_DE_NUMERATION_EN_MATHS];
+  const normalise = texte.normalise();
+  return indices.some((indice) => indice.test(normalise));
 }
 
 function parleDUnMetier(texte: TexteDuParent): boolean {
