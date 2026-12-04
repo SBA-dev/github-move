@@ -30,6 +30,8 @@ export {
   TexteTropCourt,
   TexteTropLong,
 } from "./erreurs.ts";
+export { exempleDeQuestion } from "./exemple-de-question.ts";
+export type { ExercicePossible } from "./exercices-possibles.ts";
 export { ExercicesChoisis, retenirLesExercicesChoisis } from "./exercices-choisis.ts";
 export type { ExerciceChoisi } from "./exercices-choisis.ts";
 export { reconnaitreLaForme } from "./forme-du-texte.ts";

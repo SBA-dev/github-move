@@ -13,6 +13,8 @@ import {
 import {
   AucuneCitationDansLaSection,
   AucuneSectionDuProgramme,
+  AucunExerciceChoisi,
+  ExercicesPossiblesChanges,
   LeconDeMathsImpossibleAPreparer,
   LeconImpossibleAPreparer,
   LeconPersonnelleIntrouvable,
@@ -27,6 +29,7 @@ export { EntreeInvalide };
 const PREFIXE_D_UNE_LECON_PERSONNELLE = "perso-";
 const LONGUEUR_MAXIMALE_D_UN_IDENTIFIANT = 100;
 // Le domaine borne le texte à 3000 caractères après un `trim()` : cette limite évite seulement de lire un corps démesuré.
+const NOMBRE_MAXIMAL_D_EXERCICES_CHOISIS = 3;
 const LONGUEUR_MAXIMALE_DU_CORPS_DU_TEXTE = 10000;
 
 export type CorpsDeCreation = {
@@ -34,7 +37,10 @@ export type CorpsDeCreation = {
   texte: string;
   niveau: Niveau;
   matiere?: Matiere;
+  exercicesChoisis?: ExerciceChoisiDemande[];
 };
+
+type ExerciceChoisiDemande = { rang: number; type: string };
 
 export function lireLaCreation(corps: Record<string, unknown>): CorpsDeCreation {
   const texte = corps.texte;
@@ -42,12 +48,29 @@ export function lireLaCreation(corps: Record<string, unknown>): CorpsDeCreation 
     throw new EntreeInvalide("Le champ « texte » doit être un texte.");
   }
   const matiere = lireLaMatiere(corps.matiere);
+  const exercicesChoisis = lireLesExercicesChoisis(corps.exercicesChoisis);
   return {
     profil: uuidObligatoire(corps, "profil"),
     texte,
     niveau: Niveau.de(texteObligatoire(corps, "niveau")),
     ...(matiere ? { matiere } : {}),
+    ...(exercicesChoisis ? { exercicesChoisis } : {}),
   };
+}
+
+function lireLesExercicesChoisis(bruts: unknown): ExerciceChoisiDemande[] | undefined {
+  if (bruts === undefined) return undefined;
+  if (!Array.isArray(bruts) || bruts.length < 1 || bruts.length > NOMBRE_MAXIMAL_D_EXERCICES_CHOISIS) {
+    throw new EntreeInvalide("Le champ « exercicesChoisis » doit contenir de 1 à 3 exercices.");
+  }
+  return bruts.map((brut) => {
+    const { rang, type } = (brut ?? {}) as Record<string, unknown>;
+    if (
+      typeof rang !== "number" || !Number.isInteger(rang) || rang < 0 || rang >= NOMBRE_MAXIMAL_D_EXERCICES_CHOISIS ||
+      typeof type !== "string"
+    ) throw new EntreeInvalide("Chaque exercice choisi doit avoir un rang de 0 à 2 et un type.");
+    return { rang, type };
+  });
 }
 
 function lireLaMatiere(brute: unknown): Matiere | undefined {
@@ -75,7 +98,8 @@ export function statutEtMessage(cause: unknown): { statut: number; message: stri
     cause instanceof EntreeInvalide || cause instanceof NiveauInconnu || cause instanceof TexteTropCourt ||
     cause instanceof TexteTropLong || cause instanceof AucuneSectionDuProgramme ||
     cause instanceof AucuneCitationDansLaSection || cause instanceof LeconImpossibleAPreparer ||
-    cause instanceof LeconDeMathsImpossibleAPreparer
+    cause instanceof LeconDeMathsImpossibleAPreparer || cause instanceof AucunExerciceChoisi ||
+    cause instanceof ExercicesPossiblesChanges
   ) return { statut: 400, message: cause.message };
   if (cause instanceof LeconPersonnelleInvalide) {
     return { statut: 422, message: "Cette leçon n'a pas pu être vérifiée." };
