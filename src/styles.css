@@ -415,7 +415,7 @@ button:focus-visible, summary:focus-visible { outline: 3px solid var(--texte); o
 @keyframes eclat-d-un-trou { from { background-color: var(--succes-fond); scale: 1.15; } to { background-color: transparent; scale: 1; } }
 @keyframes eclat-d-une-ligne { from { background-color: var(--succes-fond); } to { background-color: transparent; } }
 .question:hover { background: var(--surface); }
-.texte-a-trous { max-width: min(100%, 36rem); margin: 0; padding: 12px 18px; border-radius: var(--rayon); background: var(--surface); font-size: 1.25rem; line-height: 1.6; overflow-wrap: anywhere; }
+.texte-a-trous { max-width: min(100%, 36rem); margin: 0; padding: 12px 18px; border-radius: var(--rayon); background: var(--surface); font-size: 1.25rem; line-height: 1.6; overflow-wrap: anywhere; white-space: pre-line; }
 .trou { display: inline-block; min-width: 2.5rem; padding: 0 6px; border-bottom: 3px solid var(--contour); text-align: center; font-weight: 700; }
 .trou[data-etat="en-cours"] { background: var(--surbrillance-fond); box-shadow: 0 0 0 3px var(--surbrillance); border-radius: var(--rayon-petit); }
 .trou[data-etat="rempli"] { color: var(--principale-foncee); }

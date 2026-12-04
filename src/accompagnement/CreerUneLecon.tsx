@@ -38,11 +38,11 @@ function exercicesChoisisPar(gardes: ReadonlySet<number>, possibles: readonly Ex
 }
 
 /** Les exercices retenus d'après les cases cochées, ou `undefined` quand aucune n'est cochée (le domaine refuse). */
-function leconRetenue(preparee: LeconPreparee, gardes: ReadonlySet<number>): LeconPreparee | undefined {
+function leconRetenue(preparee: LeconPreparee, gardes: ReadonlySet<number>): LeconPreparee | AucunExerciceChoisi {
   try {
     return retenirLesExercicesChoisis(preparee, ExercicesChoisis.de(exercicesChoisisPar(gardes, preparee.exercicesPossibles)));
   } catch (cause) {
-    if (cause instanceof AucunExerciceChoisi) return undefined;
+    if (cause instanceof AucunExerciceChoisi) return cause;
     throw cause;
   }
 }
@@ -199,7 +199,8 @@ type PropsApercu = {
 function ApercuDeLaLecon({ apercu: { preparee, gardes, demande }, enCours, onGarder, onEnregistrer }: PropsApercu) {
   const { section, ecartes } = preparee;
   const retenue = leconRetenue(preparee, gardes);
-  const { lecon } = retenue ?? preparee;
+  const aucunExerciceGarde = retenue instanceof AucunExerciceChoisi;
+  const { lecon } = aucunExerciceGarde ? preparee : retenue;
   return (
     <section className="apercu-de-la-lecon" aria-label="Aperçu de la leçon" data-testid="apercu-de-la-lecon">
       <h4 data-testid="titre-de-l-apercu">{lecon.titre}</h4>
@@ -224,16 +225,16 @@ function ApercuDeLaLecon({ apercu: { preparee, gardes, demande }, enCours, onGar
             </span>
           </label>
         ))}
-        {retenue === undefined && <p role="alert" className="message-erreur" data-testid="garde-au-moins-un">Garde au moins un exercice.</p>}
+        {aucunExerciceGarde && <p role="alert" className="message-erreur" data-testid="garde-au-moins-un">{retenue.message}</p>}
       </fieldset>
       <ul className="exercices-de-l-apercu" aria-label="Exercices de la leçon">
-        {retenue !== undefined && lecon.exercices.map((exercice, rang) => (
+        {!aucunExerciceGarde && lecon.exercices.map((exercice, rang) => (
           <li key={rang} data-testid="exercice-de-l-apercu">
             <span className="libelle-du-type">{libelleDuType(exercice.type)}</span> <span className="intitule">{exercice.titre}</span>
           </li>
         ))}
       </ul>
-      <button type="button" disabled={enCours || retenue === undefined} onClick={onEnregistrer}>
+      <button type="button" disabled={enCours || aucunExerciceGarde} onClick={onEnregistrer}>
         Enregistrer pour {demande.profil.prenom.valeur}
       </button>
     </section>

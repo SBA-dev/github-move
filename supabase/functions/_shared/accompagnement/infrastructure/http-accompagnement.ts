@@ -28,9 +28,10 @@ export { EntreeInvalide };
 
 const PREFIXE_D_UNE_LECON_PERSONNELLE = "perso-";
 const LONGUEUR_MAXIMALE_D_UN_IDENTIFIANT = 100;
-// Le domaine borne le texte à 3000 caractères après un `trim()` : cette limite évite seulement de lire un corps démesuré.
 const NOMBRE_MAXIMAL_D_EXERCICES_CHOISIS = 3;
+// Le domaine borne le texte à 3000 caractères après un `trim()` : cette limite évite seulement de lire un corps démesuré.
 const LONGUEUR_MAXIMALE_DU_CORPS_DU_TEXTE = 10000;
+const CHOIX_INVALIDE = "Chaque exercice choisi doit avoir un rang de 0 à 2 et un type.";
 
 export type CorpsDeCreation = {
   profil: string;
@@ -64,11 +65,12 @@ function lireLesExercicesChoisis(bruts: unknown): ExerciceChoisiDemande[] | unde
     throw new EntreeInvalide("Le champ « exercicesChoisis » doit contenir de 1 à 3 exercices.");
   }
   return bruts.map((brut) => {
-    const { rang, type } = (brut ?? {}) as Record<string, unknown>;
+    if (typeof brut !== "object" || brut === null) throw new EntreeInvalide(CHOIX_INVALIDE);
+    const { rang, type } = brut as Record<string, unknown>;
     if (
       typeof rang !== "number" || !Number.isInteger(rang) || rang < 0 || rang >= NOMBRE_MAXIMAL_D_EXERCICES_CHOISIS ||
       typeof type !== "string"
-    ) throw new EntreeInvalide("Chaque exercice choisi doit avoir un rang de 0 à 2 et un type.");
+    ) throw new EntreeInvalide(CHOIX_INVALIDE);
     return { rang, type };
   });
 }
