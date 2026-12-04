@@ -29,12 +29,13 @@ const MOTS_DE_METIER = [
 ];
 
 const INDICES_DE_NUMERATION = [
-  /numeration/,
-  /classe des (mille|unites)/,
-  /(unites?|dizaines?|centaines?) de mille/,
-  /chiffre des/,
+  /\bnumeration\b/,
+  /\bclasse des (mille|unites)\b/,
+  /\b(unites?|dizaines?|centaines?) de (mille|milliers)\b/,
 ];
-const INDICES_DE_NUMERATION_EN_MATHS = [/dizaines?/, /centaines?/];
+const INDICE_DU_CHIFFRE_DES_EN_MATHS = /\bchiffre des\b/;
+const INDICE_DU_CHIFFRE_D_UN_RANG = /\bchiffre des (unites?|dizaines?|centaines?|milliers?|mille)\b/;
+const INDICES_DE_NUMERATION_EN_MATHS = [/\bdizaines?\b/, /\bcentaines?\b/, INDICE_DU_CHIFFRE_DES_EN_MATHS];
 
 export function reconnaitreLaForme(texte: TexteDuParent, matiere?: Matiere): FormeDuTexte {
   if (parleDeNumeration(texte, matiere)) return "texteSurLaNumeration";
@@ -51,7 +52,7 @@ export function reconnaitreLaForme(texte: TexteDuParent, matiere?: Matiere): For
 function parleDeNumeration(texte: TexteDuParent, matiere?: Matiere): boolean {
   if (matiere !== undefined && matiere.code !== "maths") return false;
   const indices = matiere === undefined
-    ? INDICES_DE_NUMERATION
+    ? [...INDICES_DE_NUMERATION, INDICE_DU_CHIFFRE_D_UN_RANG]
     : [...INDICES_DE_NUMERATION, ...INDICES_DE_NUMERATION_EN_MATHS];
   const normalise = texte.normalise();
   return indices.some((indice) => indice.test(normalise));
