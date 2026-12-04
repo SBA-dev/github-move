@@ -94,6 +94,9 @@ Le glossaire garde l'orthographe française.
 | Record de fluence | Meilleur score de fluence d'un enfant à un exercice de fluence d'une leçon. Il ne baisse jamais ; 0 n'est jamais un record. « Record » seul : interface (#20). | Apprentissage | meilleur temps, high score |
 | Colonne | Colonne des unités (bleue), des dizaines (rose) ou des centaines (verte) d'une addition posée, mêmes couleurs dans tous les univers. L'interface dit « maison » (#20). | Apprentissage | maison (dans le code), tour |
 | Rang | Unités, dizaines, centaines : ce que vaut un chiffre selon sa colonne (#20). | Apprentissage | position, ordre (réservé à la leçon) |
+| Tableau de numération (à valider) | Les rangs d'un nombre entier, de droite à gauche, regroupés en **classe des unités** (unités, dizaines, centaines) et **classe des mille** (unités de mille, dizaines de mille, centaines de mille). Notion du programme de maths, déjà employée par la bibliothèque (#186). | Catalogue pédagogique | tableau des positions, tableau (seul) |
+| Classe des unités, Classe des mille (à valider) | Les deux classes du tableau de numération : unités, dizaines, centaines ; puis unités de mille, dizaines de mille, centaines de mille. Toujours avec leur complément : « classe » seul désigne le **Niveau** (#186). | Catalogue pédagogique | classe (seul, pour le tableau), milliers (pour la classe) |
+| Rang, précision de #186 (à valider) | Le rang va aussi au-delà des centaines : unités de mille, dizaines de mille, centaines de mille (classe des mille du tableau de numération). Même mot dans une addition posée et dans une leçon personnelle de numération (#186). | Apprentissage, Accompagnement | position, colonne (pour le tableau de numération) |
 | Retenue | Dizaine d'une colonne reportée en haut de la colonne suivante, à gauche (#20). | Apprentissage | report |
 | Mot caché | Mot d'un vers remplacé par un trou pendant l'entraînement d'une poésie : le plus long d'au moins 3 lettres (#22). | Apprentissage | mot envolé (interface), trou (seul) |
 | Séance terminée | Séance dont toutes les questions sont réussies. Elle donne des étoiles et devient un fait enregistré (`SeanceTerminee`), revalidé par le serveur ; si l'envoi échoue, elle est gardée sur l'appareil et renvoyée au retour du réseau (#24, décision 0013). | Apprentissage | séance finie, séance validée |
@@ -306,6 +309,9 @@ Le glossaire garde l'orthographe française.
 | Générateur local | Règle du domaine, sans IA, qui prépare la leçon d'une forme du texte ; un par forme. Ne pas confondre avec le **Générateur** de calcul du format (#39, validé le 2026-10-25). | Accompagnement | template, IA locale, générateur (seul) |
 | Leçon préparée | Leçon calculée dans le navigateur à partir du texte du parent, de la classe et de la matière, montrée au parent dans l'aperçu avant l'enregistrement ; elle n'existe pas encore pour l'enfant. Le serveur la refait à l'enregistrement (#39, validé le 2026-10-25). | Accompagnement | brouillon |
 | Section retenue | La section du programme choisie pour une leçon préparée : de la matière de la leçon, couvrant sa classe, la mieux notée (la première de l'index à égalité). C'est une **Section du programme**, pas un nouveau concept du Catalogue (#39, validé le 2026-10-25). | Accompagnement | section proposée, section candidate (pour la retenue) |
+| Texte sur la numération (à valider) | Forme du texte (code `texteSurLaNumeration`) : texte du parent qui parle du tableau de numération ou du chiffre d'un rang (« classe des mille », « centaines de mille », « chiffre des… »). Seule forme possible d'une leçon de maths ; sans matière choisie, elle est essayée en premier et donne une leçon de maths. Donne un exercice `classer` (chaque chiffre dans le groupe de son rang) et un exercice `bulles` (« Quel est le chiffre des… ? ») (#186, recommandations 186.1, 186.4, 186.8). | Accompagnement | liste de mots (pour ce texte), notion (seul), texte de maths |
+| Forme du texte, précision de #186 (à valider) | Six formes : celles de #39 et le **texte sur la numération**. La matière choisie par le parent entre en jeu : en maths, seul le texte sur la numération est reconnu, sinon la préparation échoue avec un message au parent (#186, recommandations 186.2 et 186.8). | Accompagnement | type de texte |
+| Nombre du tableau (à valider) | Nombre entier dont le générateur local du texte sur la numération range les chiffres : 2 chiffres au moins, pas plus de chiffres que de rangs du niveau, chiffres tous différents ; pris dans le texte du parent (2 au plus), sinon nombres fixes du niveau (#186, recommandations 186.5 et 186.6). | Accompagnement | nombre aléatoire, nombre tiré |
 
 ## Voix (sous-domaine générique)
 
@@ -458,6 +464,9 @@ Ajouts de #190 (`docs/stories/190/domain-model.md`, questions #190.1 à #190.22,
 - **« Précision »** : déjà employé au sens de « complément d'une ligne » (« Badge, précision ») ; **Précision de l'heure** s'écrit toujours avec son complément ;
 - **« Heure »** : déjà employé pour le temps de l'appareil (ligne **Jour**) ; dans le domaine de #190, on dit **Heure de l'horloge** ;
 - **« Durée »** : la durée entre deux instants affichés sur une horloge (programme du CE2 au CM2) est hors de #190 (#190.16) ; « durée » est déjà pris par d'autres lignes, toujours avec un complément.
+
+Ajouts de #186 (`docs/stories/186/domain-model.md`, recommandation 186.12, **à valider** par le PO) :
+- **« Classe »** (#186) : « classe » seul est le mot d'interface du **Niveau** (« classe (dans le code) » est interdit). Pour le tableau de numération, on écrit toujours **Classe des unités** ou **Classe des mille**, jamais « classe » seul.
 
 ## Questions ouvertes
 

@@ -7,7 +7,12 @@ import {
   toutesLesMatieres,
 } from "../../catalogue/domain/index.ts";
 import { sectionDeTest } from "../test_utils/sections-de-test.ts";
-import { AucuneSectionDuProgramme, LeconImpossibleAPreparer, TexteTropCourt } from "./erreurs.ts";
+import {
+  AucuneSectionDuProgramme,
+  LeconDeMathsImpossibleAPreparer,
+  LeconImpossibleAPreparer,
+  TexteTropCourt,
+} from "./erreurs.ts";
 import { LeconPersonnelle } from "./lecon-personnelle.ts";
 import { leconDuTexte } from "./generateurs-locaux.ts";
 import { reconnaitreLaForme } from "./forme-du-texte.ts";
@@ -293,5 +298,72 @@ Deno.test("une leçon avec un type d'exercice que les générateurs ne produisen
     () => leconEnBrut(avecCalcul, "perso-1"),
     Error,
     "Le type d'exercice « calcul » n'est pas pris en charge dans une leçon personnelle.",
+  );
+});
+
+const TEXTE_SUR_LA_NUMERATION =
+  "Chiffres et nombres, Classe des mille, Centaines de mille, Dizaines de mille, Unités de mille";
+const sectionDeMathsDuCM1 = sectionDeTest({ id: "maths-cm1", matiere: "maths", niveaux: ["CM1"] });
+const CM1 = Niveau.de("CM1");
+
+Deno.test("en maths, un texte sur la numération donne une leçon sans aucune dictée", () => {
+  const { lecon, forme } = preparerUneLeconPersonnelle(
+    { texte: TEXTE_SUR_LA_NUMERATION, niveau: CM1, matiere: laMatiere("maths") },
+    [sectionDeMathsDuCM1],
+  );
+
+  assertEquals(forme, "texteSurLaNumeration");
+  assertEquals(lecon.matiere, laMatiere("maths"));
+  assertEquals(lecon.exercices.some((exercice) => exercice.type === "dictee"), false);
+  assertEquals(lecon.exercices.map((exercice) => exercice.type), ["classer", "bulles"]);
+});
+
+Deno.test("la leçon de numération prépare ses exercices pour le niveau de la demande", () => {
+  const { lecon } = preparerUneLeconPersonnelle(
+    { texte: TEXTE_SUR_LA_NUMERATION, niveau: CM1, matiere: laMatiere("maths") },
+    [sectionDeMathsDuCM1],
+  );
+
+  const classement = lecon.exercices[0];
+  assertEquals(classement.type === "classer" && classement.groupes.length, 6);
+});
+
+Deno.test("en maths, un texte qui ne parle pas de numération est impossible à préparer", () => {
+  assertThrows(
+    () =>
+      preparerUneLeconPersonnelle(
+        { texte: LISTE_DE_MOTS, niveau: CM1, matiere: laMatiere("maths") },
+        [sectionDeMathsDuCM1],
+      ),
+    LeconDeMathsImpossibleAPreparer,
+  );
+});
+
+Deno.test("sans matière, un texte sur la numération donne une leçon de maths", () => {
+  const { lecon, forme } = preparerUneLeconPersonnelle(
+    { texte: TEXTE_SUR_LA_NUMERATION, niveau: CM1 },
+    [sectionDeTest({ id: "francais-cm1", niveaux: ["CM1"] }), sectionDeMathsDuCM1],
+  );
+
+  assertEquals(forme, "texteSurLaNumeration");
+  assertEquals(lecon.matiere, laMatiere("maths"));
+});
+
+Deno.test("avec une autre matière choisie, une liste de mots reste une dictée comme avant", () => {
+  const { lecon, forme } = preparerUneLeconPersonnelle(
+    { texte: LISTE_DE_MOTS, niveau: CE1, matiere: laMatiere("francais") },
+    [sectionDeFrancaisDuCE1],
+  );
+
+  assertEquals(forme, "listeDeMots");
+  assertEquals(lecon.exercices.map((exercice) => exercice.type), ["dictee"]);
+});
+
+Deno.test("la préparation d'une leçon de numération est déterministe", () => {
+  const demandeDeNumeration = { texte: TEXTE_SUR_LA_NUMERATION, niveau: CM1, matiere: laMatiere("maths") };
+
+  assertEquals(
+    preparerUneLeconPersonnelle(demandeDeNumeration, [sectionDeMathsDuCM1]),
+    preparerUneLeconPersonnelle(demandeDeNumeration, [sectionDeMathsDuCM1]),
   );
 });
