@@ -99,6 +99,32 @@ Deno.test("une leçon sans aucun exercice est invalide", () => {
   assertThrows(() => creer(abimee({ exercices: [] })), LeconPersonnelleInvalide);
 });
 
+const TEXTE_DOCUMENTAIRE = [
+  "Les abeilles construisent des ruches.",
+  "Les abeilles fabriquent du miel.",
+  "Une reine pond beaucoup d'oeufs.",
+  "Les ouvrières butinent les fleurs.",
+  "Le miel nourrit toute la colonie.",
+  "Ainsi, la ruche vit tout l'été.",
+].join(" ");
+
+function avecExercices(nombre: number): LeconPreparee {
+  const preparee = preparerUneLeconPersonnelle({ texte: TEXTE_DOCUMENTAIRE, niveau: Niveau.de("CE1") }, SECTIONS);
+  const possibles = preparee.exercicesPossibles.map(({ exercice }) => exercice);
+  const exercices = Array.from({ length: nombre }, (_, i) => possibles[i % possibles.length]);
+  return { ...preparee, lecon: { ...preparee.lecon, exercices } };
+}
+
+Deno.test("une leçon personnelle de trois exercices est acceptée", () => {
+  const { leconPersonnelle } = creer(avecExercices(3));
+
+  assertEquals(leconPersonnelle.lecon.exercices.length, 3);
+});
+
+Deno.test("une leçon personnelle de plus de trois exercices est invalide", () => {
+  assertThrows(() => creer(avecExercices(4)), LeconPersonnelleInvalide);
+});
+
 Deno.test("supprimer une leçon personnelle émet LeconPersonnelleSupprimee", () => {
   const { leconPersonnelle } = creer(leconPreparee());
   const suppression = new Date("2026-10-26T08:30:00Z");
