@@ -1,4 +1,6 @@
-import { assertEquals, assertNotEquals } from "@std/assert";
+import { assertEquals, assertNotEquals, assertThrows } from "@std/assert";
+import { matiereDeCode } from "../../catalogue/domain/index.ts";
+import { LeconDeMathsImpossibleAPreparer } from "./erreurs.ts";
 import { reconnaitreLaForme } from "./forme-du-texte.ts";
 import { TexteDuParent } from "./texte-du-parent.ts";
 
@@ -159,4 +161,100 @@ Deno.test("2 lignes courtes seulement ne forment pas une poésie", () => {
   );
 
   assertEquals(reconnaitreLaForme(texte), "texteDocumentaire");
+});
+
+const MATHS = matiereDeCode("maths");
+const FRANCAIS = matiereDeCode("francais");
+const TEXTE_DE_L_ISSUE =
+  "Chiffres et nombres, Classe des mille, Centaines de mille, Dizaines de mille, Unités de mille";
+
+Deno.test("en maths, un texte sur la classe des mille est un texte sur la numération", () => {
+  const texte = TexteDuParent.de(TEXTE_DE_L_ISSUE);
+
+  assertEquals(reconnaitreLaForme(texte, MATHS), "texteSurLaNumeration");
+});
+
+Deno.test("sans matière, un texte sur la classe des mille est un texte sur la numération", () => {
+  const texte = TexteDuParent.de("classe des mille");
+
+  assertEquals(reconnaitreLaForme(texte), "texteSurLaNumeration");
+});
+
+Deno.test("sans matière, la numération est testée avant les listes", () => {
+  const texte = TexteDuParent.de("numération, rang, nombre, chiffre");
+
+  assertEquals(reconnaitreLaForme(texte), "texteSurLaNumeration");
+});
+
+Deno.test("sans matière, la numération est testée avant le texte sur un métier", () => {
+  const texte = TexteDuParent.de(`pompier ${versDeMots(30)} classe des unités`);
+
+  assertEquals(reconnaitreLaForme(texte), "texteSurLaNumeration");
+});
+
+for (
+  const indice of [
+    "numération",
+    "classe des mille",
+    "classe des unités",
+    "unité de mille",
+    "unités de mille",
+    "dizaine de mille",
+    "dizaines de mille",
+    "centaine de mille",
+    "centaines de mille",
+    "chiffre des",
+  ]
+) {
+  Deno.test(`en maths, l'indice « ${indice} » en majuscules fait un texte sur la numération`, () => {
+    const texte = TexteDuParent.de(`Voici ${indice.toUpperCase()} pour la leçon`);
+
+    assertEquals(reconnaitreLaForme(texte, MATHS), "texteSurLaNumeration");
+  });
+}
+
+Deno.test("en maths, une liste de mots n'est pas préparable", () => {
+  const texte = TexteDuParent.de("chaton, maison, poisson, garçon");
+
+  assertThrows(() => reconnaitreLaForme(texte, MATHS), LeconDeMathsImpossibleAPreparer);
+});
+
+Deno.test("en maths, doubles et moitiés n'est pas préparable", () => {
+  const texte = TexteDuParent.de("doubles et moitiés");
+
+  assertThrows(() => reconnaitreLaForme(texte, MATHS), LeconDeMathsImpossibleAPreparer);
+});
+
+Deno.test("en maths, les tables de 2 et de 5 ne sont pas préparables", () => {
+  const texte = TexteDuParent.de("tables de 2 et de 5");
+
+  assertThrows(() => reconnaitreLaForme(texte, MATHS), LeconDeMathsImpossibleAPreparer);
+});
+
+Deno.test("en maths, une dizaine ou une centaine suffit à parler de numération", () => {
+  const texte = TexteDuParent.de("une dizaine, une centaine");
+
+  assertEquals(reconnaitreLaForme(texte, MATHS), "texteSurLaNumeration");
+});
+
+Deno.test("sans matière, une dizaine d'oiseaux n'est pas un texte sur la numération", () => {
+  const texte = TexteDuParent.de(
+    "Une dizaine d'oiseaux se posent sur les branches du grand chêne et chantent ensemble pendant que le jour se lève.",
+  );
+
+  assertNotEquals(reconnaitreLaForme(texte), "texteSurLaNumeration");
+});
+
+Deno.test("en français, une dizaine d'oiseaux n'est pas un texte sur la numération", () => {
+  const texte = TexteDuParent.de(
+    "Une dizaine d'oiseaux se posent sur les branches du grand chêne et chantent ensemble pendant que le jour se lève.",
+  );
+
+  assertNotEquals(reconnaitreLaForme(texte, FRANCAIS), "texteSurLaNumeration");
+});
+
+Deno.test("en français, le texte sur la classe des mille garde la forme de liste de mots", () => {
+  const texte = TexteDuParent.de("classe des mille, unités, rang, chiffre");
+
+  assertEquals(reconnaitreLaForme(texte, FRANCAIS), "listeDeMots");
 });
