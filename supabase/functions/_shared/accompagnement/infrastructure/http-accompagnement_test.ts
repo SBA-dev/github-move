@@ -1,6 +1,8 @@
 import { assertEquals, assertThrows } from "@std/assert";
 import {
   AucuneSectionDuProgramme,
+  AucunExerciceChoisi,
+  ExercicesPossiblesChanges,
   LeconDeMathsImpossibleAPreparer,
   LeconPersonnelleIntrouvable,
   ParentNonRattache,
@@ -46,6 +48,50 @@ Deno.test("les erreurs métier deviennent des codes HTTP : non rattaché et intr
 
 Deno.test("un texte de maths hors du tableau de numération est refusé en 400 avec son message", () => {
   const erreur = new LeconDeMathsImpossibleAPreparer();
+
+  assertEquals(statutEtMessage(erreur), { statut: 400, message: erreur.message });
+});
+
+Deno.test("sans exercices choisis, la demande de création n'en a pas", () => {
+  const creation = lireLaCreation({ profil: PROFIL, texte: "abc", niveau: "CP" });
+
+  assertEquals(creation.exercicesChoisis, undefined);
+});
+
+Deno.test("les exercices choisis (rang et type) sont repris tels quels dans la demande de création", () => {
+  const exercicesChoisis = [{ rang: 0, type: "qcm" }, { rang: 2, type: "ordre" }];
+
+  const creation = lireLaCreation({ profil: PROFIL, texte: "abc", niveau: "CP", exercicesChoisis });
+
+  assertEquals(creation.exercicesChoisis, exercicesChoisis);
+});
+
+Deno.test("des exercices choisis mal formés sont refusés", () => {
+  const valide = { profil: PROFIL, texte: "abc", niveau: "CP" };
+  const choix = { rang: 0, type: "qcm" };
+  assertThrows(() => lireLaCreation({ ...valide, exercicesChoisis: "qcm" }), EntreeInvalide);
+  assertThrows(() => lireLaCreation({ ...valide, exercicesChoisis: choix }), EntreeInvalide);
+  assertThrows(() => lireLaCreation({ ...valide, exercicesChoisis: [] }), EntreeInvalide);
+  assertThrows(
+    () => lireLaCreation({ ...valide, exercicesChoisis: [choix, choix, choix, choix] }),
+    EntreeInvalide,
+  );
+  assertThrows(() => lireLaCreation({ ...valide, exercicesChoisis: [{ rang: 1.5, type: "qcm" }] }), EntreeInvalide);
+  assertThrows(() => lireLaCreation({ ...valide, exercicesChoisis: [{ rang: "0", type: "qcm" }] }), EntreeInvalide);
+  assertThrows(() => lireLaCreation({ ...valide, exercicesChoisis: [{ rang: 3, type: "qcm" }] }), EntreeInvalide);
+  assertThrows(() => lireLaCreation({ ...valide, exercicesChoisis: [{ rang: -1, type: "qcm" }] }), EntreeInvalide);
+  assertThrows(() => lireLaCreation({ ...valide, exercicesChoisis: [{ rang: 0, type: 7 }] }), EntreeInvalide);
+  assertThrows(() => lireLaCreation({ ...valide, exercicesChoisis: [{ rang: 0 }] }), EntreeInvalide);
+});
+
+Deno.test("aucun exercice choisi est refusé en 400 avec son message", () => {
+  const erreur = new AucunExerciceChoisi();
+
+  assertEquals(statutEtMessage(erreur), { statut: 400, message: erreur.message });
+});
+
+Deno.test("des exercices possibles qui ont changé sont refusés en 400 avec leur message", () => {
+  const erreur = new ExercicesPossiblesChanges();
 
   assertEquals(statutEtMessage(erreur), { statut: 400, message: erreur.message });
 });
