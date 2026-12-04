@@ -12,6 +12,7 @@ export type DemandeDEnregistrement = {
   readonly texte: string;
   readonly niveau: string;
   readonly matiere?: string;
+  readonly exercicesChoisis: readonly { readonly rang: number; readonly type: string }[];
 };
 
 async function messageDeLaReponse(reponse: Response): Promise<string> {

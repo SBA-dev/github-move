@@ -1246,6 +1246,13 @@ button.lecon-du-parcours[data-etat="prochaine"] { border-color: var(--principale
 }
 .apercu-de-la-lecon { display: grid; gap: 8px; padding: 12px; border: 2px solid var(--contour); border-radius: var(--rayon); }
 .exercices-de-l-apercu, .mes-lecons { display: grid; gap: 8px; margin: 0; padding: 0; list-style: none; }
+.exercices-proposes { display: grid; gap: 8px; min-width: 0; margin: 0; padding: 0; border: 0; }
+.exercices-proposes legend { padding: 0; font-weight: 700; }
+.exercice-possible { display: flex; align-items: center; gap: 12px; min-height: 44px; padding: 8px 12px; border: 2px solid var(--contour); border-radius: var(--rayon); cursor: pointer; }
+.exercice-possible input { flex: none; width: 28px; height: 28px; }
+.exercice-possible:focus-within { outline: 3px solid var(--texte); outline-offset: 2px; }
+.texte-de-l-exercice-possible { display: grid; min-width: 0; overflow-wrap: anywhere; }
+.exercice-possible .libelle-du-type { font-weight: 700; }
 .exercices-de-l-apercu .libelle-du-type { font-weight: 700; }
 .mes-lecons li { display: grid; gap: 6px; padding: 12px; border: 2px solid var(--contour); border-radius: var(--rayon); }
 .mes-lecons .actions { display: flex; flex-wrap: wrap; gap: 8px; }
