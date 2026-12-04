@@ -6,7 +6,7 @@
 
 La décision 0044 fixe à 45 Mo le poids de `public/voix/` : au-delà, la fabrication et le build échouent (`BudgetDePoidsDepasse`). Ce budget avait été calculé pour la bibliothèque de novembre 2026 (≈ 39 Mo de MP3).
 
-La PR #195 ajoute environ 400 leçons (audit du programme, `docs/audit-programme-2026-11.md`). Leurs 4 440 phrases représentent 38 Mo de MP3 (32 kbit/s), ce qui porte `public/voix/` à 66,6 Mo.
+La PR #195 ajoute 159 leçons (la bibliothèque passe de 265 à 424) (audit du programme, `docs/audit-programme-2026-11.md`). Leurs 4 440 phrases représentent 38 Mo de MP3 (32 kbit/s), ce qui porte `public/voix/` à 66,6 Mo.
 
 ## Décision
 
