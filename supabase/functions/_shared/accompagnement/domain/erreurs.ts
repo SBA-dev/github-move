@@ -69,3 +69,17 @@ export class NombreDuTableauInvalide extends Error {
     this.name = "NombreDuTableauInvalide";
   }
 }
+
+export class AucunExerciceChoisi extends Error {
+  constructor() {
+    super("Garde au moins un exercice.");
+    this.name = "AucunExerciceChoisi";
+  }
+}
+
+export class ExercicesPossiblesChanges extends Error {
+  constructor() {
+    super("Les exercices proposés ont changé : prépare de nouveau la leçon.");
+    this.name = "ExercicesPossiblesChanges";
+  }
+}

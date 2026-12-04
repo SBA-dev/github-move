@@ -4,6 +4,7 @@ import { leconEnBrut } from "./lecon-en-brut.ts";
 import { estUnMotDictable } from "./mot-dictable.ts";
 import type { LeconPreparee } from "./preparer-une-lecon-personnelle.ts";
 
+const NOMBRE_MAXIMAL_D_EXERCICES = 3;
 const TYPES_D_EXERCICE_DE_FRANCAIS: readonly string[] = ["dictee", "conjugaison"];
 
 export function validerLaLeconPersonnelle(
@@ -16,6 +17,9 @@ export function validerLaLeconPersonnelle(
   verifierLesMotsDictes(lecon);
   verifierQuAucunExerciceDeFrancaisEnMaths(lecon);
   if (lecon.exercices.length === 0) throw new LeconPersonnelleInvalide("la leçon n'a aucun exercice");
+  if (lecon.exercices.length > NOMBRE_MAXIMAL_D_EXERCICES) {
+    throw new LeconPersonnelleInvalide(`la leçon a plus de ${NOMBRE_MAXIMAL_D_EXERCICES} exercices`);
+  }
   return lecon;
 }
 

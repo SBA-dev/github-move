@@ -20,6 +20,8 @@ export type { SuiviDeLEnfant } from "./suivi-de-l-enfant.ts";
 export {
   AucuneCitationDansLaSection,
   AucuneSectionDuProgramme,
+  AucunExerciceChoisi,
+  ExercicesPossiblesChanges,
   LeconDeMathsImpossibleAPreparer,
   LeconImpossibleAPreparer,
   LeconPersonnelleIntrouvable,
@@ -28,6 +30,8 @@ export {
   TexteTropCourt,
   TexteTropLong,
 } from "./erreurs.ts";
+export { ExercicesChoisis, retenirLesExercicesChoisis } from "./exercices-choisis.ts";
+export type { ExerciceChoisi } from "./exercices-choisis.ts";
 export { reconnaitreLaForme } from "./forme-du-texte.ts";
 export type { FormeDuTexte } from "./forme-du-texte.ts";
 export { groupeDuVerbe } from "./groupe-du-verbe.ts";
