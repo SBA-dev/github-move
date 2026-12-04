@@ -4,6 +4,7 @@ import type { ProfilEnfant } from "@domain/famille";
 import {
   AucuneCitationDansLaSection,
   AucuneSectionDuProgramme,
+  LeconDeMathsImpossibleAPreparer,
   LeconImpossibleAPreparer,
   type LeconPreparee,
   preparerUneLeconPersonnelle,
@@ -25,6 +26,7 @@ type Apercu = { readonly preparee: LeconPreparee; readonly demande: { readonly p
 
 function messageDeLErreur(erreur: unknown): string {
   const metier = erreur instanceof TexteTropCourt || erreur instanceof TexteTropLong || erreur instanceof LeconImpossibleAPreparer ||
+    erreur instanceof LeconDeMathsImpossibleAPreparer ||
     erreur instanceof AucuneSectionDuProgramme || erreur instanceof AucuneCitationDansLaSection;
   return metier && erreur instanceof Error ? erreur.message : PREPARATION_IMPOSSIBLE;
 }

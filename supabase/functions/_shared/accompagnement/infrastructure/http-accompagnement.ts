@@ -13,6 +13,7 @@ import {
 import {
   AucuneCitationDansLaSection,
   AucuneSectionDuProgramme,
+  LeconDeMathsImpossibleAPreparer,
   LeconImpossibleAPreparer,
   LeconPersonnelleIntrouvable,
   LeconPersonnelleInvalide,
@@ -73,7 +74,8 @@ export function statutEtMessage(cause: unknown): { statut: number; message: stri
   if (
     cause instanceof EntreeInvalide || cause instanceof NiveauInconnu || cause instanceof TexteTropCourt ||
     cause instanceof TexteTropLong || cause instanceof AucuneSectionDuProgramme ||
-    cause instanceof AucuneCitationDansLaSection || cause instanceof LeconImpossibleAPreparer
+    cause instanceof AucuneCitationDansLaSection || cause instanceof LeconImpossibleAPreparer ||
+    cause instanceof LeconDeMathsImpossibleAPreparer
   ) return { statut: 400, message: cause.message };
   if (cause instanceof LeconPersonnelleInvalide) {
     return { statut: 422, message: "Cette leçon n'a pas pu être vérifiée." };
