@@ -82,3 +82,37 @@ Deno.test("l'exemple de question d'un exercice de bulles est sa première questi
 
   assertEquals(exempleDeQuestion(exercice), "Dans 346 582, quel est le chiffre des dizaines de mille ?");
 });
+
+Deno.test("l'exemple de question d'un texte à trous est la première phrase qui contient un trou", () => {
+  const exercice: Exercice = {
+    type: "trous",
+    consigne: "Retrouve les mots qui manquent.",
+    segments: [
+      { type: "texte", texte: "Le chat dort. Les " },
+      { type: "trou", motAttendu: "abeilles" },
+      { type: "texte", texte: " construisent des ruches. " },
+      { type: "trou", motAttendu: "reine" },
+    ],
+    motsAttendus: ["abeilles", "reine"],
+    distracteurs: [],
+  };
+
+  assertEquals(exempleDeQuestion(exercice), "Les … construisent des ruches.");
+});
+
+Deno.test("l'exemple de question d'un texte à trous fait de vers sans ponctuation est le premier vers qui contient un trou", () => {
+  const exercice: Exercice = {
+    type: "trous",
+    consigne: "Retrouve les mots qui manquent.",
+    segments: [
+      { type: "texte", texte: "Le vent souffle sur la colline\nLa " },
+      { type: "trou", motAttendu: "lune" },
+      { type: "texte", texte: " brille dans la nuit\nLes étoiles dansent et filent\nLe jour revient avec le " },
+      { type: "trou", motAttendu: "bruit" },
+    ],
+    motsAttendus: ["lune", "bruit"],
+    distracteurs: [],
+  };
+
+  assertEquals(exempleDeQuestion(exercice), "La … brille dans la nuit");
+});
