@@ -1,9 +1,10 @@
 import { assertEquals, assertThrows } from "@std/assert";
-import { Niveau, type SectionDuProgramme } from "../../catalogue/domain/index.ts";
+import { Niveau, type SectionDuProgramme, toutesLesMatieres } from "../../catalogue/domain/index.ts";
 import { sectionDeTest } from "../test_utils/sections-de-test.ts";
 import { LeconPersonnelleInvalide, TexteTropCourt } from "./erreurs.ts";
 import { leconEnBrut } from "./lecon-en-brut.ts";
 import { LeconPersonnelle } from "./lecon-personnelle.ts";
+import { presentDuPremierGroupe } from "./present-du-premier-groupe.ts";
 import { type LeconPreparee, preparerUneLeconPersonnelle } from "./preparer-une-lecon-personnelle.ts";
 import { TexteDuParent } from "./texte-du-parent.ts";
 
@@ -156,4 +157,34 @@ Deno.test("une leçon personnelle relue peut être supprimée et émet LeconPers
     profil: PROFIL,
     supprimeeLe: suppression,
   });
+});
+
+const SECTIONS_DE_MATHS = [sectionDeTest({ id: "francais-ce1", matiere: "maths", niveaux: ["CE1"] })];
+const MATHS = toutesLesMatieres().find((matiere) => matiere.code === "maths")!;
+const DICTEE = { type: "dictee" as const, consigne: "Écris le mot.", mots: [{ mot: "chaton" }] };
+const CONJUGAISON = {
+  type: "conjugaison" as const,
+  consigne: "Choisis la bonne forme.",
+  verbe: "chanter",
+  temps: "présent",
+  formes: presentDuPremierGroupe("chanter"),
+  distracteurs: ["chantes", "chantions"],
+};
+
+Deno.test("une leçon de maths qui contient une dictée est invalide", () => {
+  const preparee = abimee({ matiere: MATHS, exercices: [DICTEE] });
+
+  assertThrows(() => creer(preparee, SECTIONS_DE_MATHS), LeconPersonnelleInvalide);
+});
+
+Deno.test("une leçon de maths qui contient une conjugaison est invalide", () => {
+  const preparee = abimee({ matiere: MATHS, exercices: [CONJUGAISON] });
+
+  assertThrows(() => creer(preparee, SECTIONS_DE_MATHS), LeconPersonnelleInvalide);
+});
+
+Deno.test("une leçon de français qui contient une dictée reste valide", () => {
+  const { leconPersonnelle } = creer(abimee({ exercices: [DICTEE] }));
+
+  assertEquals(leconPersonnelle.lecon.exercices[0].type, "dictee");
 });
