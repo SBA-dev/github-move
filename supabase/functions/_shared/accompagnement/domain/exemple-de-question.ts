@@ -1,5 +1,7 @@
 import type { Exercice, ExerciceClasser, ExerciceConjugaison, ExerciceTrous } from "../../catalogue/domain/index.ts";
 
+const MARQUE_DE_TROU = "\uE000";
+
 export function exempleDeQuestion(exercice: Exercice): string {
   switch (exercice.type) {
     case "dictee":
@@ -28,10 +30,12 @@ function exempleDeClassement(exercice: ExerciceClasser): string {
 }
 
 function premiereCaseDeTrous(exercice: ExerciceTrous): string {
-  const phrase = exercice.segments
-    .map((segment) => segment.type === "trou" ? "…" : segment.texte)
+  const texte = exercice.segments
+    .map((segment) => segment.type === "trou" ? MARQUE_DE_TROU : segment.texte)
     .join("");
-  return phrase.match(/^.*?[.!?](?=\s|$)/)?.[0] ?? phrase;
+  const phrases = texte.split(/(?<=[.!?])\s+|\n/);
+  const avecTrou = phrases.find((phrase) => phrase.includes(MARQUE_DE_TROU)) ?? texte;
+  return avecTrou.trim().replaceAll(MARQUE_DE_TROU, "…");
 }
 
 function exempleDeConjugaison(exercice: ExerciceConjugaison): string {

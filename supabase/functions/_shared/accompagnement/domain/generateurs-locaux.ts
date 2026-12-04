@@ -98,7 +98,7 @@ export function leconDeTexte(texte: TexteDuParent): { contenu: ContenuDeLecon; e
     contenu: {
       titre: titreDeLecture(surUneLigne(texte.valeur)),
       etapes: [ETAPE_DE_LA_LECTURE],
-      exercices: [...motsEnvoles(phrases), ...dansLOrdre(phrases)],
+      exercices: [...motsEnvoles(phrases, " "), ...dansLOrdre(phrases)],
     },
     ecartes: [],
   };
@@ -127,7 +127,7 @@ export function monTexte(texte: TexteDuParent, forme: FormeSansNumeration): Exer
 
 export function trousEtOrdreDesVers(texte: TexteDuParent): Array<ExerciceTrous | ExerciceOrdre> {
   const vers = texte.lignes().map(surUneLigne);
-  return [...motsEnvoles(vers), ...dansLOrdre(vers)];
+  return [...motsEnvoles(vers, "\n"), ...dansLOrdre(vers)];
 }
 
 export type FormeSansNumeration = Exclude<FormeDuTexte, "texteSurLaNumeration">;
@@ -169,8 +169,8 @@ function titreDeLecture(texte: string): string {
   return `Lecture : ${caracteres.slice(0, NOMBRE_DE_CARACTERES_DU_TITRE_DE_LECTURE).join("")}${suite}`;
 }
 
-function motsEnvoles(phrases: string[]): ExerciceTrous[] {
-  const texte = phrases.slice(0, NOMBRE_DE_PHRASES_UTILES).join(" ").replace(/[\[\]]/g, "");
+function motsEnvoles(phrases: string[], separateur: " " | "\n"): ExerciceTrous[] {
+  const texte = phrases.slice(0, NOMBRE_DE_PHRASES_UTILES).join(separateur).replace(/[\[\]]/g, "");
   const motsLongs = [
     ...new Set(
       (texte.match(/\p{L}+/gu) ?? []).filter((mot) => mot.length >= NOMBRE_MINIMAL_DE_LETTRES_D_UN_MOT_CACHE),
