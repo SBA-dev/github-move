@@ -13,6 +13,7 @@ import { CreerUneLeconPersonnelle } from "./creer-une-lecon-personnelle.ts";
 const PARENT = "parent-de-lina";
 const PROFIL = "profil-de-lina";
 const TEXTE = "chaton, maison, poisson, garçon";
+const TEXTE_DE_NUMERATION = "chiffre des dizaines, chiffre des unités";
 const MAINTENANT = new Date("2026-10-25T10:00:00Z");
 
 function monter(sections = [sectionDeTest({ id: "francais-ce1", niveaux: ["CE1"] })]) {
@@ -70,19 +71,19 @@ Deno.test("sans section du programme pour la classe, la leçon n'est pas enregis
   assertEquals(lecons.toutes(), []);
 });
 
-const SECTIONS_FRANCAIS_ET_MATHS = [
+const SECTIONS_FRANCAIS_ET_SCIENCES = [
   sectionDeTest({ id: "francais-ce1", niveaux: ["CE1"] }),
-  sectionDeTest({ id: "maths-ce1", matiere: "maths", niveaux: ["CE1"] }),
+  sectionDeTest({ id: "sciences-ce1", matiere: "sciences", niveaux: ["CE1"] }),
 ];
 
 Deno.test("le parent peut choisir la matière de la leçon personnelle : elle se retrouve dans la leçon et dans sa section du programme", async () => {
-  const { cas } = monter(SECTIONS_FRANCAIS_ET_MATHS);
+  const { cas } = monter(SECTIONS_FRANCAIS_ET_SCIENCES);
 
-  const { leconPersonnelle } = await cas.executer(demande({ matiere: matiereDeCode("maths") }), MAINTENANT);
+  const { leconPersonnelle } = await cas.executer(demande({ matiere: matiereDeCode("sciences") }), MAINTENANT);
 
   assertEquals(
     [leconPersonnelle.lecon.matiere.code, leconPersonnelle.lecon.programme.section],
-    ["maths", "maths-ce1"],
+    ["sciences", "sciences-ce1"],
   );
 });
 
@@ -90,7 +91,7 @@ Deno.test("une matière sans section du programme pour la classe est refusée et
   const { cas, lecons } = monter();
 
   await assertRejects(
-    () => cas.executer(demande({ matiere: matiereDeCode("maths") }), MAINTENANT),
+    () => cas.executer(demande({ matiere: matiereDeCode("maths"), texte: TEXTE_DE_NUMERATION }), MAINTENANT),
     AucuneSectionDuProgramme,
   );
 
@@ -98,13 +99,16 @@ Deno.test("une matière sans section du programme pour la classe est refusée et
 });
 
 Deno.test("la leçon enregistrée, hors identifiant, est celle que prépare la préparation pour la même demande", async () => {
-  const sections = SECTIONS_FRANCAIS_ET_MATHS;
+  const sections = SECTIONS_FRANCAIS_ET_SCIENCES;
   const { cas } = monter(sections);
-  const matiere = matiereDeCode("maths");
+  const matiere = matiereDeCode("sciences");
 
   const { leconPersonnelle } = await cas.executer(demande({ matiere }), MAINTENANT);
 
-  const preparee = preparerUneLeconPersonnelle({ texte: TEXTE, niveau: Niveau.de("CE1"), matiere }, sections);
+  const preparee = preparerUneLeconPersonnelle(
+    { texte: TEXTE, niveau: Niveau.de("CE1"), matiere },
+    sections,
+  );
   assertEquals(
     leconEnBrut(leconPersonnelle.lecon, "x"),
     leconEnBrut(preparee.lecon, "x"),
