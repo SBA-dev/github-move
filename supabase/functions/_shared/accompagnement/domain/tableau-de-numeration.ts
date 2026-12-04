@@ -68,7 +68,7 @@ export class NombreDuTableau {
 
 export function nombresDeLaLecon(texte: TexteDuParent, niveau: Niveau): NombreDuTableau[] {
   const valeurs = [...nombresDuTexte(texte), ...NOMBRES_FIXES_PAR_NIVEAU[niveau.valeur]];
-  return valeurs
+  return [...new Set(valeurs)]
     .filter((valeur) => estUnNombreDuTableau(valeur, niveau))
     .slice(0, NOMBRES_PAR_LECON)
     .map((valeur) => NombreDuTableau.de(valeur, niveau));
