@@ -53,3 +53,10 @@ export class LeconPersonnelleIntrouvable extends Error {
     this.name = "LeconPersonnelleIntrouvable";
   }
 }
+
+export class NombreDuTableauInvalide extends Error {
+  constructor(readonly valeur: number) {
+    super(`${valeur} n'est pas un nombre du tableau de numération de ce niveau.`);
+    this.name = "NombreDuTableauInvalide";
+  }
+}
