@@ -1,4 +1,4 @@
-import { Niveau } from "../../catalogue/domain/index.ts";
+import { type CodeDeNiveau, Niveau } from "../../catalogue/domain/index.ts";
 import { NombreDuTableauInvalide } from "./erreurs.ts";
 import { TexteDuParent } from "./texte-du-parent.ts";
 
@@ -22,7 +22,7 @@ const NOMS_DES_RANGS: Record<Rang, string> = {
   centainesDeMille: "centaines de mille",
 };
 
-const NOMBRE_DE_RANGS_PAR_NIVEAU: Record<string, number> = {
+const NOMBRE_DE_RANGS_PAR_NIVEAU: Record<CodeDeNiveau, number> = {
   CP: 2,
   CE1: 3,
   CE2: 4,
@@ -30,7 +30,7 @@ const NOMBRE_DE_RANGS_PAR_NIVEAU: Record<string, number> = {
   CM2: 6,
 };
 
-const NOMBRES_FIXES_PAR_NIVEAU: Record<string, number[]> = {
+const NOMBRES_FIXES_PAR_NIVEAU: Record<CodeDeNiveau, number[]> = {
   CP: [47, 92],
   CE1: [472, 805],
   CE2: [4582, 7031],
