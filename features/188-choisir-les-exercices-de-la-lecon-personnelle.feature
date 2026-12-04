@@ -1,5 +1,5 @@
 # language: fr
-@issue-188 @wip
+@issue-188
 Fonctionnalité: Le parent choisit, parmi 2 ou 3 exercices possibles, ceux que son enfant fera
   En tant que parent
   Quand j'écris une leçon ou un exercice vu en classe, je veux que l'application me montre 2 ou 3 exercices possibles

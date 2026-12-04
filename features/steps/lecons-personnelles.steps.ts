@@ -4,6 +4,8 @@ import type { DataTable } from "playwright-bdd";
 import type { Famille } from "../support/famille.ts";
 import { lireEnRestLeNiveauDuProfil } from "../support/profils-api.ts";
 import { meilleuresEtoilesEnRest } from "../support/seances-api.ts";
+import { libelleDuType, lireSectionDuProgramme, matiereDeCode, Niveau, TYPES_D_EXERCICE } from "../../supabase/functions/_shared/catalogue/domain/index.ts";
+import { preparerUneLeconPersonnelle } from "../../supabase/functions/_shared/accompagnement/domain/index.ts";
 import { After, Given, Then, When } from "./fixtures.ts";
 import { avancerJusquAuxChoix, textesDesChoix } from "./exercices-a-choix.steps.ts";
 import { commencerLaSeanceComplete, etat as etatDeLaLecon, type LeconBrute, leconDeTitre, ouvrirLaPageDeLaLecon } from "./etapes-puis-exercices.steps.ts";
@@ -80,7 +82,7 @@ function partie(famille: Famille): Partie {
 }
 
 // Les leçons créées pendant le scénario sont supprimées à la fin, par l'Edge Function et avec le jeton de Paul.
-After({ tags: "@issue-39 or @issue-186" }, async ({ famille }) => {
+After({ tags: "@issue-39 or @issue-186 or @issue-188" }, async ({ famille }) => {
   const jeton = etatDeLaFamille(famille).jetons.get("Paul");
   if (jeton === undefined) return;
   for (const { id } of await lireLesLeconsPersonnelles(jeton).catch(() => [])) {
@@ -176,25 +178,80 @@ Given(
   },
 );
 
-Given(
-  new RegExp(`^Paul a créé pour (Léa) une leçon personnelle${CLASSE_ET_MATIERE} ${TEXTE_INLINE}$`),
-  async ({ famille, page, $tags }, enfant: string, classe: string | undefined, matiere: string | undefined, texte: string) => {
-  const profil = profilDe(famille, enfant);
+type ExerciceChoisiEnvoye = { rang: number; type: string };
+
+async function creerLaLeconPersonnelle(
+  famille: Famille,
+  page: Page,
+  tags: readonly string[],
+  demande: { enfant: string; classe: string | undefined; matiere: string | undefined; texte: string; exercicesChoisis?: ExerciceChoisiEnvoye[] },
+): Promise<void> {
+  const profil = profilDe(famille, demande.enfant);
   const jeton = await jetonDe(famille, "Paul");
-  const niveau = classe ?? await lireEnRestLeNiveauDuProfil(jeton, profil.id);
+  const niveau = demande.classe ?? await lireEnRestLeNiveauDuProfil(jeton, profil.id);
   const reponse = await appelerLaFonction("creer-une-lecon-personnelle", jeton, {
     profil: profil.id,
-    texte,
+    texte: demande.texte,
     niveau,
-    ...(matiere == null ? {} : { matiere: codeDeLaMatiere(matiere) }),
+    ...(demande.matiere == null ? {} : { matiere: codeDeLaMatiere(demande.matiere) }),
+    ...(demande.exercicesChoisis === undefined ? {} : { exercicesChoisis: demande.exercicesChoisis }),
   });
   expect(reponse.statut, `création de la leçon personnelle : ${reponse.message ?? ""}`).toBe(200);
   const creee = (await lireLesLeconsPersonnelles(jeton)).find(({ id }) => id === reponse.id);
   expect(creee, "la leçon créée est lisible de Paul sous RLS").toBeDefined();
   etatDeLaLecon(page).injectees.push((creee as LigneDeLeconPersonnelle).lecon);
   await connecterSiBesoin(famille, "tablette", "Paul");
-  // Story #186 : la suite est jouée par Léa, qui se choisit avec son vrai profil (les scénarios ne disent pas « Léa joue la séance »).
-  if ($tags.includes("@issue-186")) await jouerAvecLeaReelle(page);
+  // Stories #186 et #188 : la suite est jouée par Léa, qui se choisit avec son vrai profil.
+  if (tags.includes("@issue-186") || tags.includes("@issue-188")) await jouerAvecLeaReelle(page);
+}
+
+Given(
+  new RegExp(`^(?!.* en gardant seulement)Paul a créé pour (Léa) une leçon personnelle${CLASSE_ET_MATIERE} ${TEXTE_INLINE}$`),
+  async ({ famille, page, $tags }, enfant: string, classe: string | undefined, matiere: string | undefined, texte: string) => {
+    await creerLaLeconPersonnelle(famille, page, $tags, { enfant, classe, matiere, texte });
+  },
+);
+
+// --- Story #188 : exercices possibles, rangs et types lus dans la préparation du domaine (comme le fait le serveur)
+
+type SectionBrute = Parameters<typeof lireSectionDuProgramme>[0];
+const SECTIONS_DU_PROGRAMME = (JSON.parse(readFileSync("app/programmes-index.json", "utf-8")) as SectionBrute[]).flatMap((brute) => {
+  try {
+    return [lireSectionDuProgramme(brute)];
+  } catch {
+    return [];
+  }
+});
+
+function exercicesPossiblesDuTexte(texte: string, classe: string, matiere: string | undefined) {
+  const preparee = preparerUneLeconPersonnelle(
+    { texte, niveau: Niveau.de(classe), ...(matiere === undefined ? {} : { matiere: matiereDeCode(codeDeLaMatiere(matiere) as "francais") }) },
+    [...SECTIONS_DU_PROGRAMME],
+  );
+  return preparee.exercicesPossibles;
+}
+
+function titresCites(enumeration: string): string[] {
+  return [...enumeration.matchAll(/« ([^«»]+) »/g)].map(([, titre]) => String(titre));
+}
+
+function typeDuLibelle(libelle: string): string {
+  const type = TYPES_D_EXERCICE.find((candidat) => libelleDuType(candidat) === libelle);
+  if (type === undefined) throw new Error(`Libellé de type inconnu des étapes : « ${libelle} »`);
+  return type;
+}
+
+Given(
+  new RegExp(`^Paul a créé pour (Léa) une leçon personnelle ${TEXTE_INLINE} en gardant seulement les exercices possibles (.+)$`),
+  async ({ famille, page, $tags }, enfant: string, texte: string, enumeration: string) => {
+    const jeton = await jetonDe(famille, "Paul");
+    const classe = await lireEnRestLeNiveauDuProfil(jeton, profilDe(famille, enfant).id);
+    const titres = titresCites(enumeration);
+    const choisis = exercicesPossiblesDuTexte(texte, classe, undefined)
+      .filter(({ exercice }) => titres.includes(exercice.titre))
+      .map(({ rang, exercice }) => ({ rang, type: exercice.type }));
+    expect(choisis, `les exercices possibles de ce texte contiennent ${titres.join(", ")}`).toHaveLength(titres.length);
+    await creerLaLeconPersonnelle(famille, page, $tags, { enfant, classe: undefined, matiere: undefined, texte, exercicesChoisis: choisis });
   },
 );
 
@@ -502,20 +559,60 @@ Then(/^le titre de l'aperçu de la leçon commence par « (.+) »$/, async ({ fa
   await expect(page.getByTestId("titre-de-l-apercu")).toHaveText(new RegExp(`^${echapper(debut)}`));
 });
 
-Then(/^l'aperçu de la leçon propose, et seulement eux, les exercices :$/, async ({ famille }, tableau: DataTable) => {
-  const page = await famille.page("tablette");
-  const lignes = tableau.hashes();
-  const exercices = page.getByTestId("exercice-de-l-apercu");
-  await expect(exercices).toHaveCount(lignes.length);
-  for (const [rang, ligne] of lignes.entries()) {
-    await expect(exercices.nth(rang).locator(".libelle-du-type")).toHaveText(String(ligne["exercice"]));
-    await expect(exercices.nth(rang).locator(".intitule")).toHaveText(String(ligne["titre"]));
+function exercicesPossibles(page: Page): Locator {
+  return page.getByTestId("exercice-possible");
+}
+
+function exercicePossible(page: Page, titre: string): Locator {
+  return exercicesPossibles(page).filter({ has: page.locator(".intitule").getByText(titre, { exact: true }) });
+}
+
+function caseDe(page: Page, titre: string): Locator {
+  return exercicePossible(page, titre).getByRole("checkbox");
+}
+
+async function exercicesCoches(page: Page): Promise<{ exercice: string; titre: string }[]> {
+  await expect(apercu(page)).toBeVisible({ timeout: DELAI_DU_SERVEUR_MS });
+  const lignes = await exercicesPossibles(page).all();
+  const coches: { exercice: string; titre: string }[] = [];
+  for (const ligne of lignes) {
+    if (await ligne.getByRole("checkbox").isChecked()) {
+      coches.push({
+        exercice: ((await ligne.locator(".libelle-du-type").textContent()) ?? "").trim(),
+        titre: ((await ligne.locator(".intitule").textContent()) ?? "").trim(),
+      });
+    }
   }
+  return coches;
+}
+
+Then(/^l'aperçu de la leçon coche d'avance, et seulement eux, les exercices :$/, async ({ famille }, tableau: DataTable) => {
+  const page = await famille.page("tablette");
+  const attendus = tableau.hashes().map((ligne) => ({ exercice: String(ligne["exercice"]), titre: String(ligne["titre"]) }));
+  expect(await exercicesCoches(page)).toEqual(attendus);
 });
 
-Then(/^l'aperçu de la leçon propose un seul exercice, « (.+) »$/, async ({ famille }, libelle: string) => {
+Then(/^l'aperçu de la leçon coche d'avance un seul exercice, « (.+) »$/, async ({ famille }, libelle: string) => {
   const page = await famille.page("tablette");
-  await expect(page.getByTestId("exercice-de-l-apercu").locator(".libelle-du-type")).toHaveText(libelle);
+  expect((await exercicesCoches(page)).map(({ exercice }) => exercice)).toEqual([libelle]);
+});
+
+Then(/^l'aperçu de la leçon montre, et seulement eux, les exercices possibles :$/, async ({ famille }, tableau: DataTable) => {
+  const page = await famille.page("tablette");
+  const lignes = tableau.hashes();
+  await expect(apercu(page)).toBeVisible({ timeout: DELAI_DU_SERVEUR_MS });
+  const possibles = exercicesPossibles(page);
+  await expect(possibles).toHaveCount(lignes.length);
+  for (const [rang, ligne] of lignes.entries()) {
+    const possible = possibles.nth(rang);
+    await expect(possible.locator(".libelle-du-type")).toHaveText(String(ligne["exercice"]));
+    await expect(possible.locator(".intitule")).toHaveText(String(ligne["titre"]));
+    const exemple = ligne["exemple de question"];
+    if (exemple !== undefined) await expect(possible.locator(".exemple-de-question")).toHaveText(`exemple : ${exemple}`);
+    const attendu = String(ligne["coché"]) === "oui";
+    if (attendu) await expect(possible.getByRole("checkbox")).toBeChecked();
+    else await expect(possible.getByRole("checkbox")).not.toBeChecked();
+  }
 });
 
 Then(/^l'aperçu de la leçon indique « (.+) »$/, async ({ famille }, indication: string) => {
@@ -695,7 +792,7 @@ Then(/^aucune leçon n'est montrée avec « Pour toi »$/, async ({ page }) => {
 // --- Alors : accès refusés
 
 When(
-  /^Paul tente de créer pour (Léa), sans aperçu, une leçon personnelle en matière « ([^«»]+) » à partir du texte « (.*) »$/,
+  /^(?!.* avec les exercices choisis :)Paul tente de créer pour (Léa), sans aperçu, une leçon personnelle en matière « ([^«»]+) » à partir du texte « (.*) »$/,
   async ({ famille }, enfant: string, matiere: string, texte: string) => {
     const jeton = await jetonDe(famille, "Paul");
     const profil = profilDe(famille, enfant);
@@ -753,4 +850,123 @@ Then(/^chaque champ et chaque bouton de « Créer une leçon » mesurent au moin
     expect(boite, `cible « ${nom} » visible`).not.toBeNull();
     expect(boite?.height ?? 0, `hauteur de « ${nom} »`).toBeGreaterThanOrEqual(44);
   }
+});
+
+// --- Story #188 : garder ou retirer un exercice possible
+
+Given(/^Paul garde seulement les exercices possibles (.+)$/, async ({ famille }, enumeration: string) => {
+  const page = await famille.page("tablette");
+  const gardes = titresCites(enumeration);
+  await expect(apercu(page)).toBeVisible({ timeout: DELAI_DU_SERVEUR_MS });
+  for (const ligne of await exercicesPossibles(page).all()) {
+    const titre = ((await ligne.locator(".intitule").textContent()) ?? "").trim();
+    await ligne.getByRole("checkbox").setChecked(gardes.includes(titre));
+  }
+  for (const titre of gardes) await expect(caseDe(page, titre)).toBeChecked();
+});
+
+When(/^Paul retire l'exercice possible « (.+) »$/, async ({ famille }, titre: string) => {
+  await caseDe(await famille.page("tablette"), titre).uncheck();
+});
+
+Given(/^Paul a retiré l'exercice possible « (.+) »$/, async ({ famille }, titre: string) => {
+  await caseDe(await famille.page("tablette"), titre).uncheck();
+});
+
+When(/^Paul garde l'exercice possible « (.+) »$/, async ({ famille }, titre: string) => {
+  await caseDe(await famille.page("tablette"), titre).check();
+});
+
+When(/^Paul retire au clavier l'exercice possible « (.+) »$/, async ({ famille }, titre: string) => {
+  const page = await famille.page("tablette");
+  const caseVisee = caseDe(page, titre);
+  await expect(caseVisee).toBeVisible();
+  await page.getByTestId("titre-de-l-apercu").click();
+  let atteinte = false;
+  for (let essai = 0; essai < 60 && !atteinte; essai++) {
+    await page.keyboard.press("Tab");
+    atteinte = await caseVisee.evaluate((element) => element === document.activeElement);
+  }
+  expect(atteinte, `la touche Tab atteint la case « ${titre} »`).toBe(true);
+  await page.keyboard.press("Space");
+});
+
+Then(/^l'exercice possible « (.+) » n'est plus coché$/, async ({ famille }, titre: string) => {
+  await expect(caseDe(await famille.page("tablette"), titre)).not.toBeChecked();
+});
+
+Then(/^l'exercice possible « (.+) » est toujours coché$/, async ({ famille }, titre: string) => {
+  await expect(caseDe(await famille.page("tablette"), titre)).toBeChecked();
+});
+
+Then(/^la leçon préparée ne peut pas être enregistrée$/, async ({ famille }) => {
+  const page = await famille.page("tablette");
+  const bouton = apercu(page).getByRole("button", { name: /^Enregistrer pour / });
+  await expect(bouton).toBeVisible();
+  await expect(bouton).toBeDisabled();
+});
+
+Then(/^la leçon préparée peut être enregistrée$/, async ({ famille }) => {
+  const page = await famille.page("tablette");
+  await expect(apercu(page).getByRole("button", { name: /^Enregistrer pour / })).toBeEnabled();
+});
+
+Then(/^Paul ne lit plus « (.+) »$/, async ({ famille }, message: string) => {
+  const page = await famille.page("tablette");
+  await expect(page.getByText(message, { exact: true })).toHaveCount(0);
+});
+
+Then(/^la page de la leçon propose, et seulement eux, les exercices « ([^«»]+) » et « ([^«»]+) »$/, async ({ page }, premier: string, second: string) => {
+  await expect(page.getByText("Ou choisis un seul jeu :", { exact: true })).toBeVisible({ timeout: DELAI_DU_SERVEUR_MS });
+  const exercices = page.getByTestId("exercice-propose");
+  await expect(exercices).toHaveCount(2);
+  await expect(exercices.nth(0).locator(".intitule")).toHaveText(premier);
+  await expect(exercices.nth(1).locator(".intitule")).toHaveText(second);
+});
+
+When(
+  /^Paul tente de créer pour (Léa), sans aperçu, une leçon personnelle en matière « ([^«»]+) » à partir du texte « ([^«»]*) » avec les exercices choisis : (.+)$/,
+  async ({ famille }, enfant: string, matiere: string, texte: string, cellule: string) => {
+    const jeton = await jetonDe(famille, "Paul");
+    const profil = profilDe(famille, enfant);
+    const niveau = await lireEnRestLeNiveauDuProfil(jeton, profil.id);
+    const lu = /^le (\d+)(?:er|e) exercice possible, « ([^«»]+) »(, deux fois)?$/.exec(cellule);
+    if (lu === null) throw new Error(`Exercices choisis illisibles : ${cellule}`);
+    const choisi = { rang: Number(lu[1]) - 1, type: typeDuLibelle(String(lu[2])) };
+    partie(famille).reponse = await appelerLaFonction("creer-une-lecon-personnelle", jeton, {
+      profil: profil.id,
+      texte,
+      niveau,
+      matiere: codeDeLaMatiere(matiere),
+      exercicesChoisis: lu[3] === undefined ? [choisi] : [choisi, choisi],
+    });
+  },
+);
+
+When(
+  /^Paul crée pour (Léa), sans aperçu et sans exercices choisis, une leçon personnelle à partir du texte « ([^«»]*) »$/,
+  async ({ famille, page, $tags }, enfant: string, texte: string) => {
+    await creerLaLeconPersonnelle(famille, page, $tags, { enfant, classe: undefined, matiere: undefined, texte });
+  },
+);
+
+Then(/^la case de chaque exercice possible mesure au moins 44 px de haut$/, async ({ famille }) => {
+  const page = await famille.page("tablette");
+  await expect(apercu(page)).toBeVisible({ timeout: DELAI_DU_SERVEUR_MS });
+  const lignes = await exercicesPossibles(page).all();
+  expect(lignes.length, "l'aperçu montre des exercices possibles").toBeGreaterThan(0);
+  for (const ligne of lignes) {
+    await ligne.scrollIntoViewIfNeeded();
+    const boite = await ligne.boundingBox();
+    expect(boite, "zone touchable visible").not.toBeNull();
+    expect(boite?.height ?? 0, "hauteur de la zone touchable").toBeGreaterThanOrEqual(44);
+  }
+});
+
+Then(/^les lecteurs d'écran annoncent la case « (.+) », (cochée|non cochée)$/, async ({ famille }, nom: string, etat: string) => {
+  const page = await famille.page("tablette");
+  const caseAnnoncee = apercu(page).getByRole("checkbox", { name: nom, exact: true });
+  await expect(caseAnnoncee).toBeVisible({ timeout: DELAI_DU_SERVEUR_MS });
+  if (etat === "cochée") await expect(caseAnnoncee).toBeChecked();
+  else await expect(caseAnnoncee).not.toBeChecked();
 });
