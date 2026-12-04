@@ -1,43 +1,28 @@
-import type {
-  ExerciceBulles,
-  ExerciceClasser,
-  ExerciceConjugaison,
-  ExerciceDictee,
-  ExerciceMemoriser,
-  ExerciceOrdre,
-  ExerciceTrous,
-} from "../../catalogue/domain/index.ts";
+import type { Exercice, ExerciceClasser, ExerciceConjugaison, ExerciceTrous } from "../../catalogue/domain/index.ts";
 
-export type ExerciceDesGenerateursLocaux =
-  | ExerciceDictee
-  | ExerciceClasser
-  | ExerciceConjugaison
-  | ExerciceMemoriser
-  | ExerciceTrous
-  | ExerciceOrdre
-  | ExerciceBulles;
-
-export function exempleDeQuestion(exercice: ExerciceDesGenerateursLocaux): string {
+export function exempleDeQuestion(exercice: Exercice): string {
   switch (exercice.type) {
     case "dictee":
-      return exercice.mots[0].mot;
+      return premier(exercice.mots).mot;
     case "classer":
       return exempleDeClassement(exercice);
     case "conjugaison":
-      return `${exercice.formes[0].pronom} ${exercice.formes[0].forme}`;
+      return exempleDeConjugaison(exercice);
     case "memoriser":
-      return exercice.vers[0];
+      return premier(exercice.vers);
     case "trous":
       return premiereCaseDeTrous(exercice);
     case "ordre":
       return `${exercice.elements.length} phrases à remettre dans l'ordre`;
     case "bulles":
-      return exercice.questions[0].question;
+      return premier(exercice.questions).question;
+    default:
+      return exercice.titre ?? "";
   }
 }
 
 function exempleDeClassement(exercice: ExerciceClasser): string {
-  const [{ texte, groupe }] = exercice.items;
+  const { texte, groupe } = premier(exercice.items);
   const maison = exercice.groupes.find(({ id }) => id === groupe)?.nom ?? groupe;
   return `${texte} → ${maison}`;
 }
@@ -47,4 +32,15 @@ function premiereCaseDeTrous(exercice: ExerciceTrous): string {
     .map((segment) => segment.type === "trou" ? "…" : segment.texte)
     .join("");
   return phrase.match(/^.*?[.!?](?=\s|$)/)?.[0] ?? phrase;
+}
+
+function exempleDeConjugaison(exercice: ExerciceConjugaison): string {
+  const { pronom, forme } = premier(exercice.formes);
+  return `${pronom} ${forme}`;
+}
+
+function premier<T>(elements: readonly T[]): T {
+  const [element] = elements;
+  if (element === undefined) throw new Error("Un exercice n'a aucun élément.");
+  return element;
 }

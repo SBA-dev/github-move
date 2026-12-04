@@ -115,12 +115,22 @@ export function leconDuTexte(
   }
   const lecon = leconSelon(texte, forme);
   if (lecon.contenu.exercices.length > 0) return lecon;
-  const lignes = lignesDuRepli(texte, forme).slice(0, NOMBRE_MAXIMAL_DE_LIGNES_DU_REPLI);
-  if (lignes.length < NOMBRE_MINIMAL_DE_LIGNES_DU_REPLI) throw new LeconImpossibleAPreparer();
-  return { ...lecon, contenu: { ...lecon.contenu, exercices: [memoriser(lignes, "Mon texte")] } };
+  const repli = monTexte(texte, forme);
+  if (repli === undefined) throw new LeconImpossibleAPreparer();
+  return { ...lecon, contenu: { ...lecon.contenu, exercices: [repli] } };
 }
 
-type FormeSansNumeration = Exclude<FormeDuTexte, "texteSurLaNumeration">;
+export function monTexte(texte: TexteDuParent, forme: FormeSansNumeration): ExerciceMemoriser | undefined {
+  const lignes = lignesDuRepli(texte, forme).slice(0, NOMBRE_MAXIMAL_DE_LIGNES_DU_REPLI);
+  return lignes.length < NOMBRE_MINIMAL_DE_LIGNES_DU_REPLI ? undefined : memoriser(lignes, "Mon texte");
+}
+
+export function trousEtOrdreDesVers(texte: TexteDuParent): Array<ExerciceTrous | ExerciceOrdre> {
+  const vers = texte.lignes().map(surUneLigne);
+  return [...motsEnvoles(vers), ...dansLOrdre(vers)];
+}
+
+export type FormeSansNumeration = Exclude<FormeDuTexte, "texteSurLaNumeration">;
 
 function leconSelon(texte: TexteDuParent, forme: FormeSansNumeration) {
   switch (forme) {

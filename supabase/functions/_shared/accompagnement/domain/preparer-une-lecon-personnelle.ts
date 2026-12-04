@@ -8,6 +8,7 @@ import {
 } from "../../catalogue/domain/index.ts";
 import { MOTS_INDICES_PAR_FORME, motsSignificatifsDuTexte, sectionRetenue } from "./choix-de-la-section.ts";
 import { citationDeLaSection } from "./citation-de-la-section.ts";
+import { type ExercicePossible, exercicesPossibles } from "./exercices-possibles.ts";
 import { type FormeDuTexte, reconnaitreLaForme } from "./forme-du-texte.ts";
 import { leconDuTexte } from "./generateurs-locaux.ts";
 import { TexteDuParent } from "./texte-du-parent.ts";
@@ -25,6 +26,7 @@ export type LeconPreparee = Readonly<{
   forme: FormeDuTexte;
   section: SectionDuProgramme;
   ecartes: string[];
+  exercicesPossibles: readonly ExercicePossible[];
 }>;
 
 export function preparerUneLeconPersonnelle(
@@ -36,6 +38,7 @@ export function preparerUneLeconPersonnelle(
   const matiere = demande.matiere ?? matiereParDefaut(forme, demande.niveau, sections);
   const section = sectionRetenue(texte, forme, demande.niveau, matiere, sections);
   const { contenu, ecartes } = leconDuTexte(texte, forme, demande.niveau);
+  const possibles = exercicesPossibles(texte, forme, demande.niveau);
   const motsCles = [...motsSignificatifsDuTexte(texte), ...MOTS_INDICES_PAR_FORME[forme]];
   return {
     lecon: {
@@ -45,11 +48,12 @@ export function preparerUneLeconPersonnelle(
       ordre: ORDRE_DES_LECONS_PERSONNELLES,
       programme: { section: section.id, citation: citationDeLaSection(section, motsCles) },
       etapes: contenu.etapes,
-      exercices: contenu.exercices,
+      exercices: possibles.filter(({ principal }) => principal).map(({ exercice }) => exercice),
     },
     forme,
     section,
     ecartes,
+    exercicesPossibles: possibles,
   };
 }
 
