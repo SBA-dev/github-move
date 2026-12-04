@@ -16,6 +16,10 @@ Fonctionnalité: Une leçon personnelle de maths ne devient jamais une dictée
   dans l'espace parent : l'étape y entre en répondant au contrôle parental. Sauf mention contraire, la classe proposée
   est celle de Léa et aucune matière n'est choisie.
 
+  Mise à jour par #188 (décision 188.21) : l'aperçu montre aussi des exercices complémentaires, non cochés ;
+  « l'aperçu de la leçon coche d'avance … les exercices » désigne les exercices principaux, enregistrés si le
+  parent ne change rien.
+
   Contexte:
     Étant donné que Paul est rattaché au profil enfant "Léa" de niveau CE1
 
@@ -27,7 +31,7 @@ Fonctionnalité: Une leçon personnelle de maths ne devient jamais une dictée
       Alors l'aperçu de la leçon a pour titre « Numération : Chiffres et nombres, Classe des mille, Centaines de mille… »
       Et l'aperçu de la leçon indique « CM1 · Mathématiques · préparée sans IA »
       Et l'aperçu de la leçon montre une section du programme de mathématiques qui couvre le CM1
-      Et l'aperçu de la leçon propose, et seulement eux, les exercices :
+      Et l'aperçu de la leçon coche d'avance, et seulement eux, les exercices :
         | exercice                | titre                          |
         | Ranger dans les maisons | Chaque chiffre dans sa maison  |
         | Bulles-réponses         | Le chiffre des…                |
@@ -95,7 +99,7 @@ Fonctionnalité: Une leçon personnelle de maths ne devient jamais une dictée
         Une dizaine d'oiseaux se posent sur le grand arbre du jardin. Ils chantent dès le lever du soleil. Puis ils s'envolent vers la rivière pour boire.
         """
       Alors l'aperçu de la leçon indique « CE1 · Français · préparée sans IA »
-      Et l'aperçu de la leçon propose, et seulement eux, les exercices :
+      Et l'aperçu de la leçon coche d'avance, et seulement eux, les exercices :
         | exercice              | titre             |
         | Texte à trous         | Les mots envolés  |
         | Remettre dans l'ordre | Dans l'ordre      |

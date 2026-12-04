@@ -21,6 +21,10 @@ Fonctionnalité: Leçons personnelles créées à partir d'un texte
   contrôle parental. Sauf mention contraire, la classe proposée est celle de l'enfant choisi et aucune matière
   n'est choisie.
 
+  Mise à jour par #188 (décision 188.21) : l'aperçu montre aussi des exercices complémentaires, non cochés ;
+  « l'aperçu de la leçon coche d'avance … les exercices » désigne les exercices principaux, enregistrés si le
+  parent ne change rien.
+
   Contexte:
     Étant donné que Paul est rattaché au profil enfant "Léa" de niveau CE1
 
@@ -30,14 +34,14 @@ Fonctionnalité: Leçons personnelles créées à partir d'un texte
     Scénario: Une liste de mots donne une dictée
       Quand Paul prépare une leçon pour Léa à partir du texte « chaton, maison, poisson, garçon »
       Alors l'aperçu de la leçon a pour titre « Dictée : chaton, maison, poisson… »
-      Et l'aperçu de la leçon propose, et seulement eux, les exercices :
+      Et l'aperçu de la leçon coche d'avance, et seulement eux, les exercices :
         | exercice | titre            |
         | Dictée   | J'écris les mots |
 
     Scénario: Une liste de verbes donne un classement par groupe du verbe et la conjugaison du premier verbe du 1er groupe
       Quand Paul prépare une leçon pour Léa à partir du texte « chanter, finir, prendre, manger »
       Alors l'aperçu de la leçon a pour titre « Les verbes : chanter, finir, prendre… »
-      Et l'aperçu de la leçon propose, et seulement eux, les exercices :
+      Et l'aperçu de la leçon coche d'avance, et seulement eux, les exercices :
         | exercice                | titre                        |
         | Ranger dans les maisons | Chaque verbe dans sa maison  |
         | Conjugaison             | Le verbe chanter             |
@@ -51,7 +55,7 @@ Fonctionnalité: Leçons personnelles créées à partir d'un texte
         Et la lune revient demain.
         """
       Alors l'aperçu de la leçon a pour titre « Poésie : Le vent souffle sur la colline »
-      Et l'aperçu de la leçon propose un seul exercice, « Apprendre par cœur »
+      Et l'aperçu de la leçon coche d'avance un seul exercice, « Apprendre par cœur »
 
     # #39.5
     Scénario: Un texte documentaire donne un texte à trous et des phrases à remettre dans l'ordre
@@ -60,7 +64,7 @@ Fonctionnalité: Leçons personnelles créées à partir d'un texte
         Les abeilles vivent ensemble dans une ruche. La reine pond des milliers d'oeufs chaque printemps. Les ouvrières fabriquent le miel avec le nectar des fleurs. Elles protègent aussi la ruche contre les frelons.
         """
       Alors le titre de l'aperçu de la leçon commence par « Lecture : Les abeilles »
-      Et l'aperçu de la leçon propose, et seulement eux, les exercices :
+      Et l'aperçu de la leçon coche d'avance, et seulement eux, les exercices :
         | exercice              | titre             |
         | Texte à trous         | Les mots envolés  |
         | Remettre dans l'ordre | Dans l'ordre      |
