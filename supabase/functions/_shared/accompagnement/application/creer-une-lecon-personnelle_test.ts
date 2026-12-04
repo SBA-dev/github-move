@@ -114,3 +114,19 @@ Deno.test("la leçon enregistrée, hors identifiant, est celle que prépare la p
     leconEnBrut(preparee.lecon, "x"),
   );
 });
+
+Deno.test("une leçon de maths sur la numération s'enregistre : ses exercices sont classer puis bulles, comme dans la préparation", async () => {
+  const sections = [sectionDeTest({ id: "maths-ce1", matiere: "maths", niveaux: ["CE1"] })];
+  const { cas, lecons } = monter(sections);
+  const matiere = matiereDeCode("maths");
+
+  const { leconPersonnelle } = await cas.executer(demande({ matiere, texte: TEXTE_DE_NUMERATION }), MAINTENANT);
+
+  const preparee = preparerUneLeconPersonnelle(
+    { texte: TEXTE_DE_NUMERATION, niveau: Niveau.de("CE1"), matiere },
+    sections,
+  );
+  assertEquals(leconPersonnelle.lecon.exercices.map((exercice) => exercice.type), ["classer", "bulles"]);
+  assertEquals(leconEnBrut(leconPersonnelle.lecon, "x"), leconEnBrut(preparee.lecon, "x"));
+  assertEquals(lecons.toutes().length, 1);
+});
