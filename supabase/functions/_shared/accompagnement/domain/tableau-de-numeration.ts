@@ -49,6 +49,14 @@ export function nomDuRang(rang: Rang): string {
   return NOMS_DES_RANGS[rang];
 }
 
+export function rangsDuNombre(nombre: NombreDuTableau): Rang[] {
+  return RANGS.slice(0, String(nombre.valeur).length);
+}
+
+export function ecrireUnNombre(valeur: number): string {
+  return String(valeur).replace(/\B(?=(\d{3})+$)/g, " ");
+}
+
 export function chiffreDuRang(nombre: NombreDuTableau, rang: Rang): number {
   return Math.floor(nombre.valeur / 10 ** RANGS.indexOf(rang)) % 10;
 }
@@ -62,7 +70,7 @@ export class NombreDuTableau {
   }
 
   ecrit(): string {
-    return String(this.valeur).replace(/\B(?=(\d{3})+$)/g, " ");
+    return ecrireUnNombre(this.valeur);
   }
 }
 

@@ -1,21 +1,22 @@
 import type {
   EtapeDeLecon,
-  Exercice,
   ExerciceClasser,
   ExerciceConjugaison,
   ExerciceDictee,
   ExerciceMemoriser,
   ExerciceOrdre,
   ExerciceTrous,
+  Niveau,
 } from "../../catalogue/domain/index.ts";
+import { type ContenuDeLecon, titreAvecLesPremiers } from "./contenu-de-lecon.ts";
 import { LeconDeMathsImpossibleAPreparer, LeconImpossibleAPreparer } from "./erreurs.ts";
 import type { FormeDuTexte } from "./forme-du-texte.ts";
+import { leconDeNumeration } from "./generateur-de-numeration.ts";
 import { groupeDuVerbe } from "./groupe-du-verbe.ts";
 import { estUnMotDictable } from "./mot-dictable.ts";
 import { presentDuPremierGroupe, verbeAConjuguer } from "./present-du-premier-groupe.ts";
 import type { TexteDuParent } from "./texte-du-parent.ts";
 
-const NOMBRE_DE_MOTS_DU_TITRE = 3;
 const NOMBRE_MAXIMAL_DE_MOTS_DICTES = 10;
 const NOMBRE_MAXIMAL_DE_VERBES_A_CLASSER = 12;
 const NOMBRE_MAXIMAL_DE_VERS_A_MEMORISER = 16;
@@ -50,11 +51,7 @@ const ETAPE_DE_LA_LECTURE: EtapeDeLecon = {
   exemples: [],
 };
 
-type ContenuDeLecon = Readonly<{
-  titre: string;
-  etapes: readonly EtapeDeLecon[];
-  exercices: readonly Exercice[];
-}>;
+export { leconDeNumeration };
 
 export function leconDeMots(texte: TexteDuParent): { contenu: ContenuDeLecon; ecartes: string[] } {
   const elements = texte.elements();
@@ -110,7 +107,12 @@ export function leconDeTexte(texte: TexteDuParent): { contenu: ContenuDeLecon; e
 export function leconDuTexte(
   texte: TexteDuParent,
   forme: FormeDuTexte,
+  niveau?: Niveau,
 ): { contenu: ContenuDeLecon; ecartes: string[] } {
+  if (forme === "texteSurLaNumeration") {
+    if (niveau === undefined) throw new LeconDeMathsImpossibleAPreparer();
+    return leconDeNumeration(texte, niveau);
+  }
   const lecon = leconSelon(texte, forme);
   if (lecon.contenu.exercices.length > 0) return lecon;
   const lignes = lignesDuRepli(texte, forme).slice(0, NOMBRE_MAXIMAL_DE_LIGNES_DU_REPLI);
@@ -118,7 +120,9 @@ export function leconDuTexte(
   return { ...lecon, contenu: { ...lecon.contenu, exercices: [memoriser(lignes, "Mon texte")] } };
 }
 
-function leconSelon(texte: TexteDuParent, forme: FormeDuTexte) {
+type FormeSansNumeration = Exclude<FormeDuTexte, "texteSurLaNumeration">;
+
+function leconSelon(texte: TexteDuParent, forme: FormeSansNumeration) {
   switch (forme) {
     case "listeDeMots":
       return leconDeMots(texte);
@@ -129,12 +133,10 @@ function leconSelon(texte: TexteDuParent, forme: FormeDuTexte) {
     case "texteDocumentaire":
     case "texteSurUnMetier":
       return leconDeTexte(texte);
-    case "texteSurLaNumeration":
-      throw new LeconDeMathsImpossibleAPreparer();
   }
 }
 
-function lignesDuRepli(texte: TexteDuParent, forme: FormeDuTexte): string[] {
+function lignesDuRepli(texte: TexteDuParent, forme: FormeSansNumeration): string[] {
   switch (forme) {
     case "listeDeMots":
     case "listeDeVerbes":
@@ -144,8 +146,6 @@ function lignesDuRepli(texte: TexteDuParent, forme: FormeDuTexte): string[] {
     case "texteDocumentaire":
     case "texteSurUnMetier":
       return texte.phrases();
-    case "texteSurLaNumeration":
-      throw new LeconDeMathsImpossibleAPreparer();
   }
 }
 
@@ -202,11 +202,6 @@ function dansLOrdre(phrases: string[]): ExerciceOrdre[] {
 
 function memoriser(vers: string[], titre?: string): ExerciceMemoriser {
   return { type: "memoriser", titre, vers };
-}
-
-function titreAvecLesPremiers(debut: string, elements: string[]): string {
-  const suite = elements.length > NOMBRE_DE_MOTS_DU_TITRE ? "…" : "";
-  return `${debut} : ${elements.slice(0, NOMBRE_DE_MOTS_DU_TITRE).join(", ")}${suite}`;
 }
 
 function classement(verbes: string[]): ExerciceClasser {
