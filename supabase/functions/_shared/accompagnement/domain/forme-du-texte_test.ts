@@ -258,3 +258,27 @@ Deno.test("en français, le texte sur la classe des mille garde la forme de list
 
   assertEquals(reconnaitreLaForme(texte, FRANCAIS), "listeDeMots");
 });
+
+Deno.test("sans matière, une énumération n'est pas un texte sur la numération", () => {
+  const texte = TexteDuParent.de("La virgule sépare les mots d'une énumération : pommes, poires, prunes.");
+
+  assertNotEquals(reconnaitreLaForme(texte), "texteSurLaNumeration");
+});
+
+Deno.test("sans matière, un texte sur les dizaines de milliers est un texte sur la numération", () => {
+  const texte = TexteDuParent.de("les dizaines de milliers");
+
+  assertEquals(reconnaitreLaForme(texte), "texteSurLaNumeration");
+});
+
+Deno.test("sans matière, le chiffre des ventes n'est pas un texte sur la numération", () => {
+  const texte = TexteDuParent.de("Le chiffre des ventes du marché a doublé.");
+
+  assertNotEquals(reconnaitreLaForme(texte), "texteSurLaNumeration");
+});
+
+Deno.test("sans matière, le chiffre des dizaines est un texte sur la numération", () => {
+  const texte = TexteDuParent.de("Quel est le chiffre des dizaines ?");
+
+  assertEquals(reconnaitreLaForme(texte), "texteSurLaNumeration");
+});

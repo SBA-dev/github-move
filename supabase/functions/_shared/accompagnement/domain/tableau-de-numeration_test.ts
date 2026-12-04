@@ -125,7 +125,7 @@ Deno.test("la leçon ne garde que deux nombres du texte du parent", () => {
 Deno.test("les nombres du texte à chiffres répétés ou trop longs pour le niveau sont ignorés", () => {
   const texte = TexteDuParent.de("Tableau de numération : 455, 4582, 7 puis 619");
 
-  assertEquals(ecrits(nombresDeLaLecon(texte, ce1)).slice(0, 1), ["619"]);
+  assertEquals(ecrits(nombresDeLaLecon(texte, ce1)), ["619", "472"]);
 });
 
 Deno.test("sans nombre dans le texte, la leçon prend les deux nombres fixes du CM1", () => {
@@ -183,4 +183,16 @@ Deno.test("un nombre fixe du niveau déjà écrit par le parent n'est pas répé
   const texte = TexteDuParent.de("Dans 472, quel est le chiffre des dizaines ?");
 
   assertEquals(ecrits(nombresDeLaLecon(texte, ce1)), ["472", "805"]);
+});
+
+Deno.test("un nombre écrit avec une espace insécable est lu comme avec une espace simple", () => {
+  const texte = TexteDuParent.de("Dans 346\u00A0582, quel est le chiffre des dizaines de mille ?");
+
+  assertEquals(ecrits(nombresDeLaLecon(texte, cm1)), ["346 582", "905 174"]);
+});
+
+Deno.test("un nombre écrit avec une espace fine insécable est lu comme avec une espace simple", () => {
+  const texte = TexteDuParent.de("Dans 346\u202F582, quel est le chiffre des dizaines de mille ?");
+
+  assertEquals(ecrits(nombresDeLaLecon(texte, cm1)), ["346 582", "905 174"]);
 });
