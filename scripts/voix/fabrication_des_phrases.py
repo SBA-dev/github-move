@@ -82,7 +82,7 @@ def fabriquer_les_phrases(
     encodage="mono-32k-22050",
     table=(),
     lot=None,
-    budget_en_octets=45_000_000,
+    budget_en_octets=80_000_000,
     cle_de=empreinte_fnv1a64,
 ):
     dossier = Path(dossier)
