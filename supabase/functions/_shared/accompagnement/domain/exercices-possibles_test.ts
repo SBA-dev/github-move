@@ -94,6 +94,19 @@ Deno.test("l'ordre complémentaire d'une poésie remet les vers dans l'ordre", (
   assertEquals(ordre.exercice.type === "ordre" && ordre.exercice.elements, POESIE.split("\n"));
 });
 
+Deno.test("l'exemple de question du texte à trous d'une poésie est le premier vers qui contient un trou, et lui seul", () => {
+  const [, trous] = possiblesDe(POESIE, "poesie");
+  if (trous.exercice.type !== "trous") {
+    throw new Error("Le deuxième exercice possible d'une poésie est un texte à trous.");
+  }
+  const motsCaches = trous.exercice.motsAttendus;
+  const versTroues = POESIE.split("\n")
+    .filter((vers) => motsCaches.some((mot) => vers.split(/[^\p{L}]+/u).includes(mot)))
+    .map((vers) => vers.replace(/\p{L}+/gu, (mot) => motsCaches.includes(mot) ? "…" : mot));
+
+  assertEquals(exempleDeQuestion(trous.exercice), versTroues[0]);
+});
+
 Deno.test("un texte documentaire donne le texte à trous et l'ordre, principaux, et « Mon texte », complémentaire", () => {
   const possibles = possiblesDe(TEXTE_DOCUMENTAIRE, "texteDocumentaire");
 
