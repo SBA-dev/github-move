@@ -178,3 +178,9 @@ Deno.test("les nombres de la leçon ont tous des chiffres différents et autant 
     }
   }
 });
+
+Deno.test("un nombre fixe du niveau déjà écrit par le parent n'est pas répété dans la leçon", () => {
+  const texte = TexteDuParent.de("Dans 472, quel est le chiffre des dizaines ?");
+
+  assertEquals(ecrits(nombresDeLaLecon(texte, ce1)), ["472", "805"]);
+});
