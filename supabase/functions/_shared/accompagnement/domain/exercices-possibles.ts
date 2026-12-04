@@ -1,4 +1,5 @@
-import type { Exercice, Niveau } from "../../catalogue/domain/index.ts";
+import type { Niveau } from "../../catalogue/domain/index.ts";
+import type { ExerciceDesGenerateursLocaux } from "./contenu-de-lecon.ts";
 import { exempleDeQuestion } from "./exemple-de-question.ts";
 import type { FormeDuTexte } from "./forme-du-texte.ts";
 import { type FormeSansNumeration, leconDuTexte, monTexte, trousEtOrdreDesVers } from "./generateurs-locaux.ts";
@@ -6,7 +7,7 @@ import type { TexteDuParent } from "./texte-du-parent.ts";
 
 export type ExercicePossible = Readonly<{
   rang: number;
-  exercice: Exercice;
+  exercice: ExerciceDesGenerateursLocaux;
   principal: boolean;
   exempleDeQuestion: string;
 }>;
@@ -19,7 +20,11 @@ export function exercicesPossibles(texte: TexteDuParent, forme: FormeDuTexte, ni
   ].map((possible, rang) => ({ rang, ...possible, exempleDeQuestion: exempleDeQuestion(possible.exercice) }));
 }
 
-function complementaires(texte: TexteDuParent, forme: FormeDuTexte, principaux: readonly Exercice[]): Exercice[] {
+function complementaires(
+  texte: TexteDuParent,
+  forme: FormeDuTexte,
+  principaux: readonly ExerciceDesGenerateursLocaux[],
+): ExerciceDesGenerateursLocaux[] {
   switch (forme) {
     case "texteSurLaNumeration":
       return [];
@@ -30,7 +35,7 @@ function complementaires(texte: TexteDuParent, forme: FormeDuTexte, principaux: 
   }
 }
 
-function monTexteOuRien(texte: TexteDuParent, forme: FormeSansNumeration): Exercice[] {
+function monTexteOuRien(texte: TexteDuParent, forme: FormeSansNumeration): ExerciceDesGenerateursLocaux[] {
   const repli = monTexte(texte, forme);
   return repli === undefined ? [] : [repli];
 }

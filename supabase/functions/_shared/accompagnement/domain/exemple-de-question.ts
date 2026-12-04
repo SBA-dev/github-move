@@ -1,8 +1,9 @@
-import type { Exercice, ExerciceClasser, ExerciceConjugaison, ExerciceTrous } from "../../catalogue/domain/index.ts";
+import type { ExerciceClasser, ExerciceConjugaison, ExerciceTrous } from "../../catalogue/domain/index.ts";
+import type { ExerciceDesGenerateursLocaux } from "./contenu-de-lecon.ts";
 
 const MARQUE_DE_TROU = "\uE000";
 
-export function exempleDeQuestion(exercice: Exercice): string {
+export function exempleDeQuestion(exercice: ExerciceDesGenerateursLocaux): string {
   switch (exercice.type) {
     case "dictee":
       return premier(exercice.mots).mot;
@@ -18,8 +19,6 @@ export function exempleDeQuestion(exercice: Exercice): string {
       return `${exercice.elements.length} phrases à remettre dans l'ordre`;
     case "bulles":
       return premier(exercice.questions).question;
-    default:
-      return exercice.titre ?? "";
   }
 }
 
