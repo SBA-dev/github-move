@@ -6,7 +6,7 @@ API attendue (scripts/voix/fabrication_des_phrases.py) :
   hexadécimaux : les 8 premiers de FNV-1a 64 (cle_de_phrase.empreinte_fnv1a64) du texte
   "texte_envoye\\nvoix_enregistree\\nencodage\\nallure".
 - fabriquer_les_phrases(phrases, *, piper, dossier, voix_enregistree, encodage="mono-32k-22050",
-  table=(), lot=None, budget_en_octets=45_000_000, cle_de=empreinte_fnv1a64,
+  table=(), lot=None, budget_en_octets=80_000_000, cle_de=empreinte_fnv1a64,
   supprimer_les_orphelins=False) -> ResultatDeFabrication(fabriquees, sautees)
 - piper.synthetiser(texte_envoye, chemin_mp3, allure) écrit les octets du MP3 à `chemin_mp3`.
 - erreurs : CollisionDeCles, BudgetDePoidsDepasse.

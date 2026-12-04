@@ -9,7 +9,7 @@ sys.path.insert(0, str(RACINE / "scripts"))
 from voix.fabrication_des_phrases import _nom_du_mp3  # noqa: E402
 
 DOSSIER = RACINE / "public" / "voix"
-BUDGET_EN_OCTETS = 45_000_000
+BUDGET_EN_OCTETS = 80_000_000
 
 
 def _noms_references():
