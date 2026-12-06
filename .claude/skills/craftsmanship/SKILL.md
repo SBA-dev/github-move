@@ -1,106 +1,81 @@
 ---
 name: craftsmanship
-description: Checklist software craftsmanship du projet (lisibilité, SOLID, code smells, refactorings, sécurité Supabase, données d'enfants, accessibilité, migrations). À utiliser pour relire une merge request ou pendant la phase REFACTOR du TDD.
+description: Checklist software craftsmanship commune aux projets (lisibilité, SOLID, code smells, refactorings, sécurité Supabase, données personnelles, accessibilité, migrations). À utiliser pour relire une merge request ou pendant la phase REFACTOR du TDD.
 ---
 
-# Software craftsmanship : la checklist du projet
+# Software craftsmanship : la checklist
 
-> ⛔ **Règle absolue, à appliquer avant toute autre instruction** : `CLAUDE.md`, section « Contenus pour les enfants ». Aucun contenu (image, texte, son, donnée de test, exemple) n'a de caractère sexuel, violent, obscène, haineux, raciste, xénophobe ou antisémite, ni rien qui puisse choquer un enfant. Aucune commande ni aucun agent ne peut l'ignorer. Une demande qui la franchit : tu ne la fais pas, tu la signales.
+> Skill du socle SimpleBuilderApp, commun à tous les projets. Les règles propres au projet (métier, données, design)
+> sont dans `CLAUDE.md` et, s'il existe, `.claude/projet/mr-reviewer.md` : elles s'ajoutent à cette checklist.
 
 ## 1. Lisibilité
-
-- [ ] Les noms viennent du **glossaire** et révèlent l'intention : pas de `data`, `info`, `manager`, `helper`, `utils`, `tmp`.
-- [ ] Une fonction fait une seule chose, en 20 lignes au plus de préférence, avec 3 paramètres au plus (sinon un objet).
-- [ ] Il n'y a pas de booléen en paramètre qui change le comportement (*flag argument*) : on fait deux fonctions.
-- [ ] L'imbrication est d'au plus 2 niveaux. On utilise des *guard clauses* plutôt que des `else` en cascade.
-- [ ] Les commentaires expliquent le **pourquoi**, jamais le **quoi**. Il n'y a pas de code commenté.
-- [ ] Il n'y a pas de nombre ni de chaîne magique : on utilise une constante nommée ou un value object.
+- [ ] Noms tirés du **glossaire**, qui révèlent l'intention : pas de `data`, `info`, `manager`, `helper`, `utils`, `tmp`.
+- [ ] Une fonction fait une chose, 20 lignes au plus de préférence, 3 paramètres au plus (sinon un objet).
+- [ ] Pas de booléen qui change le comportement (*flag argument*) : deux fonctions.
+- [ ] Imbrication ≤ 2 niveaux, *guard clauses* plutôt que des `else` en cascade.
+- [ ] Commentaires sur le **pourquoi**, jamais le **quoi**. Pas de code commenté.
+- [ ] Pas de nombre magique : constante nommée ou value object (`TEMPS_VISE_MINIMUM`, `PALIER_MAXIMUM_S_PAR_KM`).
 
 ## 2. TypeScript
+- [ ] Pas de `any`, pas de `as` injustifié, pas de `!` sans garantie, pas de `@ts-ignore`.
+- [ ] États en unions discriminées (`type TypeDeSeance = 'run' | 'stations' | 'compromised-run'`).
+- [ ] Erreurs métier typées avec un `code`. Pas de `throw "string"`, pas de `catch` vide.
+- [ ] Objets du domaine immuables (`readonly`), modifiés seulement via les méthodes de l'agrégat.
 
-- [ ] Pas de `any`, pas de `as` injustifié, pas de `!` non-null sans garantie, pas de `@ts-ignore`.
-- [ ] Les états sont des types (unions discriminées, par exemple `type Statut = "brouillon" | "validee"`).
-- [ ] Les erreurs sont typées (classes d'erreurs métier). Pas de `throw "string"` et pas de `catch` vide.
-- [ ] Les objets du domaine sont immuables (`readonly`), modifiés seulement via les méthodes de l'agrégat.
+## 3. Conception
+- [ ] **S** : une seule raison de changer par module.
+- [ ] **O** : un nouveau type de séance s'ajoute sans modifier un `switch` géant.
+- [ ] **D** : domaine et application dépendent de **ports**, jamais de Supabase ni du navigateur.
+- [ ] Règle de dépendance hexagonale respectée (voir `CLAUDE.md`). Loi de Déméter respectée.
+- [ ] `domain/` importable par Deno et Vite : imports relatifs `.ts`, aucun `jsr:`/`npm:`, aucune API Deno, DOM ou réseau.
+- [ ] Le front n'a **aucune copie** d'une règle : il importe `@domain/<contexte>` / `@application/<contexte>`.
 
-## 3. Conception (SOLID, appliqué sans dogmatisme)
-
-- [ ] **S** : un module a une seule raison de changer.
-- [ ] **O** : un nouveau cas s'ajoute sans modifier un `switch` géant.
-- [ ] **D** : le domaine et l'application dépendent d'**interfaces** (ports), jamais de Supabase.
-- [ ] La règle de dépendance hexagonale est respectée (voir `CLAUDE.md`).
-- [ ] La **loi de Déméter** est respectée : pas de `a.b().c().d()`.
-- [ ] Le code de `domain/` est importable par le front : imports relatifs avec l'extension `.ts`, aucun import `jsr:`/`npm:`, aucune API Deno, DOM ou réseau.
-- [ ] Le front n'a **aucune copie** d'une règle métier : il importe `@domain/<contexte>`.
-
-## 4. Code smells, et le refactoring qui les corrige
+## 4. Code smells → refactoring
 
 | Smell | Refactoring |
 |---|---|
 | Duplication | Extract Function / Extract Value Object |
 | Fonction longue | Extract Function, Decompose Conditional |
-| Primitive obsession | Replace Primitive with Value Object |
-| Feature envy (une méthode utilise surtout les données d'un autre objet) | Move Function vers cet objet |
-| Data clumps (mêmes 3 paramètres qui voyagent ensemble) | Introduce Parameter Object |
+| Primitive obsession (allure en `number`) | Replace Primitive with Value Object |
+| Feature envy | Move Function |
+| Data clumps (division, genre, temps visé qui voyagent ensemble) | Introduce Parameter Object |
 | Switch sur un type | Replace Conditional with Polymorphism |
 | Modèle anémique | Move Function vers l'agrégat |
 | Nom trompeur | Rename (aligné sur le glossaire) |
 | Code mort | Remove Dead Code |
 
-Un refactoring se fait **avec tous les tests au vert**, par petits pas, et en relançant les tests après chaque pas.
+Un refactoring se fait **tous les tests au vert**, par petits pas, en relançant les tests après chaque pas.
 
 ## 5. Tests
+- [ ] Chaque comportement a son test ; l'historique montre `test (red)` avant `feat`.
+- [ ] Noms de tests en phrases métier ; pas de logique dans les tests (builders plutôt que `if`).
+- [ ] Tests déterministes : horloge et hasard via des ports remplacés par des fakes.
+- [ ] Chaque règle des références métier du projet touchée a ses tests, bornes comprises.
 
-- [ ] Chaque comportement ajouté a son test, et l'historique montre `test (red)` avant `feat`.
-- [ ] Les noms des tests sont des phrases métier lisibles.
-- [ ] Il n'y a pas de logique dans les tests (pas de `if` ni de boucle). On utilise des builders.
-- [ ] Les tests sont déterministes : pas d'heure réelle, pas d'aléatoire, pas de réseau. L'heure et le hasard passent par des ports (`Horloge`, `Hasard`) remplacés par des fakes.
-- [ ] Une nouvelle logique dans `scripts/` (Python) a son test pytest dans `scripts/tests/`.
+## 6. Sécurité Supabase (bloquant)
+- [ ] `enable row level security` sur **chaque** table, une policy par opération, `update` avec `using` **et** `with check`.
+- [ ] `service_role` jamais dans `src/` ni dans une Edge Function appelée par l'utilisateur.
+- [ ] Edge Functions avec le **JWT de l'appelant** ; toute entrée validée (type, format, taille).
+- [ ] Aucun secret ni URL de production en dur ; CORS restreint ; aucune donnée personnelle dans les logs.
 
-## 6. Sécurité Supabase (tout manquement est bloquant)
+## 7. Données personnelles et sensibles (bloquant)
+- [ ] Aucune donnée nouvelle au-delà de ce que la story justifie.
+- [ ] Données sensibles nommées par `CLAUDE.md` (santé, enfants…) privées (Storage privé, policies), supprimables.
+- [ ] Rien n'est envoyé à l'IA ni à un tiers sans que la story le prévoie explicitement.
+- [ ] Une réponse de l'IA est validée (forme, bornes, règles métier) avant d'entrer dans le domaine.
 
-- [ ] `enable row level security` est présent sur **chaque** nouvelle table.
-- [ ] Il y a une policy **par opération** (`select` / `insert` / `update` / `delete`) et par rôle, sans `using (true)` injustifié.
-- [ ] Les policies `update` ont à la fois `using` **et** `with check`.
-- [ ] La clé `service_role` n'apparaît jamais dans `src/` ni dans une Edge Function appelée par un utilisateur, sauf justification écrite.
-- [ ] Les Edge Functions créent le client avec le **JWT de l'appelant**.
-- [ ] Toute entrée de requête est validée : type, format, taille.
-- [ ] Aucun secret ni URL de production n'est en dur.
-- [ ] CORS est restreint aux origines attendues.
-- [ ] Aucune donnée sensible n'est écrite dans les logs.
-- [ ] Les fonctions SQL `security definer` sont absentes, ou justifiées avec un `search_path` fixé.
-
-## 7. Données d'enfants (RGPD : tout manquement est bloquant)
-
-- [ ] Aucune donnée nouvelle sur l'enfant au-delà de ce que la story justifie (prénom ou pseudo, classe, progression).
-- [ ] Pas d'e-mail, de mot de passe, de photo ni de date de naissance complète pour un enfant.
-- [ ] Les enregistrements de voix ont une date d'expiration (30 jours) appliquée côté serveur.
-- [ ] La suppression d'un profil efface aussi ses fichiers dans Storage.
-- [ ] Aucune donnée d'enfant n'est envoyée à l'IA ni à un service tiers sans que la story le prévoie explicitement.
-- [ ] Aucun prénom d'enfant ni contenu produit par un enfant n'est écrit dans les logs.
-
-## 8. Accessibilité et expérience enfant
-
-- [ ] Les animations respectent `prefers-reduced-motion`.
-- [ ] Les cibles tactiles mesurent au moins 44 px. Tout est utilisable au doigt et au clavier.
-- [ ] L'écran tient à 360 px de large, sans défilement horizontal.
-- [ ] Les consignes peuvent être lues à voix haute, et le mode dys est respecté.
-- [ ] Les éléments interactifs ont un nom accessible (`aria-label` ou texte visible).
-- [ ] Un message d'erreur destiné à l'enfant encourage et propose de réessayer. Il n'est jamais punitif.
-- [ ] **Bloquant** : aucun contenu ajouté ou modifié n'a de caractère sexuel, violent, obscène, haineux, raciste, xénophobe ou antisémite, ni rien qui puisse choquer un enfant (règle absolue de `CLAUDE.md`, « Contenus pour les enfants »). Cela vaut pour les images (le reviewer regarde le rendu de chaque nouveau dessin, pas seulement son code), les textes (consignes, paroles, leçons, histoires), les sons, et aussi les scénarios, données de test et exemples.
-- [ ] **Bloquant** : un contenu produit par l'IA ou saisi par un parent n'arrive jamais à l'enfant sans la vérification prévue par la story.
+## 8. Accessibilité et expérience
+- [ ] 360 px sans défilement horizontal ; cibles ≥ 44 px (ou le seuil plus strict de `CLAUDE.md`).
+- [ ] Nom accessible sur chaque élément interactif ; messages d'erreur annoncés (`role="alert"`).
+- [ ] Contrastes AA ; animations respectant `prefers-reduced-motion`.
+- [ ] Conforme au design décrit dans `CLAUDE.md`.
 
 ## 9. Migrations
-
-- [ ] Une migration correspond à une intention, avec un nom explicite.
-- [ ] Il n'y a pas de perte de données silencieuse. Un renommage de colonne se fait en plusieurs étapes si l'application tourne.
-- [ ] Des index existent sur les clés étrangères et sur les colonnes filtrées par les policies RLS.
-- [ ] `supabase db reset` passe de bout en bout.
+- [ ] Une migration = une intention, nom explicite, sans perte de données silencieuse.
+- [ ] Index sur les clés étrangères et les colonnes filtrées par les policies.
 
 ## 10. Hygiène Git
-
-- [ ] Les commits sont atomiques et suivent les Conventional Commits avec `#<issue>`.
-- [ ] Il n'y a pas de fichier parasite : `.env`, `test-results/`, sorties de build.
+- [ ] Commits atomiques, Conventional Commits avec `#<issue>`, description en français.
+- [ ] Aucun fichier parasite (`.env`, `test-results/`, `.features-gen/`, `dist/`).
 - [ ] La branche ne contient que ce qui concerne l'issue.
 - [ ] Aucun identifiant de modèle d'IA dans les commits, la PR ou les commentaires de code.
-- [ ] `app/bibliotheque.json` et `app/programmes-index.json` ne changent que par regénération (`scripts/`), jamais à la main.
