@@ -230,6 +230,7 @@ Voir `.claude/commands/feature.md`, `.claude/projet/feature.md` et la décision 
 - On travaille sur la branche fournie par la session ou créée pour la story, jamais directement sur la branche par défaut.
 - La **branche de base** est `main`, branche par défaut du dépôt. Chaque story part de `main` à jour et y revient par PR.
 - **Autonomie (décision 0045)** : l'agent répond lui-même aux questions de cadrage (option recommandée, notée dans « Décisions de l'agent (révisables par le PO) » de `docs/stories/<n>/fiche.md`), informe le PO et continue. Il **merge lui-même** sa PR aux conditions de `.claude/projet/feature.md`.
+- **Cap produit** : aider l'enfant à préparer ses devoirs ; le parent saisit un devoir et l'application en construit un exercice ludique. Ce chemin passe en premier (#186, #188, #103, #40, #41, #36, #37 ; décision 0045).
 - **⛔ Arrêts qui restent** (l'agent attend la réponse et ne la suppose jamais) : doute sur la règle absolue des contenus pour les enfants, données d'enfants et RGPD, sécurité (RLS élargie, secret, service tiers), changement de promesse produit (retrait, coût, suppression irréversible), question sans option raisonnable par défaut ; la mise en ligne et toute action sur la production restent au PO.
 
 ### Signaler un bug ou une idée : `/signaler`

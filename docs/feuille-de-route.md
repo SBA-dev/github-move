@@ -40,6 +40,17 @@ L'application fonctionne et est publiée comme artifact claude.ai. Elle comprend
 
 > **Vague 1 close** (« Clôture A », 09/11) : #173 (musique des célébrations de Sports et de Police), dernière équipe, est mergée (`35b1e38`) ; elle n'est pas encore en ligne (prochaine publication). Aucune équipe ne tourne. Vague 2 proposée à **2 équipes** (`docs/graphe/nombre-d-equipes.md`), lancement sur demande du PO.
 
+### Cap produit : l'aide aux devoirs (décision 0045, 03/12)
+
+L'application sert d'abord à **aider l'enfant à préparer ses devoirs** : le parent saisit le devoir du jour et l'application en construit un exercice ludique. Ce chemin passe en premier, dans l'ordre :
+1. #186 : une notion de maths saisie par le parent ne devient plus une dictée de lettres (bug) ;
+2. #188 : l'application propose 2 ou 3 exercices au parent, qui choisit ;
+3. #103 : le texte du parent est vérifié avant d'arriver à l'enfant (règle absolue) ;
+4. #40 : préparer la leçon avec l'IA ; puis #41 (photographier le cahier), #36 (leçon à faire), #37 (mots de la semaine).
+
+En parallèle : #195 (exercice horloge et 160 leçons de compléments, en cours d'intégration de `main`), #187 (chercher une leçon en tapant du texte, pour retrouver la leçon d'un devoir).
+
+**Fonctionnement (décision 0045)** : l'agent cadre sans arrêt par défaut (décisions notées et révisables) et merge lui-même ses PR vertes ; le PO garde la mise en ligne, la production et les questions de règle absolue, de données d'enfants, de sécurité et de promesse produit.
 > **Retour de parent (2026-11-09)** : issues #186 (une leçon personnelle de maths devient une dictée, bug), #187 (chercher une leçon par texte) et #188 (proposer 2 ou 3 exercices au parent) créées, à cadrer.
 
 > **#190 (exercice horloge, mode lire)** : livrée en PR #195 (brouillon), avec l'audit du programme (428 leçons, `docs/audit-programme-2026-11.md`) ; mode placer découpé dans #192.
