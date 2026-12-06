@@ -1,6 +1,6 @@
 # Modèles : issue et PR
 
-Langage ubiquitaire exact, en français. Aucun secret, aucune donnée d'enfant réelle, aucun contenu interdit (on décrit, on ne recopie pas). Supprime les sections vides plutôt que d'écrire « néant ».
+Langage ubiquitaire exact, en français. Aucun secret, aucune donnée personnelle réelle. Supprime les sections vides plutôt que d'écrire « néant ».
 
 ## Issue : bug
 
@@ -16,7 +16,7 @@ Contexte : **<bounded context>** (<écran ou section>, livré par #<story d'orig
 - Scénario d'origine : `features/<n>-<slug>.feature`, « <titre du scénario> »
 
 ## Ce qui se passe
-- <étapes pour reproduire, appareil, classe et matière du profil>
+- <étapes pour reproduire, appareil, version de l'application>
 - <ce qu'on voit ou entend>
 
 ## Ce qui est attendu
@@ -26,7 +26,7 @@ Contexte : **<bounded context>** (<écran ou section>, livré par #<story d'orig
 - <fonction, condition, fichier : ligne> — ou « Pistes » si ce n'est pas vérifié
 
 ## Correction prévue
-- Test qui reproduit le bug : <unitaire Deno | scénario de non-régression `@issue-<n>` | pytest | caractérisation legacy>
+- Test qui reproduit le bug : <test unitaire | scénario de non-régression `@issue-<n>`>
 - Correction : <fichiers>
 
 Signalé avec le skill `signaler`.
@@ -43,7 +43,7 @@ Contexte : **<bounded context>** (<écran ou section>, livré par #<story d'orig
 - <comportement actuel, avec le scénario qui le décrit>
 
 ## Souhaité
-En tant que **<parent | enfant>**, je veux <…> afin de <…>.
+En tant que **<rôle du glossaire>**, je veux <…> afin de <…>.
 
 ## Où
 - Composant : `<src/…>` ; règle : `<…/domain/…>`
@@ -67,7 +67,7 @@ Titre : `<Ce que la fonctionnalité permet>` (comme une story)
 Contexte : **<bounded context pressenti>**, à confirmer par `domain-modeler`.
 
 ## Story
-En tant que **<parent | enfant>**, je veux <…> afin de <…>.
+En tant que **<rôle du glossaire>**, je veux <…> afin de <…>.
 
 ## Où dans l'application
 - <écran existant à compléter, ou nouvel écran>
@@ -84,9 +84,9 @@ En tant que **<parent | enfant>**, je veux <…> afin de <…>.
 Signalé avec le skill `signaler`. Livraison : `/feature <n>`.
 ```
 
-## PR (bug, bug de contenu, petite amélioration)
+## PR (bug, petite amélioration)
 
-Titre : `fix(#<n>): <résumé>` ou `feat(#<n>): <résumé>` (`content: … (#<n>)` pour une leçon).
+Titre : `fix(#<n>): <résumé>` ou `feat(#<n>): <résumé>`.
 
 ```markdown
 Closes #<n>
@@ -99,10 +99,9 @@ Closes #<n>
 
 ## Tests
 - Test qui échouait avant la correction : `<fichier>` (<commit test(#n)>)
-- Unitaires : `deno test --permit-no-files supabase/functions/` <vert>
+- Unitaires : <commande de `CLAUDE.md`> <vert>
 - Typecheck du front : <OK>
-- E2E du périmètre (`telephone`) : <X/X verts, tags lancés>
-- <pytest / legacy si concerné>
+- E2E du périmètre : <X/X verts, tags lancés>
 
 ## Scénarios modifiés
 - <scénario remplacé ou ajouté, et pourquoi> (amélioration)
