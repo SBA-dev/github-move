@@ -13,12 +13,14 @@ export const MOTS_INDICES_PAR_FORME: Record<FormeDuTexte, string[]> = {
   listeDeVerbes: ["verbe", "conjug", "groupe", "terminaison", "radical", "infinitif"],
   texteDocumentaire: ["comprendre", "texte", "lire"],
   texteSurUnMetier: ["service", "public", "metiers", "pompiers", "police"],
+  texteSurLaNumeration: ["nombres", "entiers", "chiffres", "valeur", "position", "numeration"],
 };
 
 const INTITULE_DE_LA_SECTION_PAR_FORME: Partial<Record<FormeDuTexte, RegExp>> = {
   listeDeMots: /dictee/,
   poesie: /dire pour etre compris|poesie/,
   listeDeVerbes: /orthographe grammaticale/,
+  texteSurLaNumeration: /les nombres entiers/,
 };
 
 export function sectionRetenue(

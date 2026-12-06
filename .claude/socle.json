@@ -1,0 +1,14 @@
+{
+  "depot": "SBA-dev/github-move",
+  "mode": "autonome",
+  "regles_metier": [
+    "docs/format-lecons.md",
+    "docs/decisions/"
+  ],
+  "skills_metier": [
+    "gamification",
+    "illustration",
+    "motion-design",
+    "design-dna"
+  ]
+}

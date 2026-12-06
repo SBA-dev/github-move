@@ -12,7 +12,7 @@ Le brief reçu au lancement donne : l'issue de coordination, l'identifiant de se
 
 ## Ce qui ne change pas
 
-Tu suis **`.claude/commands/feature.md`** étape par étape (domaine, critères, TDD, review, E2E, PR), avec ses règles d'arbitrage et ses limites de cycles. Ce fichier ne décrit que les **différences**.
+Tu suis **`.claude/commands/feature.md`** étape par étape (domaine, critères, TDD, review, E2E, PR), avec `.claude/projet/feature.md`, ses règles d'arbitrage et ses limites de cycles. Ce fichier ne décrit que les **différences** ; son merge (section 5) remplace l'étape 7 de `feature.md`.
 
 ## Ce qui change
 
@@ -39,12 +39,12 @@ Branche : feature/<n>-<slug> · PR : <lien ou —>
 | Étape | État |
 | Domaine | fait / sauté (raison) / en cours |
 | Critères | … |
-| Validation PO | en attente / OK le <date> |
+| Décisions de l'agent | prises / ⛔ question d'arrêt en attente du PO |
 | TDD | <k>/<total> comportements verts |
 | Câblage | … |
 | Review | APPROUVÉ / À CORRIGER (cycle <c>) |
 | E2E | <v>/<total> verts |
-| Merge | en attente d'autorisation / autorisé / fait |
+| Merge | en attente du verrou / fait |
 
 Dernier commit poussé : <sha court>
 Verrous détenus : <aucun | base | …>
@@ -55,7 +55,7 @@ Attend : <rien | réponse du PO | verrou base | …>
 
 | Moment | Commentaire |
 |---|---|
-| Fin de l'étape 2 (critères) | `[Équipe #$ARGUMENTS] CADRAGE PRÊT` + résumé du modèle, titres des scénarios, questions ouvertes numérotées `#$ARGUMENTS.1`, `#$ARGUMENTS.2`… |
+| Fin de l'étape 2 (critères) | `[Équipe #$ARGUMENTS] CADRAGE PRÊT` + résumé du modèle, titres des scénarios, décisions prises, questions d'arrêt (point 1 de 0045) numérotées `#$ARGUMENTS.1`, `#$ARGUMENTS.2`… |
 | Besoin d'une ressource partagée | `[Équipe #$ARGUMENTS] VERROU base` / `VERROU email` / `VERROU merge` |
 | Ressource rendue | `[Équipe #$ARGUMENTS] LIBÈRE <ressource>` |
 | Besoin d'écrire une décision sans numéro réservé | `[Équipe #$ARGUMENTS] DÉCISION` + titre |
@@ -67,7 +67,7 @@ Attend : <rien | réponse du PO | verrou base | …>
 
 **Avant chaque attente, commite et pousse.** Une session cloud inactive perd son conteneur : tout ce qui n'est pas poussé sur ta branche est perdu. Avant `CADRAGE PRÊT`, `VERROU`, `PRÊTE À MERGER` ou `ESCALADE`, fais `git push`, et indique le dernier commit poussé dans ton commentaire `Avancement`. Au réveil dans un conteneur neuf, repars de ta branche distante.
 
-Après `CADRAGE PRÊT`, `PRÊTE À MERGER`, `VERROU` ou `ESCALADE`, **attends l'annonce du responsable** avant de faire ce qui en dépend. Tu ne la supposes jamais. Pendant l'attente d'un verrou, continue ce qui n'en dépend pas. Si les scénarios sont déjà validés par lot et qu'aucune question nouvelle n'apparaît, `CADRAGE PRÊT` est pour information et tu continues.
+Après `CADRAGE PRÊT`, `PRÊTE À MERGER`, `VERROU` ou `ESCALADE`, **attends l'annonce du responsable** avant de faire ce qui en dépend. Tu ne la supposes jamais. Pendant l'attente d'un verrou, continue ce qui n'en dépend pas. Si aucune question ne relève du point 1 de la décision 0045, `CADRAGE PRÊT` est pour information et tu continues.
 
 **Relis l'issue de coordination** à chaque message `RELIS`, à la fin de chaque cycle TDD et avant chaque étape de `feature.md`.
 
@@ -77,7 +77,7 @@ Après `CADRAGE PRÊT`, `PRÊTE À MERGER`, `VERROU` ou `ESCALADE`, **attends l'
 |---|---|---|
 | `base` | avant d'appliquer une migration au projet `savanturier-dev` | quand la story est mergée (la migration reste appliquée) ou retirée |
 | `email` | avant de lancer les scénarios `@envoi-email` | dès la fin de ces scénarios |
-| `merge` | une fois l'autorisation de merge annoncée | après le merge, ou en cas d'échec de l'intégration |
+| `merge` | quand tu écris `PRÊTE À MERGER` (merge autorisé par défaut, décision 0045) | après le merge, ou en cas d'échec de l'intégration |
 
 Tu détiens un verrou seulement quand le tableau de l'issue de coordination t'inscrit comme détentrice.
 

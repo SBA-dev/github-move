@@ -14,14 +14,14 @@ L'application fonctionne et est publiée comme artifact claude.ai. Elle comprend
 
 ### Contenu (`app/bibliotheque.json`)
 
-265 leçons :
+428 leçons (le 2026-11-09 : audit du programme objectif par objectif, voir `docs/audit-programme-2026-11.md`) :
 
 | Matière | CP | CE1 | CE2 | CM1 | CM2 |
 |---|---|---|---|---|---|
-| Français | 21 | 20 | 18 | 20 | 20 |
-| Maths | 31 | 17 | 19 | 21 | 18 |
+| Français | 25 | 28 | 27 | 31 | 30 |
+| Maths | 39 | 30 | 39 | 33 | 26 |
 
-À ces leçons s'ajoutent sciences (21), histoire et géographie (21), anglais (16) et EMC (2).
+À ces leçons s'ajoutent sciences (41), histoire et géographie (40), anglais (36) et EMC (3).
 
 - Couverture des programmes : français 85 sections sur 90 (seule l'écriture manuscrite manque), maths 86 sur 89.
 - Les **maths du CP** suivent le guide fondamental « nombres, calcul et résolution de problèmes au CP » : 22 leçons appuyées sur le guide, avec les types `boite` et `barres`.
@@ -51,6 +51,9 @@ L'application sert d'abord à **aider l'enfant à préparer ses devoirs** : le p
 En parallèle : #195 (exercice horloge et 160 leçons de compléments, en cours d'intégration de `main`), #187 (chercher une leçon en tapant du texte, pour retrouver la leçon d'un devoir).
 
 **Fonctionnement (décision 0045)** : l'agent cadre sans arrêt par défaut (décisions notées et révisables) et merge lui-même ses PR vertes ; le PO garde la mise en ligne, la production et les questions de règle absolue, de données d'enfants, de sécurité et de promesse produit.
+> **Retour de parent (2026-11-09)** : issues #186 (une leçon personnelle de maths devient une dictée, bug), #187 (chercher une leçon par texte) et #188 (proposer 2 ou 3 exercices au parent) créées, à cadrer.
+
+> **#190 (exercice horloge, mode lire)** : livrée en PR #195 (brouillon), avec l'audit du programme (428 leçons, `docs/audit-programme-2026-11.md`) ; mode placer découpé dans #192.
 
 ### Ce qui reste au PO
 

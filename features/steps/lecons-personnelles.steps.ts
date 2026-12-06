@@ -5,6 +5,7 @@ import type { Famille } from "../support/famille.ts";
 import { lireEnRestLeNiveauDuProfil } from "../support/profils-api.ts";
 import { meilleuresEtoilesEnRest } from "../support/seances-api.ts";
 import { After, Given, Then, When } from "./fixtures.ts";
+import { avancerJusquAuxChoix, textesDesChoix } from "./exercices-a-choix.steps.ts";
 import { commencerLaSeanceComplete, etat as etatDeLaLecon, type LeconBrute, leconDeTitre, ouvrirLaPageDeLaLecon } from "./etapes-puis-exercices.steps.ts";
 import { gagnerDesEtoilesParUnExerciceSeul } from "./etoiles-et-fin-de-seance.steps.ts";
 import { choisirLeaSur } from "./profil-reel.ts";
@@ -79,7 +80,7 @@ function partie(famille: Famille): Partie {
 }
 
 // Les leçons créées pendant le scénario sont supprimées à la fin, par l'Edge Function et avec le jeton de Paul.
-After({ tags: "@issue-39" }, async ({ famille }) => {
+After({ tags: "@issue-39 or @issue-186" }, async ({ famille }) => {
   const jeton = etatDeLaFamille(famille).jetons.get("Paul");
   if (jeton === undefined) return;
   for (const { id } of await lireLesLeconsPersonnelles(jeton).catch(() => [])) {
@@ -158,21 +159,44 @@ async function preparerLaLecon(famille: Famille, demande: DemandeDeLecon): Promi
 const TEXTE_INLINE = "à partir du texte « (.*) »";
 const TEXTE_EN_BLOC = "à partir de ce texte :";
 
-Given(new RegExp(`^Paul a préparé une leçon pour (Léa) ${TEXTE_INLINE}$`), async ({ famille }, enfant: string, texte: string) => {
-  await preparerLaLecon(famille, { enfant, texte });
-});
+const CLASSE_ET_MATIERE = "(?: en classe (CP|CE1|CE2|CM1|CM2))?(?: en matière « ([^«»]+) »)?";
 
-Given(new RegExp(`^Paul a créé pour (Léa) une leçon personnelle ${TEXTE_INLINE}$`), async ({ famille, page }, enfant: string, texte: string) => {
+const CODES_DE_MATIERE: Readonly<Record<string, string>> = { "Français": "francais", "Mathématiques": "maths" };
+
+function codeDeLaMatiere(libelle: string): string {
+  const code = CODES_DE_MATIERE[libelle];
+  if (code === undefined) throw new Error(`Matière inconnue des étapes : « ${libelle} »`);
+  return code;
+}
+
+Given(
+  new RegExp(`^Paul a préparé une leçon pour (Léa)${CLASSE_ET_MATIERE} ${TEXTE_INLINE}$`),
+  async ({ famille }, enfant: string, classe: string | undefined, matiere: string | undefined, texte: string) => {
+    await preparerLaLecon(famille, { enfant, texte, ...classeEtMatiere(classe, matiere) });
+  },
+);
+
+Given(
+  new RegExp(`^Paul a créé pour (Léa) une leçon personnelle${CLASSE_ET_MATIERE} ${TEXTE_INLINE}$`),
+  async ({ famille, page, $tags }, enfant: string, classe: string | undefined, matiere: string | undefined, texte: string) => {
   const profil = profilDe(famille, enfant);
   const jeton = await jetonDe(famille, "Paul");
-  const niveau = await lireEnRestLeNiveauDuProfil(jeton, profil.id);
-  const reponse = await appelerLaFonction("creer-une-lecon-personnelle", jeton, { profil: profil.id, texte, niveau });
+  const niveau = classe ?? await lireEnRestLeNiveauDuProfil(jeton, profil.id);
+  const reponse = await appelerLaFonction("creer-une-lecon-personnelle", jeton, {
+    profil: profil.id,
+    texte,
+    niveau,
+    ...(matiere == null ? {} : { matiere: codeDeLaMatiere(matiere) }),
+  });
   expect(reponse.statut, `création de la leçon personnelle : ${reponse.message ?? ""}`).toBe(200);
   const creee = (await lireLesLeconsPersonnelles(jeton)).find(({ id }) => id === reponse.id);
   expect(creee, "la leçon créée est lisible de Paul sous RLS").toBeDefined();
   etatDeLaLecon(page).injectees.push((creee as LigneDeLeconPersonnelle).lecon);
   await connecterSiBesoin(famille, "tablette", "Paul");
-});
+  // Story #186 : la suite est jouée par Léa, qui se choisit avec son vrai profil (les scénarios ne disent pas « Léa joue la séance »).
+  if ($tags.includes("@issue-186")) await jouerAvecLeaReelle(page);
+  },
+);
 
 // Les leçons jouées par l'enfant : le profil réel de Léa est choisi dans « Qui joue ? » (la voix est remplacée par le faux
 // de voix.steps.ts, comme pour les autres stories de séance). Même sens que l'étape générique, pour une leçon du serveur.
@@ -514,6 +538,13 @@ async function sectionsAffichees(page: Page): Promise<SectionDeLIndex[]> {
 }
 
 const couvreLeCE1EnFrancais = ({ matiere, niveaux }: SectionDeLIndex) => matiere === "francais" && niveaux.includes("CE1");
+const couvreLeCM1EnMaths = ({ matiere, niveaux }: SectionDeLIndex) => matiere === "maths" && niveaux.includes("CM1");
+
+Then(/^l'aperçu de la leçon montre une section du programme de mathématiques qui couvre le CM1$/, async ({ famille }) => {
+  const page = await famille.page("tablette");
+  await expect(page.getByTestId("section-de-l-apercu")).toBeVisible();
+  expect((await sectionsAffichees(page)).some(couvreLeCM1EnMaths), "la section montrée est une section de mathématiques du CM1").toBe(true);
+});
 
 Then(/^l'aperçu de la leçon montre une section du programme de français qui couvre le CE1$/, async ({ famille }) => {
   const page = await famille.page("tablette");
@@ -662,6 +693,34 @@ Then(/^aucune leçon n'est montrée avec « Pour toi »$/, async ({ page }) => {
 });
 
 // --- Alors : accès refusés
+
+When(
+  /^Paul tente de créer pour (Léa), sans aperçu, une leçon personnelle en matière « ([^«»]+) » à partir du texte « (.*) »$/,
+  async ({ famille }, enfant: string, matiere: string, texte: string) => {
+    const jeton = await jetonDe(famille, "Paul");
+    const profil = profilDe(famille, enfant);
+    const niveau = await lireEnRestLeNiveauDuProfil(jeton, profil.id);
+    partie(famille).reponse = await appelerLaFonction("creer-une-lecon-personnelle", jeton, {
+      profil: profil.id,
+      texte,
+      niveau,
+      matiere: codeDeLaMatiere(matiere),
+    });
+  },
+);
+
+Then(/^la création est refusée avec le message « (.+) »$/, async ({ famille }, message: string) => {
+  const reponse = partie(famille).reponse;
+  expect(reponse?.statut, "statut de refus").toBeGreaterThanOrEqual(400);
+  expect(reponse?.id).toBeUndefined();
+  expect(reponse?.message).toBe(message);
+});
+
+Then(/^Léa voit les choix « ([^«»]+) », « ([^«»]+) » et « ([^«»]+) »$/, async ({ page }, premier: string, deuxieme: string, troisieme: string) => {
+  await avancerJusquAuxChoix(page);
+  await expect(page.getByTestId("choix")).toHaveCount(3);
+  expect([...(await textesDesChoix(page))].sort()).toEqual([premier, deuxieme, troisieme].sort());
+});
 
 Then(/^la création est refusée comme pour un profil introuvable$/, async ({ famille }) => {
   const reponse = partie(famille).reponse;

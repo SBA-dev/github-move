@@ -32,10 +32,10 @@ export function preparerUneLeconPersonnelle(
   sections: SectionDuProgramme[],
 ): LeconPreparee {
   const texte = TexteDuParent.de(demande.texte);
-  const forme = reconnaitreLaForme(texte);
+  const forme = reconnaitreLaForme(texte, demande.matiere);
   const matiere = demande.matiere ?? matiereParDefaut(forme, demande.niveau, sections);
   const section = sectionRetenue(texte, forme, demande.niveau, matiere, sections);
-  const { contenu, ecartes } = leconDuTexte(texte, forme);
+  const { contenu, ecartes } = leconDuTexte(texte, forme, demande.niveau);
   const motsCles = [...motsSignificatifsDuTexte(texte), ...MOTS_INDICES_PAR_FORME[forme]];
   return {
     lecon: {
@@ -54,6 +54,7 @@ export function preparerUneLeconPersonnelle(
 }
 
 function matiereParDefaut(forme: FormeDuTexte, niveau: Niveau, sections: SectionDuProgramme[]): Matiere {
+  if (forme === "texteSurLaNumeration") return matiereDeCode("maths");
   const parleDUnMetierEtEmcCouvreLeNiveau = forme === "texteSurUnMetier" &&
     sections.some((section) => section.matiere.code === "emc" && section.niveaux.includes(niveau.valeur));
   const code: CodeDeMatiere = parleDUnMetierEtEmcCouvreLeNiveau ? "emc" : "francais";
