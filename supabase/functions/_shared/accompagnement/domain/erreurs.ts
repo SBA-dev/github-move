@@ -19,6 +19,15 @@ export class LeconImpossibleAPreparer extends Error {
   }
 }
 
+export class LeconDeMathsImpossibleAPreparer extends Error {
+  constructor() {
+    super(
+      "Pour l'instant, une leçon de maths se prépare seulement à partir d'un texte sur le tableau de numération. Pour une autre notion, ton enfant trouve les leçons de maths dans « Toutes les leçons ».",
+    );
+    this.name = "LeconDeMathsImpossibleAPreparer";
+  }
+}
+
 export class AucuneSectionDuProgramme extends Error {
   constructor() {
     super("Aucune section du programme pour cette classe et cette matière.");
@@ -51,5 +60,12 @@ export class LeconPersonnelleIntrouvable extends Error {
   constructor() {
     super("Cette leçon personnelle est introuvable.");
     this.name = "LeconPersonnelleIntrouvable";
+  }
+}
+
+export class NombreDuTableauInvalide extends Error {
+  constructor(readonly valeur: number) {
+    super(`${valeur} n'est pas un nombre du tableau de numération de ce niveau.`);
+    this.name = "NombreDuTableauInvalide";
   }
 }

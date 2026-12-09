@@ -4,6 +4,8 @@ import { leconEnBrut } from "./lecon-en-brut.ts";
 import { estUnMotDictable } from "./mot-dictable.ts";
 import type { LeconPreparee } from "./preparer-une-lecon-personnelle.ts";
 
+const TYPES_D_EXERCICE_DE_FRANCAIS: readonly string[] = ["dictee", "conjugaison"];
+
 export function validerLaLeconPersonnelle(
   preparee: LeconPreparee,
   id: string,
@@ -12,6 +14,7 @@ export function validerLaLeconPersonnelle(
   const lecon = lireLaLecon(preparee, id);
   verifierLaSection(lecon, sections);
   verifierLesMotsDictes(lecon);
+  verifierQuAucunExerciceDeFrancaisEnMaths(lecon);
   if (lecon.exercices.length === 0) throw new LeconPersonnelleInvalide("la leçon n'a aucun exercice");
   return lecon;
 }
@@ -48,5 +51,12 @@ function verifierLesMotsDictes(lecon: Lecon): void {
     if (exercice.type !== "dictee") continue;
     const impossible = exercice.mots.find(({ mot }) => !estUnMotDictable(mot));
     if (impossible) throw new LeconPersonnelleInvalide(`le mot « ${impossible.mot} » ne peut pas être dicté`);
+  }
+}
+
+function verifierQuAucunExerciceDeFrancaisEnMaths(lecon: Lecon): void {
+  if (lecon.matiere.code !== "maths") return;
+  if (lecon.exercices.some(({ type }) => TYPES_D_EXERCICE_DE_FRANCAIS.includes(type))) {
+    throw new LeconPersonnelleInvalide("un exercice de français ne peut pas être dans une leçon de maths");
   }
 }

@@ -20,6 +20,7 @@ export type { SuiviDeLEnfant } from "./suivi-de-l-enfant.ts";
 export {
   AucuneCitationDansLaSection,
   AucuneSectionDuProgramme,
+  LeconDeMathsImpossibleAPreparer,
   LeconImpossibleAPreparer,
   LeconPersonnelleIntrouvable,
   LeconPersonnelleInvalide,

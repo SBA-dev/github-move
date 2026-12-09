@@ -22,11 +22,19 @@ function exerciceEnBrut(exercice: Exercice): unknown {
   switch (exercice.type) {
     case "dictee":
       return { ...communs, mots: exercice.mots.map(motEnBrut) };
+    case "bulles":
+      return {
+        ...communs,
+        questions: exercice.questions.map((question) => ({
+          ...sansValeurAbsente(question),
+          choix: [...question.choix],
+        })),
+      };
     case "classer":
       return {
         ...communs,
         groupes: exercice.groupes.map((groupe) => ({ ...groupe })),
-        items: exercice.items.map((item) => ({ ...item })),
+        items: exercice.items.map(sansValeurAbsente),
       };
     case "conjugaison":
       return {
@@ -54,4 +62,8 @@ function exerciceEnBrut(exercice: Exercice): unknown {
 
 function motEnBrut(mot: MotDicte): unknown {
   return mot.phrase === undefined ? { mot: mot.mot } : { mot: mot.mot, phrase: mot.phrase };
+}
+
+function sansValeurAbsente<T extends object>(objet: T): Partial<T> {
+  return Object.fromEntries(Object.entries(objet).filter(([, valeur]) => valeur !== undefined)) as Partial<T>;
 }

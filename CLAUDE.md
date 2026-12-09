@@ -47,7 +47,7 @@ Règles de cohabitation :
 | Typecheck du front | `npx tsc --noEmit` |
 | Build du front | `npm run build` |
 | Tests E2E d'une story, mise au point | `npx bddgen --tags "@issue-<n> or @issue-<m> or …" && NODE_USE_ENV_PROXY=1 npx playwright test --project=telephone --grep "@issue-<n>|@issue-<m>" --grep-invert "@depend-de|@envoi-email|@hors-beta"` : la story et les stories livrées du même contexte, sur le seul projet `telephone` (décision 0020). Les scénarios tagués `@depend-de-<m>` attendent la story #m ; `@envoi-email` et `@hors-beta` : voir plus bas |
-| Tous les tests E2E (non-régression, **une fois** par story, juste avant la PR prête) | `npx bddgen --tags "<stories livrées : @socle or @issue-5 or …>" && NODE_USE_ENV_PROXY=1 npx playwright test --grep-invert "@depend-de|@envoi-email|@hors-beta"` (sans `--tags`, `bddgen` échoue sur les étapes des stories à venir). Scénarios en parallèle sur 3 workers (`E2E_WORKERS=<k>` pour changer) |
+| Tous les tests E2E (non-régression groupée sur `main`, tous les 3 merges, décisions 0022 et 0045 ; pas à chaque story) | `npx bddgen --tags "<stories livrées : @socle or @issue-5 or …>" && NODE_USE_ENV_PROXY=1 npx playwright test --grep-invert "@depend-de|@envoi-email|@hors-beta"` (sans `--tags`, `bddgen` échoue sur les étapes des stories à venir). Scénarios en parallèle sur 3 workers (`E2E_WORKERS=<k>` pour changer) |
 | Tests E2E qui envoient un vrai e-mail de connexion (avant un merge qui touche la connexion, ou la mise en ligne) | `npx bddgen --tags "@issue-5" && NODE_USE_ENV_PROXY=1 npx playwright test --grep @envoi-email` (pendant la beta, tous ces scénarios sont aussi `@hors-beta` : la commande ne sert plus avant #45) |
 | Tests E2E de la PWA (#8, build de production) | `npx bddgen -c playwright.pwa.config.ts && npx playwright test -c playwright.pwa.config.ts` |
 | Vérifier un build avant publication (V1) | `python3 scripts/exploitation/secrets_du_build.py dist` |
@@ -197,7 +197,7 @@ Décisions déjà prises, à respecter partout (code, interface, scénarios) :
 - **Dans le doute**, on ne produit pas le contenu et on demande au PO.
 - Un contenu qui vient de l'**IA** ou d'un **parent** n'est jamais montré à l'enfant sans être vérifié : la story qui l'introduit prévoit cette vérification (consignes envoyées à l'IA, contrôle de la réponse, refus avec un message clair) et ses scénarios.
 - **Fait historique enseigné** : un fait dur du programme officiel (une guerre en histoire, par exemple) est accepté s'il est factuel, neutre, sans détail violent ni image de combat, et respectueux des victimes ; sinon c'est un contenu violent (décision 0030).
-- La review bloque tout manquement (`.claude/skills/craftsmanship/`, section 8). Images : `.claude/skills/illustration/`, section 0. Décisions 0028, 0029 et 0030.
+- La review bloque tout manquement (`.claude/projet/mr-reviewer.md`). Images : `.claude/skills/illustration/`, section 0. Décisions 0028, 0029 et 0030.
 
 ## Décisions et feuille de route
 
@@ -205,6 +205,8 @@ Décisions déjà prises, à respecter partout (code, interface, scénarios) :
 - L'état du projet et les prochaines étapes sont dans `docs/feuille-de-route.md`. On le met à jour à la fin de chaque session de travail.
 
 ## Skills du projet
+
+Les agents, `/feature` et les skills `tdd`, `bdd-gherkin`, `ddd`, `craftsmanship` et `signaler` viennent du socle `SBA-dev/SimpleBuilderApp` (ne pas les modifier ici) ; les règles propres à Savanturier sont dans `.claude/projet/<agent>.md` et priment.
 
 | Skill | Contenu |
 |---|---|
@@ -216,34 +218,36 @@ Décisions déjà prises, à respecter partout (code, interface, scénarios) :
 | `.claude/skills/illustration/` | Style des dessins SVG, méthode de l'illustrateur, outil de rendu en planche PNG |
 | `.claude/skills/motion-design/` | Skill tiers (LottieFiles) : principes d'animation, rythme, courbes, enchaînements |
 | `.claude/skills/design-dna/` | Skill tiers (zanwei) : profil de design tiré d'images de référence |
-| `.claude/skills/signaler/` | `/signaler <description>` : un bug, une amélioration ou une nouvelle fonctionnalité → écran et composant localisés, issue créée, traitée jusqu'à la PR (carte des écrans, modèles d'issue et de PR) |
+| `.claude/skills/signaler/` | `/signaler <description>` : un bug, une amélioration ou une nouvelle fonctionnalité → écran et composant localisés, issue créée, traitée jusqu'à la PR (modèles d'issue et de PR ; carte des écrans : `docs/carte-des-ecrans.md`) |
 
 ## Workflow de livraison
 
 `/feature <n° issue>` orchestre toute la livraison d'une story :
-domaine → critères d'acceptance → ⛔ validation humaine → TDD → review → E2E → PR → ⛔ merge humain.
-Voir `.claude/commands/feature.md`.
+domaine → critères d'acceptance (décisions prises par l'agent, PO informé) → TDD → review → E2E → PR → merge par l'agent.
+Voir `.claude/commands/feature.md`, `.claude/projet/feature.md` et la décision 0045.
 
 - Lancer `/feature` ou `/graphe` vaut demande explicite d'ouvrir la PR de la story (de chaque story lancée pour `/graphe`). Lancer `/signaler` vaut demande explicite de créer l'issue et, pour un bug ou une petite amélioration, d'ouvrir sa PR (décision 0043). En dehors de ces workflows, on n'ouvre pas de PR sans qu'on le demande.
 - On travaille sur la branche fournie par la session ou créée pour la story, jamais directement sur la branche par défaut.
 - La **branche de base** est `main`, branche par défaut du dépôt. Chaque story part de `main` à jour et y revient par PR.
-- Les deux ⛔ sont des arrêts réels : l'agent attend la réponse humaine et ne la suppose jamais.
+- **Autonomie (décision 0045)** : l'agent répond lui-même aux questions de cadrage (option recommandée, notée dans « Décisions de l'agent (révisables par le PO) » de `docs/stories/<n>/fiche.md`), informe le PO et continue. Il **merge lui-même** sa PR aux conditions de `.claude/projet/feature.md`.
+- **Cap produit** : aider l'enfant à préparer ses devoirs ; le parent saisit un devoir et l'application en construit un exercice ludique. Ce chemin passe en premier (#186, #188, #103, #40, #41, #36, #37 ; décision 0045).
+- **⛔ Arrêts qui restent** (l'agent attend la réponse et ne la suppose jamais) : doute sur la règle absolue des contenus pour les enfants, données d'enfants et RGPD, sécurité (RLS élargie, secret, service tiers), changement de promesse produit (retrait, coût, suppression irréversible), question sans option raisonnable par défaut ; la mise en ligne et toute action sur la production restent au PO.
 
 ### Signaler un bug ou une idée : `/signaler`
 
 `/signaler <description libre>` (`.claude/skills/signaler/`) : l'agent identifie le type (bug, amélioration, nouvelle fonctionnalité), l'écran, la section, le composant et le bounded context, vérifie les doublons, crée l'issue, puis la traite (décision 0043) :
 - **bug** dont le comportement attendu est déjà écrit (scénario ou issue livrée) : pas d'arrêt, test qui reproduit le bug, correction, review, E2E du périmètre, PR ;
-- **petite amélioration** : un seul ⛔ sur le brouillon de l'issue et ses critères, puis même chemin ;
+- **petite amélioration** : critères choisis par l'agent et écrits dans l'issue, sans arrêt (décision 0045), puis même chemin ;
 - **nouvelle fonctionnalité** ou amélioration large : l'issue est créée comme une story, puis `/feature <n>` prend le relais.
-La PR est suivie (CI, commentaires de review) ; le merge reste un ⛔ humain.
+La PR est suivie (CI, commentaires de review) et mergée par l'agent aux conditions de la décision 0045.
 
 ### Plusieurs stories en parallèle : `/graphe`
 
 `/graphe [lot <n> | issues]` livre plusieurs stories **en même temps**, une **équipe** par story (décision 0017) :
 - le graphe des dépendances est `docs/graphe/stories.md` ; une story ne commence son code que quand ses dépendances sont mergées ;
-- le **responsable des équipes** (`.claude/commands/graphe.md`) lance 2 équipes par défaut, 3 au maximum (`docs/graphe/nombre-d-equipes.md`), suit leurs avancées, partage les informations utiles, regroupe les validations ⛔, accorde les verrous (`base`, `email`, `merge`) et ordonne les merges ;
+- le **responsable des équipes** (`.claude/commands/graphe.md`) lance 2 équipes par défaut, 3 au maximum (`docs/graphe/nombre-d-equipes.md`), suit leurs avancées, partage les informations utiles, regroupe les questions d'arrêt (décision 0045), accorde les verrous (`base`, `email`, `merge`) et ordonne les merges ;
 - chaque **équipe** (`.claude/commands/equipe.md`) est une session, son orchestrateur et les 6 subagents, sur sa branche `feature/<n>-<slug>`, et suit `/feature` avec les règles du parallèle ;
-- les ⛔ restent : validation des cadrages (groupée) et autorisation de merge (par PR ou pour toute la vague). **Une fois autorisée, l'équipe merge elle-même**, un merge à la fois, après avoir intégré `main` et tout repassé au vert ;
+- pas d'arrêt de cadrage par défaut ni d'autorisation de merge à demander (décision 0045) : **l'équipe merge elle-même**, un merge à la fois sous le verrou `merge`, après avoir intégré `main` et tout repassé au vert ; seules les questions du point 1 de 0045 sont groupées et présentées au PO ;
 - la coordination passe par les **issues GitHub** : commentaire « Avancement » de chaque équipe sur l'issue de sa story, issue `[Coordination des équipes] Vague <k>` tenue par le responsable (tableau, annonces, questions au PO). Commentaires préfixés `[Responsable]` / `[Équipe #<n>]`, jamais de secret ni de donnée d'enfant ;
 - pendant une vague, seul le responsable modifie `docs/feuille-de-route.md` et `docs/graphe/` ; le glossaire et la context map ne reçoivent que des ajouts.
 
@@ -257,5 +261,7 @@ La PR est suivie (CI, commentaires de review) ; le merge reste un ⛔ humain.
 | `implementer` | TDD phases GREEN + REFACTOR, câblage | code de prod, migrations, front, `scripts/` (jamais les tests) |
 | `mr-reviewer` | Review qualité, DDD, sécurité, RGPD, accessibilité | rien (lecture seule) |
 | `e2e-tester` | Exécution des scénarios BDD | `features/steps/` uniquement |
+| `security-engineer` | Audit de sécurité, correction des failles, rejeu (`/securite`) | tests de sécurité, corrections, `docs/securite/` |
+| `quality-analyst` | Analyse qualité de type Sonar (`/qualite`) | `docs/qualite/`, refactorings en mode `complet` |
 
 Le contenu pédagogique (`scripts/lecons/`) n'est pas une story DDD. Il est produit par la session principale, en respectant les règles pédagogiques ci-dessus.

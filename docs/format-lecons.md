@@ -83,4 +83,4 @@ Certains programmes (cycle 2 surtout) sont des tableaux à deux colonnes dans le
 3. L'IA reçoit le texte, ces sections et ce format. Elle renvoie une leçon dont `programme.section` est l'une des sections fournies, et dont la citation est recopiée du texte officiel.
 4. L'application vérifie la leçon (types connus, réponses présentes parmi les choix, section existante) avant de l'enregistrer.
 
-Sans accès à l'IA, des générateurs locaux couvrent les cas simples : dictée (liste de mots), poésie ou chanson (vers), verbes (classement par groupe, conjugaison du présent pour le 1er groupe), et texte documentaire (lecture et texte à trous).
+Sans accès à l'IA, des générateurs locaux couvrent les cas simples : dictée (liste de mots), poésie ou chanson (vers), verbes (classement par groupe, conjugaison du présent pour le 1er groupe), et texte documentaire (lecture et texte à trous), tableau de numération en mathématiques (« Ranger dans les maisons » et « Bulles-réponses »).

@@ -1,5 +1,10 @@
 import { assertEquals, assertThrows } from "@std/assert";
-import { AucuneSectionDuProgramme, LeconPersonnelleIntrouvable, ParentNonRattache } from "../domain/erreurs.ts";
+import {
+  AucuneSectionDuProgramme,
+  LeconDeMathsImpossibleAPreparer,
+  LeconPersonnelleIntrouvable,
+  ParentNonRattache,
+} from "../domain/erreurs.ts";
 import { EntreeInvalide, lireLaCreation, lireLaSuppression, statutEtMessage } from "./http-accompagnement.ts";
 
 const PROFIL = "3f2b8c1e-9d4a-4b6e-8f10-2a7c5e9d1b34";
@@ -37,4 +42,10 @@ Deno.test("les erreurs métier deviennent des codes HTTP : non rattaché et intr
   assertEquals(statutEtMessage(new LeconPersonnelleIntrouvable()).statut, 404);
   assertEquals(statutEtMessage(new AucuneSectionDuProgramme()).statut, 400);
   assertEquals(statutEtMessage(new Error("autre")).statut, 500);
+});
+
+Deno.test("un texte de maths hors du tableau de numération est refusé en 400 avec son message", () => {
+  const erreur = new LeconDeMathsImpossibleAPreparer();
+
+  assertEquals(statutEtMessage(erreur), { statut: 400, message: erreur.message });
 });

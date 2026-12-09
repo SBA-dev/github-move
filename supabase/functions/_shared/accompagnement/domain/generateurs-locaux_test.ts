@@ -1,6 +1,14 @@
 import { assertEquals, assertThrows } from "@std/assert";
+import { Niveau } from "../../catalogue/domain/index.ts";
 import { LeconImpossibleAPreparer } from "./erreurs.ts";
-import { leconDeMots, leconDePoesie, leconDeTexte, leconDeVerbes, leconDuTexte } from "./generateurs-locaux.ts";
+import {
+  leconDeMots,
+  leconDeNumeration,
+  leconDePoesie,
+  leconDeTexte,
+  leconDeVerbes,
+  leconDuTexte,
+} from "./generateurs-locaux.ts";
 import { presentDuPremierGroupe } from "./present-du-premier-groupe.ts";
 import { TexteDuParent } from "./texte-du-parent.ts";
 
@@ -376,4 +384,158 @@ Deno.test("le verbe conjugué est toujours l'un des 12 verbes du classement", ()
   const { contenu } = leconDeVerbes(texte);
 
   assertEquals(contenu.exercices.some((exercice) => exercice.type === "conjugaison"), false);
+});
+
+const NIVEAU_CP = Niveau.de("CP");
+const NIVEAU_CE1 = Niveau.de("CE1");
+const NIVEAU_CE2 = Niveau.de("CE2");
+const NIVEAU_CM1 = Niveau.de("CM1");
+const TEXTE_SUR_LA_NUMERATION = "chiffre des centaines, chiffre des dizaines, chiffre des unités";
+
+function exerciceClasserDeNumeration(texte: string, niveau: Niveau) {
+  const exercice = leconDeNumeration(TexteDuParent.de(texte), niveau).contenu.exercices
+    .find((candidat) => candidat.type === "classer");
+  if (exercice?.type !== "classer") throw new Error("aucun exercice classer");
+  return exercice;
+}
+
+function questionsDeNumeration(texte: string, niveau: Niveau) {
+  const exercice = leconDeNumeration(TexteDuParent.de(texte), niveau).contenu.exercices
+    .find((candidat) => candidat.type === "bulles");
+  if (exercice?.type !== "bulles") throw new Error("aucun exercice bulles");
+  return exercice.questions;
+}
+
+Deno.test("la leçon de numération est titrée « Numération : » suivi des 3 premiers éléments et de « … »", () => {
+  const texte = TexteDuParent.de("Chiffres et nombres, Classe des mille, Centaines de mille, Dizaines de mille");
+
+  const { contenu } = leconDeNumeration(texte, NIVEAU_CM1);
+
+  assertEquals(contenu.titre, "Numération : Chiffres et nombres, Classe des mille, Centaines de mille…");
+});
+
+Deno.test("la leçon de numération de 3 éléments ou moins est titrée sans « … »", () => {
+  const texte = TexteDuParent.de(TEXTE_SUR_LA_NUMERATION);
+
+  const { contenu } = leconDeNumeration(texte, NIVEAU_CE1);
+
+  assertEquals(contenu.titre, "Numération : chiffre des centaines, chiffre des dizaines, chiffre des unités");
+});
+
+Deno.test("la leçon de numération a une étape fixe qui décompose le premier nombre", () => {
+  const texte = TexteDuParent.de(TEXTE_SUR_LA_NUMERATION);
+
+  const { contenu } = leconDeNumeration(texte, NIVEAU_CE1);
+
+  assertEquals(contenu.etapes.length, 1);
+  assertEquals(contenu.etapes[0].texte.startsWith("Dans un nombre, chaque chiffre a sa maison."), true);
+  assertEquals(contenu.etapes[0].exemples, ["472 = 400 + 70 + 2"]);
+});
+
+Deno.test("la leçon de numération décompose le premier nombre avec une espace entre la classe des mille et celle des unités", () => {
+  const texte = TexteDuParent.de(TEXTE_SUR_LA_NUMERATION);
+
+  const { contenu } = leconDeNumeration(texte, NIVEAU_CM1);
+
+  assertEquals(contenu.etapes[0].exemples, ["346 582 = 300 000 + 40 000 + 6 000 + 500 + 80 + 2"]);
+});
+
+Deno.test("la leçon de numération propose le classement puis les bulles, et n'écarte rien", () => {
+  const texte = TexteDuParent.de(TEXTE_SUR_LA_NUMERATION);
+
+  const { contenu, ecartes } = leconDeNumeration(texte, NIVEAU_CE1);
+
+  assertEquals(contenu.exercices.map((exercice) => [exercice.type, exercice.titre]), [
+    ["classer", "Chaque chiffre dans sa maison"],
+    ["bulles", "Le chiffre des…"],
+  ]);
+  assertEquals(ecartes, []);
+});
+
+Deno.test("la leçon de numération n'a jamais le repli « Mon texte »", () => {
+  const texte = TexteDuParent.de(TEXTE_SUR_LA_NUMERATION);
+
+  const { contenu } = leconDuTexte(texte, "texteSurLaNumeration", NIVEAU_CE1);
+
+  assertEquals(contenu.exercices.some((exercice) => exercice.type === "memoriser"), false);
+  assertEquals(contenu.exercices.length, 2);
+});
+
+Deno.test("au CE1, le classement a une maison par rang, des centaines aux unités", () => {
+  const classement = exerciceClasserDeNumeration(TEXTE_SUR_LA_NUMERATION, NIVEAU_CE1);
+
+  assertEquals(classement.groupes.map((groupe) => groupe.nom), ["centaines", "dizaines", "unités"]);
+});
+
+Deno.test("au CM1, le classement a les six maisons, des centaines de mille aux unités", () => {
+  const classement = exerciceClasserDeNumeration(TEXTE_SUR_LA_NUMERATION, NIVEAU_CM1);
+
+  assertEquals(classement.groupes.map((groupe) => groupe.nom), [
+    "centaines de mille",
+    "dizaines de mille",
+    "unités de mille",
+    "centaines",
+    "dizaines",
+    "unités",
+  ]);
+});
+
+for (
+  const [niveau, maisons, etiquettes] of [[NIVEAU_CP, 2, 4], [NIVEAU_CE1, 3, 6], [NIVEAU_CE2, 4, 8], [
+    NIVEAU_CM1,
+    6,
+    12,
+  ]] as const
+) {
+  Deno.test(`en ${niveau.valeur}, sans nombre dans le texte, le classement a ${maisons} maisons et ${etiquettes} étiquettes`, () => {
+    const classement = exerciceClasserDeNumeration(TEXTE_SUR_LA_NUMERATION, niveau);
+
+    assertEquals([classement.groupes.length, classement.items.length], [maisons, etiquettes]);
+  });
+}
+
+Deno.test("chaque chiffre d'un nombre du texte est une étiquette « le 4 de 472 » rangée dans la maison de son rang", () => {
+  const classement = exerciceClasserDeNumeration(`${TEXTE_SUR_LA_NUMERATION}, 472, 358`, NIVEAU_CE1);
+
+  const maisonDesCentaines = classement.groupes.find((groupe) => groupe.nom === "centaines")!;
+  const maisonDesUnites = classement.groupes.find((groupe) => groupe.nom === "unités")!;
+  const etiquette = (texte: string) => classement.items.find((item) => item.texte === texte)?.groupe;
+  assertEquals(etiquette("le 4 de 472"), maisonDesCentaines.id);
+  assertEquals(etiquette("le 8 de 358"), maisonDesUnites.id);
+});
+
+Deno.test("les bulles posent « Dans 472, quel est le chiffre des dizaines ? » avec la réponse parmi 3 chiffres du même nombre", () => {
+  const questions = questionsDeNumeration(`${TEXTE_SUR_LA_NUMERATION}, 472, 358`, NIVEAU_CE1);
+
+  const question = questions.find((candidate) => candidate.question === "Dans 472, quel est le chiffre des dizaines ?");
+  assertEquals(question?.reponse, "7");
+  assertEquals([...(question?.choix ?? [])].sort(), ["2", "4", "7"]);
+});
+
+Deno.test("les bulles posent une question par rang du nombre, avec les espaces de la classe des mille", () => {
+  const questions = questionsDeNumeration(`${TEXTE_SUR_LA_NUMERATION}, 346 582`, NIVEAU_CM1);
+
+  const question = questions.find((candidate) =>
+    candidate.question === "Dans 346 582, quel est le chiffre des dizaines de mille ?"
+  );
+  assertEquals(question?.reponse, "4");
+  assertEquals(question?.choix.length, 3);
+});
+
+Deno.test("les bulles posent 6 questions au plus", () => {
+  const questions = questionsDeNumeration(TEXTE_SUR_LA_NUMERATION, NIVEAU_CM1);
+
+  assertEquals(questions.length, 6);
+});
+
+Deno.test("au CE1, deux nombres de 3 chiffres donnent 6 questions", () => {
+  const questions = questionsDeNumeration(`${TEXTE_SUR_LA_NUMERATION}, 472, 358`, NIVEAU_CE1);
+
+  assertEquals(questions.length, 6);
+});
+
+Deno.test("la leçon de numération est la même à chaque préparation", () => {
+  const texte = TexteDuParent.de(TEXTE_SUR_LA_NUMERATION);
+
+  assertEquals(leconDeNumeration(texte, NIVEAU_CM1), leconDeNumeration(texte, NIVEAU_CM1));
 });

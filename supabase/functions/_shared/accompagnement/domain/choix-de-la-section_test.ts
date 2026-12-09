@@ -94,3 +94,29 @@ Deno.test("sans section pour cette classe et cette matière, aucune section du p
     "Aucune section du programme pour cette classe et cette matière.",
   );
 });
+
+Deno.test("un texte sur la numération retient la section « Les nombres entiers » du niveau", () => {
+  const maths = toutesLesMatieres().find((m) => m.code === "maths")!;
+  const autre = sectionDeTest({
+    id: "calculer",
+    matiere: "maths",
+    section: "Calculer avec des nombres entiers",
+    extrait: "Les élèves calculent. Ils connaissent les unités.",
+  });
+  const nombresEntiers = sectionDeTest({
+    id: "nombres-entiers",
+    matiere: "maths",
+    section: "Les nombres entiers",
+    extrait: "Les élèves apprennent à lire et à écrire les nombres.",
+  });
+
+  const retenue = sectionRetenue(
+    TexteDuParent.de("tableau de numération, unités, dizaines, centaines"),
+    "texteSurLaNumeration",
+    ce1,
+    maths,
+    [autre, nombresEntiers],
+  );
+
+  assertEquals(retenue.id, "nombres-entiers");
+});
