@@ -1657,6 +1657,8 @@ button.lecon-du-parcours[data-etat="prochaine"] { border-color: var(--principale
   position: relative;
   flex-wrap: nowrap;
   min-height: var(--hauteur-de-la-zone-de-parole);
+  /* Toute la largeur de la séance : sa largeur ne suit pas ce que dit le personnage guide, « Réécouter » reste à sa place (#210). */
+  justify-self: stretch;
 }
 .guide-et-parole[data-en-question] .personnage-guide-et-sa-scene { display: block; position: absolute; top: 50%; left: 0; z-index: 1; width: var(--taille-du-personnage-guide); transform: translateY(-50%); pointer-events: none; }
 /* Le dessin remplit sa boîte absolue, quelle que soit la largeur que donnent les règles d'écran (#131). */
