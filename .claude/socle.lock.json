@@ -1,5 +1,5 @@
 {
-  "socle": "ac22585",
+  "socle": "a557b7e",
   "fichiers": {
     "agents/domain-modeler.md": "67c0d9de8d7e04ad3ce0776e3cb24ca51e7ab10d015c36ad8535db8686c84cac",
     "agents/e2e-tester.md": "7d3f86ed4c2aed3a9647f0ba7d4bd08b1b81c13dd5bae7a00cdffc14e59fa6b7",
@@ -9,12 +9,14 @@
     "agents/quality-analyst.md": "1d6a0ab381cd0472f69b65e851b8f67654e97dcf67bc1119781f1e44a57c3bfa",
     "agents/security-engineer.md": "dc179d85e7d834dc1de7481c5f20fa82c154cc30c984361ec9ce60c8418f3255",
     "agents/test-writer.md": "3511992382bd2513857405a8d55bf69daccec3fce681a37f7cde5f6d55d86200",
-    "commands/feature.md": "d7ebc4f5d7c0e6540a57e99f42ccbe39fadad9e6dbede11f2271925b26840b81",
+    "commands/feature.md": "b5c033e753119c442dacfb29ea10b9f33074f617460feaf77f827bdd970a9eb5",
     "commands/qualite.md": "3a5a862d02f8b8e6350478b6f8ae1427262a92b54672d6db1a2b3a07d64558b1",
     "commands/securite.md": "e18c422238bc8f5aff422125e3436df9a3bb07c3a853964bac1189c900d956da",
     "skills/bdd-gherkin/SKILL.md": "ea8c0dcbb1dac9c4d2e5462812b1a77787b003c694e76b23a4a344dbc4bcb400",
     "skills/craftsmanship/SKILL.md": "c91ffc14468438d01ffe86d0e37f11f721d64f77f17ed8cb7c677142faccf195",
     "skills/ddd/SKILL.md": "a8599e78b47f8bef1e8f6132cd898239f18d1f959e2d1cb62e8a393763d1bf4f",
+    "skills/passation/SKILL.md": "35104d217aeb5b01e499bd8e77a8c4b706e7d5db39112ce4b0e4641f76fffdee",
+    "skills/passation/modele.md": "4a15baec07feeb1c4f0f177012aaf41615a8f1832f27e61e2d2a7402c2c89f6c",
     "skills/signaler/SKILL.md": "f65ecb3a934664cdda0f6faf2b9dee415167bab11fb51104229e163052e504a7",
     "skills/signaler/modeles.md": "166d055374da379ea94bca0e7f299c04df85d28f5f357479176ee84bd0c95982",
     "skills/tdd/SKILL.md": "0298875a70dda570a43f2486bbd3dca05291ad2a2bf7d52f9a943c7ea2ee4597"
