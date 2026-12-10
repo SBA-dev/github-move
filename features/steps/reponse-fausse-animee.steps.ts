@@ -1,6 +1,6 @@
 import { expect, type Page } from "@playwright/test";
 import { Before, Given, Then, When } from "./fixtures.ts";
-import { bulle, commencerSeulementLExercice, injecter, ouvrirLaPageDeLaLecon, quitterLaSeanceParRetour } from "./etapes-puis-exercices.steps.ts";
+import { bulle, commencerSeulementLExercice, injecter, leconDeTest, ouvrirLaPageDeLaLecon, quitterLaSeanceParRetour } from "./etapes-puis-exercices.steps.ts";
 import {
   avancerJusquAuxChoix,
   bulleDeChoix,
@@ -59,6 +59,9 @@ type EntreeDeScene = {
   sourireALaFin: boolean;
   debordementAuDebut: number;
   imageFixe: ImageFixe | null;
+  /** Le haut de la question, relevé à chaque image tant que la scène est là, puis juste après sa fin (#209). */
+  hautsDeLaQuestionPendant: number[];
+  hautDeLaQuestionApres: number | null;
 };
 
 /** Ce que montre la scène une fois passée en mouvements réduits : relevé à chaque image tant que la scène est là, le dernier relevé fait foi. */
@@ -134,6 +137,8 @@ export function installerLEnregistreurDeLaScene() {
       sourireALaFin: sourireVisible(scene),
       debordementAuDebut: document.documentElement.scrollWidth - window.innerWidth,
       imageFixe: null,
+      hautsDeLaQuestionPendant: [],
+      hautDeLaQuestionApres: null,
     };
   };
 
@@ -158,11 +163,15 @@ export function installerLEnregistreurDeLaScene() {
     };
   };
 
+  const hautDeLaQuestion = () => document.querySelector('[data-testid="question"]')?.getBoundingClientRect().top ?? null;
+
   const surveillerLImageFixe = (entree: EntreeDeScene) => {
     const relever = () => {
       const scene = document.querySelector(SCENE);
       if (!scene || entree.fin !== null) return;
       if (scene.getAttribute("data-mouvements") === "reduits") entree.imageFixe = releverLImageFixe(scene);
+      const haut = hautDeLaQuestion();
+      if (haut !== null) entree.hautsDeLaQuestionPendant.push(haut);
       requestAnimationFrame(relever);
     };
     requestAnimationFrame(relever);
@@ -178,7 +187,10 @@ export function installerLEnregistreurDeLaScene() {
       surveillerLImageFixe(entree);
     }
     else if (scene && ouverte) ouverte.sourireALaFin = sourireVisible(scene);
-    else if (!scene && ouverte) ouverte.fin = performance.now();
+    else if (!scene && ouverte) {
+      ouverte.fin = performance.now();
+      ouverte.hautDeLaQuestionApres = hautDeLaQuestion();
+    }
   }).observe(document, { subtree: true, childList: true, attributes: true });
 }
 
@@ -582,4 +594,27 @@ Then(/^les lecteurs d'écran n'annoncent ni « oh ! » ni le dessin de la scène
   expect(scene.zonesVocalesDansLaScene, "aucune région vocale, image ou étiquette dans la scène").toBe(0);
   await expect(page.locator('[aria-live], [role="status"], [role="alert"]').filter({ hasText: /^\s*oh\s*!\s*$/ })).toHaveCount(0);
   await expect(page.getByRole("img", { name: /ballon|poteau|oh/i })).toHaveCount(0);
+});
+
+// --- #209 : pendant la scène, rien ne bouge sous le doigt, même quand l'aide de Coach Léo prend plusieurs lignes
+
+const AIDE_LONGUE = "Pense à 3 + 3, puis ajoute encore 1 : tu trouves le nombre qui vient juste après 6 sur la bande numérique.";
+
+Given(/^une question de test bulles « (.+) » a une aide de plusieurs lignes$/, async ({ page }, question: string) => {
+  const lecon = leconDeTest("test-question-a-longue-aide", "Questions", [
+    { type: "bulles", titre: "Questions à choix", questions: [{ question, choix: ["6", "7", "8", "9"], reponse: "7", aide: AIDE_LONGUE }] },
+  ]);
+  await injecter(page, lecon);
+  etatDesChoix(page).demarrage = demarrageDeLExercice(page, lecon, undefined);
+});
+
+Then(/^la question « ([^«»]+) » ne bouge ni pendant la scène de réponse fausse, ni à sa fin$/, async ({ page }, question: string) => {
+  await expect(page.getByTestId("question")).toHaveText(normaliser(question));
+  const scene = await attendreLaFinDeLaScene(page);
+  const hauts = scene.hautsDeLaQuestionPendant;
+  expect(hauts.length, "la question est relevée pendant la scène").toBeGreaterThan(0);
+  expect(Math.max(...hauts) - Math.min(...hauts), "la question ne bouge pas pendant la scène").toBeLessThanOrEqual(1);
+  const pendant = Math.min(...hauts);
+  expect(scene.hautDeLaQuestionApres, "la question est là à la fin de la scène").not.toBeNull();
+  expect(Math.abs((scene.hautDeLaQuestionApres ?? 0) - pendant), "la question ne bouge pas à la fin de la scène").toBeLessThanOrEqual(1);
 });
