@@ -228,6 +228,9 @@ Voir `.claude/commands/feature.md`, `.claude/projet/feature.md` et la décision 
 
 - Lancer `/feature` ou `/graphe` vaut demande explicite d'ouvrir la PR de la story (de chaque story lancée pour `/graphe`). Lancer `/signaler` vaut demande explicite de créer l'issue et, pour un bug ou une petite amélioration, d'ouvrir sa PR (décision 0043). En dehors de ces workflows, on n'ouvre pas de PR sans qu'on le demande.
 - On travaille sur la branche fournie par la session ou créée pour la story, jamais directement sur la branche par défaut.
+- **Passation** : une session longue (déjà résumée, plus de 150 appels d'outils, plus de 6 stories, plus de 24 h, ou
+  avant une nouvelle vague) écrit une passation dans `docs/passations/` et lance une nouvelle session qui reprend
+  (skill `passation` du socle).
 - La **branche de base** est `main`, branche par défaut du dépôt. Chaque story part de `main` à jour et y revient par PR.
 - **Autonomie (décision 0045)** : l'agent répond lui-même aux questions de cadrage (option recommandée, notée dans « Décisions de l'agent (révisables par le PO) » de `docs/stories/<n>/fiche.md`), informe le PO et continue. Il **merge lui-même** sa PR aux conditions de `.claude/projet/feature.md`.
 - **Cap produit** : aider l'enfant à préparer ses devoirs ; le parent saisit un devoir et l'application en construit un exercice ludique. Ce chemin passe en premier (#186, #188, #103, #40, #41, #36, #37 ; décision 0045).

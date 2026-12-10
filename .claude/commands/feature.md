@@ -127,7 +127,10 @@ branche et relance les vérifications avant de fusionner.
 
 Sinon, ne fusionne pas et dis au PO ce qui bloque.
 
-Après le merge : mets à jour le document de suivi du projet (`docs/reprise.md` ou celui que nomme `CLAUDE.md` :
+Après le merge : vérifie les signaux de passation (skill `passation`, § 2) ; s'il y en a un, fais la passation
+après la synthèse au PO plutôt que d'enchaîner une nouvelle story dans cette session.
+
+Mets aussi à jour le document de suivi du projet (`docs/reprise.md` ou celui que nomme `CLAUDE.md` :
 story livrée, dette, points ouverts) dans une petite PR de
 documentation que tu fusionnes aussi, puis donne au PO la synthèse : lien de la PR, ce qui change pour lui à
 l'usage, **décisions prises sans lui** (à corriger après usage), dette.
@@ -145,3 +148,5 @@ l'usage, **décisions prises sans lui** (à corriger après usage), dette.
   règle métier : elle vient des références métier du projet (`regles_metier` et `skills_metier` de
   `.claude/socle.json`) ou du PO.
 - Un agent sort de son rôle : `git revert`, note au journal, relance en rappelant la règle.
+- **Contexte** : ne garde que les rapports courts des subagents ; le détail est dans le journal. Une session qui
+  enchaîne les stories suit le skill `passation` (signaux, fichier de passation, nouvelle session).
