@@ -407,6 +407,16 @@ Fonctionnalité: Une réponse fausse animée par le personnage guide
       Et chaque choix mesure au moins 44 px de haut et de large
       Et « Je ne sais pas » mesure au moins 44 px de haut
 
+    # #209 : pendant une question, la scène se joue plus grande que le dessin (100 px) ; la bulle du personnage guide garde sa largeur,
+    # sinon une aide de plusieurs lignes en prendrait une de plus et ferait descendre l'exercice pendant la scène.
+    @issue-209
+    Scénario: À 360 px, quand l'aide de Coach Léo prend plusieurs lignes, sa scène de réponse fausse ne fait pas bouger la question
+      Étant donné que l'écran de l'appareil mesure 360 px de large
+      Et qu'une question de test bulles « Combien font 3 + 4 ? » a une aide de plusieurs lignes
+      Quand Léa répond « 8 » à « Combien font 3 + 4 ? »
+      Alors Coach Léo joue sa scène de réponse fausse
+      Et la question « Combien font 3 + 4 ? » ne bouge ni pendant la scène de réponse fausse, ni à sa fin
+
   Règle: La scène de réponse fausse se joue dans la séance d'une leçon, quel que soit le type d'exercice, dans la séance de révision, le défi et le grand défi ; jamais pendant le chrono d'une fluence, après « Je ne sais pas », au test de départ, ni là où le personnage guide est trop petit pour la montrer
 
     @livraison-163a
