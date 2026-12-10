@@ -1,4 +1,7 @@
-/** Sous cette largeur la bulle écrite de la scène serait illisible, 80 px dans la boîte à jetons (163.21). */
+/**
+ * Sous cette largeur la bulle écrite de la scène serait illisible (163.21). Dans la boîte à jetons sur téléphone, la zone de parole
+ * ne réserve à la scène que la taille du dessin, 64 px (#209) : elle s'y joue donc sans bulle écrite.
+ */
 const LARGEUR_MINIMALE_DE_LA_BULLE_ECRITE_PX = 100;
 
 /**
