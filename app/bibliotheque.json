@@ -33958,6 +33958,137 @@
   "genere": true
  },
  {
+  "id": "sc-cm1-ovipare-vivipare",
+  "matiere": "sciences",
+  "niveau": "CM1",
+  "titre": "Ovipare ou vivipare ?",
+  "ordre": 6,
+  "programme": {
+   "section": "c3-sciences-technologie-cm1-reproduction-croissance-et-developpement",
+   "citation": "L'élève distingue les modes de reproduction d'une espèce vivipare et d’une espèce ovipare."
+  },
+  "lecon": [
+   {
+    "texte": "Chez les animaux, la vie d'un petit commence par la fécondation. Il se forme alors un embryon.",
+    "exemples": [
+     "la fécondation",
+     "l'embryon"
+    ]
+   },
+   {
+    "texte": "Chez les ovipares, l'embryon grandit dans un œuf, hors du corps de la mère. Chez les vivipares, il grandit dans le ventre de sa mère.",
+    "exemples": [
+     "la poule : ovipare",
+     "la vache : vivipare"
+    ]
+   },
+   {
+    "texte": "Chez la truite ou la grenouille, la fécondation a lieu dans l'eau, hors du corps : elle est externe. Chez les oiseaux et les mammifères, elle est interne.",
+    "exemples": []
+   }
+  ],
+  "exercices": [
+   {
+    "type": "classer",
+    "titre": "Œuf ou ventre ?",
+    "consigne": "Range chaque animal selon son mode de reproduction.",
+    "groupes": [
+     {
+      "id": "1",
+      "nom": "Ovipare (il naît d'un œuf pondu)"
+     },
+     {
+      "id": "2",
+      "nom": "Vivipare (il naît du ventre de sa mère)"
+     }
+    ],
+    "items": [
+     {
+      "texte": "la poule",
+      "groupe": "1"
+     },
+     {
+      "texte": "la tortue",
+      "groupe": "1"
+     },
+     {
+      "texte": "la grenouille",
+      "groupe": "1"
+     },
+     {
+      "texte": "le saumon",
+      "groupe": "1"
+     },
+     {
+      "texte": "le crocodile",
+      "groupe": "1"
+     },
+     {
+      "texte": "le dauphin",
+      "groupe": "2",
+      "aide": "Le dauphin vit dans la mer, mais c'est un mammifère : le petit grandit dans le ventre de sa mère."
+     },
+     {
+      "texte": "la vache",
+      "groupe": "2"
+     },
+     {
+      "texte": "le chien",
+      "groupe": "2"
+     },
+     {
+      "texte": "le lapin",
+      "groupe": "2"
+     }
+    ]
+   },
+   {
+    "type": "ordre",
+    "titre": "La vie du poussin",
+    "consigne": "Remets les étapes dans l'ordre.",
+    "elements": [
+     "La poule pond un œuf fécondé",
+     "L'embryon grandit dans l'œuf, au chaud",
+     "Le poussin casse la coquille : c'est l'éclosion",
+     "Le poussin grandit et devient une poule"
+    ]
+   },
+   {
+    "type": "bulles",
+    "titre": "Interne ou externe ?",
+    "questions": [
+     {
+      "question": "Chez la grenouille, la fécondation se fait dans l'eau. Elle est…",
+      "choix": [
+       "externe",
+       "interne"
+      ],
+      "reponse": "externe"
+     },
+     {
+      "question": "Chez la chatte, la fécondation est…",
+      "choix": [
+       "interne",
+       "externe"
+      ],
+      "reponse": "interne"
+     },
+     {
+      "question": "Comment s'appelle la sortie du petit hors de l'œuf ?",
+      "choix": [
+       "l'éclosion",
+       "la naissance d'un arbre",
+       "la mue"
+      ],
+      "reponse": "l'éclosion"
+     }
+    ]
+   }
+  ],
+  "competence": "Je distingue les animaux ovipares et vivipares",
+  "genere": true
+ },
+ {
   "id": "sc-cm1-chaine-alimentaire",
   "matiere": "sciences",
   "niveau": "CM1",
@@ -34486,6 +34617,110 @@
    }
   ],
   "competence": "Je comprends les volcans et les séismes",
+  "genere": true
+ },
+ {
+  "id": "sc-cm2-fossiles",
+  "matiere": "sciences",
+  "niveau": "CM2",
+  "titre": "Fossiles et temps très longs",
+  "ordre": 15,
+  "programme": {
+   "section": "c3-sciences-technologie-cm2-unite-et-diversite-du-vivant",
+   "citation": "L'élève établit l'existence d'une extinction massive des espèces et d’un remplacement rapide par d'autres espèces, à partir de l'exemple de la crise Crétacé-Tertiaire avec l'extinction des dinosaures."
+  },
+  "lecon": [
+   {
+    "texte": "Un fossile est un reste ou une trace d'un être vivant très ancien, conservé dans la roche : une coquille, une empreinte, un os.",
+    "exemples": [
+     "une ammonite",
+     "une empreinte"
+    ]
+   },
+   {
+    "texte": "L'histoire de la Terre se compte en millions d'années. La Terre s'est formée il y a environ 4 milliards et demi d'années.",
+    "exemples": [
+     "4 600 000 000 ans"
+    ]
+   },
+   {
+    "texte": "Il y a 66 millions d'années, les grands dinosaures ont disparu, avec beaucoup d'autres espèces. D'autres espèces, comme les mammifères, se sont ensuite beaucoup développées.",
+    "exemples": []
+   }
+  ],
+  "exercices": [
+   {
+    "type": "ordre",
+    "titre": "La frise de la Terre",
+    "consigne": "Range ces événements, du plus ancien au plus récent.",
+    "elements": [
+     "La Terre se forme",
+     "Les premiers êtres vivants apparaissent dans l'océan",
+     "Les dinosaures vivent sur la Terre",
+     "Les grands dinosaures disparaissent",
+     "Les premiers humains apparaissent"
+    ]
+   },
+   {
+    "type": "bulles",
+    "titre": "Lire les grands nombres",
+    "questions": [
+     {
+      "question": "Comment s'écrit 66 millions ?",
+      "choix": [
+       "66 000 000",
+       "66 000",
+       "6 600 000"
+      ],
+      "reponse": "66 000 000"
+     },
+     {
+      "question": "Lequel est le plus ancien ?",
+      "choix": [
+       "il y a 200 millions d'années",
+       "il y a 66 millions d'années",
+       "il y a 3 millions d'années"
+      ],
+      "reponse": "il y a 200 millions d'années",
+      "aide": "Plus le nombre d'années est grand, plus c'est ancien."
+     }
+    ]
+   },
+   {
+    "type": "bulles",
+    "titre": "Les fossiles",
+    "questions": [
+     {
+      "question": "Qu'est-ce qu'un fossile ?",
+      "choix": [
+       "la trace d'un être vivant ancien dans la roche",
+       "un caillou de couleur",
+       "un animal d'aujourd'hui"
+      ],
+      "reponse": "la trace d'un être vivant ancien dans la roche"
+     },
+     {
+      "question": "Les humains et les grands dinosaures ont-ils vécu en même temps ?",
+      "choix": [
+       "Non",
+       "Oui"
+      ],
+      "reponse": "Non",
+      "aide": "Les grands dinosaures avaient disparu des millions d'années avant l'arrivée des premiers humains."
+     },
+     {
+      "question": "Après la disparition des dinosaures, quels animaux se sont beaucoup développés ?",
+      "choix": [
+       "les mammifères",
+       "aucun",
+       "seulement les dinosaures"
+      ],
+      "reponse": "les mammifères"
+     }
+    ]
+   }
+  ],
+  "competence": "Je situe des espèces sur l'échelle des temps géologiques",
   "genere": true
  },
  {
@@ -37846,6 +38081,151 @@
   "genere": true
  },
  {
+  "id": "hg-cm1-caravelles",
+  "matiere": "histoire",
+  "niveau": "CM1",
+  "titre": "Caravelles, colonies et esclavage",
+  "ordre": 35,
+  "programme": {
+   "section": "c3-histoire-geographie-cm1-theme-3-explorations-et-conquetes-par-les-europeens-du-xve-au-x",
+   "citation": "Mots-clés : boussole, caravelle, carte, commerce triangulaire, empire colonial, esclavage, plantation, traite."
+  },
+  "lecon": [
+   {
+    "texte": "Grâce à de nouvelles inventions, les marins européens partent au grand large : la caravelle, un navire léger, la boussole, qui indique le nord, et des cartes plus précises.",
+    "exemples": [
+     "la caravelle",
+     "la boussole",
+     "l'astrolabe"
+    ]
+   },
+   {
+    "texte": "Les Européens fondent des colonies en Amérique. Ils rapportent en Europe des aliments inconnus : la tomate, la pomme de terre, le maïs, le haricot et le cacao.",
+    "exemples": [
+     "la tomate",
+     "le cacao"
+    ]
+   },
+   {
+    "texte": "Des millions d'Africains ont été réduits en esclavage et emmenés de force en Amérique pour travailler dans les plantations, sans liberté. C'est la traite. Aujourd'hui, la France la reconnaît comme un crime contre l'humanité.",
+    "exemples": [
+     "la traite",
+     "la plantation"
+    ]
+   }
+  ],
+  "exercices": [
+   {
+    "type": "ordre",
+    "titre": "La frise des explorations",
+    "consigne": "Remets ces évènements dans l'ordre.",
+    "elements": [
+     "Christophe Colomb arrive en Amérique (1492)",
+     "L'expédition de Magellan part faire le tour du monde (1519)",
+     "Le Code noir fixe les règles de l'esclavage dans les colonies (1685)"
+    ]
+   },
+   {
+    "type": "classer",
+    "titre": "D'où vient cet aliment ?",
+    "consigne": "Range chaque aliment.",
+    "groupes": [
+     {
+      "id": "1",
+      "nom": "Venu d'Amérique"
+     },
+     {
+      "id": "2",
+      "nom": "Déjà connu en Europe"
+     }
+    ],
+    "items": [
+     {
+      "texte": "la tomate",
+      "groupe": "1"
+     },
+     {
+      "texte": "la pomme de terre",
+      "groupe": "1"
+     },
+     {
+      "texte": "le maïs",
+      "groupe": "1"
+     },
+     {
+      "texte": "le cacao",
+      "groupe": "1"
+     },
+     {
+      "texte": "le haricot",
+      "groupe": "1"
+     },
+     {
+      "texte": "le blé",
+      "groupe": "2"
+     },
+     {
+      "texte": "le raisin",
+      "groupe": "2"
+     },
+     {
+      "texte": "le chou",
+      "groupe": "2"
+     },
+     {
+      "texte": "la pomme",
+      "groupe": "2"
+     }
+    ]
+   },
+   {
+    "type": "bulles",
+    "titre": "Partir au grand large",
+    "questions": [
+     {
+      "question": "Quel objet indique le nord aux marins ?",
+      "choix": [
+       "la boussole",
+       "la caravelle",
+       "le sablier"
+      ],
+      "reponse": "la boussole"
+     },
+     {
+      "question": "Un navire léger des grands explorateurs, c'est…",
+      "choix": [
+       "une caravelle",
+       "une péniche",
+       "un paquebot"
+      ],
+      "reponse": "une caravelle"
+     },
+     {
+      "question": "Qui a organisé le premier tour du monde ?",
+      "choix": [
+       "Magellan",
+       "Christophe Colomb",
+       "Louis XIV"
+      ],
+      "reponse": "Magellan"
+     },
+     {
+      "question": "Dans les plantations, les esclaves…",
+      "choix": [
+       "travaillaient de force, sans liberté",
+       "étaient payés comme des ouvriers",
+       "pouvaient partir quand ils voulaient"
+      ],
+      "reponse": "travaillaient de force, sans liberté",
+      "aide": "Une personne réduite en esclavage n'a ni liberté ni salaire."
+     }
+    ]
+   }
+  ],
+  "competence": "Je connais les explorations et la première colonisation",
+  "genere": true
+ },
+ {
   "id": "hg-cm1-1789",
   "matiere": "histoire",
   "niveau": "CM1",
@@ -38920,6 +39300,151 @@
    }
   ],
   "competence": "Je connais les deux guerres mondiales",
+  "genere": true
+ },
+ {
+  "id": "hg-cm2-seconde-guerre",
+  "matiere": "histoire",
+  "niveau": "CM2",
+  "titre": "La France pendant la Seconde Guerre mondiale",
+  "ordre": 33,
+  "programme": {
+   "section": "c3-histoire-geographie-cm2-theme-5-la-france-pendant-la-seconde-guerre-mondiale-1939-1945",
+   "citation": "Question : Comment la France a-t-elle vécu la défaite, l’Occupation puis la Libération ?"
+  },
+  "lecon": [
+   {
+    "texte": "La Seconde Guerre mondiale dure de 1939 à 1945. En juin 1940, la France est vaincue et l'armée de l'Allemagne nazie occupe une grande partie du pays : c'est l'Occupation.",
+    "exemples": [
+     "1939",
+     "1940",
+     "l'Occupation"
+    ]
+   },
+   {
+    "texte": "Le 18 juin 1940, depuis Londres, le général de Gaulle appelle à la radio les Français à continuer la lutte. Des femmes et des hommes entrent dans la Résistance, comme Jean Moulin.",
+    "exemples": [
+     "18 juin 1940",
+     "de Gaulle",
+     "Jean Moulin"
+    ]
+   },
+   {
+    "texte": "Le régime de Vichy, dirigé par Philippe Pétain, collabore avec l'occupant et persécute les Juifs. Des Juifs sont arrêtés et déportés, comme lors de la rafle du Vel d'Hiv en 1942. Des Français, appelés Justes parmi les Nations, ont caché et sauvé des enfants juifs.",
+    "exemples": [
+     "le régime de Vichy",
+     "les Justes parmi les Nations"
+    ]
+   },
+   {
+    "texte": "Le 6 juin 1944, les Alliés débarquent en Normandie, et la France est libérée. La guerre finit en Europe le 8 mai 1945. Elle a fait entre 60 et 70 millions de morts dans le monde, dont 6 millions de Juifs. On se souvient d'eux chaque année pour construire la paix.",
+    "exemples": [
+     "6 juin 1944",
+     "8 mai 1945",
+     "la mémoire"
+    ]
+   }
+  ],
+  "exercices": [
+   {
+    "type": "ordre",
+    "titre": "La frise de la guerre",
+    "consigne": "Remets ces évènements dans l'ordre.",
+    "elements": [
+     "Début de la guerre (1939)",
+     "Défaite de la France et appel du général de Gaulle (juin 1940)",
+     "Rafle du Vel d'Hiv (1942)",
+     "Débarquement des Alliés en Normandie (6 juin 1944)",
+     "Fin de la guerre en Europe (8 mai 1945)"
+    ]
+   },
+   {
+    "type": "lecture",
+    "titre": "Les tickets de Marcel",
+    "texte": "En 1942, Marcel a neuf ans. La nourriture manque. Pour acheter du pain, du sucre ou du lait, sa maman doit donner des tickets de rationnement, et il faut souvent attendre longtemps devant les magasins. Le soir, Marcel écoute avec son père une radio qui parle depuis Londres. Ils espèrent la Libération.",
+    "questions": [
+     {
+      "question": "Que faut-il donner pour acheter du pain ?",
+      "choix": [
+       "des tickets de rationnement",
+       "des timbres",
+       "des billets de train"
+      ],
+      "reponse": "des tickets de rationnement"
+     },
+     {
+      "question": "Pourquoi faut-il des tickets ?",
+      "choix": [
+       "parce que la nourriture manque",
+       "parce que le pain est gratuit",
+       "pour gagner un jeu"
+      ],
+      "reponse": "parce que la nourriture manque"
+     },
+     {
+      "question": "D'où parle la radio qu'écoute Marcel ?",
+      "choix": [
+       "de Londres",
+       "de Rome",
+       "de Versailles"
+      ],
+      "reponse": "de Londres"
+     },
+     {
+      "question": "Qu'espère la famille de Marcel ?",
+      "choix": [
+       "la Libération",
+       "l'Occupation",
+       "la rentrée"
+      ],
+      "reponse": "la Libération"
+     }
+    ]
+   },
+   {
+    "type": "bulles",
+    "titre": "Se souvenir",
+    "questions": [
+     {
+      "question": "Qui lance un appel à la radio le 18 juin 1940 ?",
+      "choix": [
+       "le général de Gaulle",
+       "Philippe Pétain",
+       "Jules Ferry"
+      ],
+      "reponse": "le général de Gaulle"
+     },
+     {
+      "question": "Les Français qui luttaient contre l'occupant formaient…",
+      "choix": [
+       "la Résistance",
+       "la Collaboration",
+       "la Monarchie"
+      ],
+      "reponse": "la Résistance"
+     },
+     {
+      "question": "Comment appelle-t-on les personnes qui ont caché et sauvé des Juifs ?",
+      "choix": [
+       "les Justes parmi les Nations",
+       "les poilus",
+       "les chevaliers"
+      ],
+      "reponse": "les Justes parmi les Nations"
+     },
+     {
+      "question": "Quel jour se souvient-on de la fin de la guerre en Europe ?",
+      "choix": [
+       "le 8 mai",
+       "le 14 juillet",
+       "le 1er janvier"
+      ],
+      "reponse": "le 8 mai"
+     }
+    ]
+   }
+  ],
+  "competence": "Je connais la France pendant la Seconde Guerre mondiale",
   "genere": true
  },
  {
