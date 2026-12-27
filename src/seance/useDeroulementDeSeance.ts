@@ -135,6 +135,14 @@ export function useDeroulementDeSeance(
     presenterUneQuestion: ouvrir,
   });
 
+  /** Le haut-parleur d'un choix est un geste de l'enfant : il met fin à ce qui se dit (consigne comprise), puis relit ce seul choix. */
+  const lireUnChoix = voix.lire;
+  const ecouterUnChoix = useCallback((texteDit: string) => {
+    sequence.current++;
+    faireSilence();
+    void lireUnChoix(texteDit);
+  }, [faireSilence, lireUnChoix]);
+
   const consigneDeLExercice = useCallback(() => {
     const questionDHorloge = seance.questionDHorlogeEnCours();
     if (questionDHorloge) return questionDHorloge.texteDit();
@@ -409,6 +417,7 @@ export function useDeroulementDeSeance(
     humeur,
     gesteMuet,
     retour,
+    ecouterUnChoix,
     figee,
     choixVisiblesPour,
     positionDuTexteEcoute,

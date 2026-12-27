@@ -592,7 +592,10 @@ Then(/^les lecteurs d'écran ne disent pas « ([^«»]+) » avant que Léa répo
   await expect(page.getByTestId("horloge")).toHaveAttribute("aria-label", "Horloge à aiguilles");
   const annonces = await page.getByRole("status").allTextContents();
   for (const annonce of annonces) expect(normaliser(annonce)).not.toContain(heure);
-  const etiquettes = await horloge(page).locator("[aria-label]").evaluateAll((elements) => elements.map((element) => element.getAttribute("aria-label") ?? ""));
+  // Story #216 : le haut-parleur d'un choix nomme ce choix, comme le texte de sa bulle : il ne dit pas l'heure montrée.
+  const etiquettes = await horloge(page).locator('[aria-label]:not([data-testid="haut-parleur-du-choix"])').evaluateAll((elements) =>
+    elements.map((element) => element.getAttribute("aria-label") ?? "")
+  );
   for (const etiquette of etiquettes) if (etiquette !== "Clavier de cristaux") expect(normaliser(etiquette)).not.toContain(heure);
 });
 

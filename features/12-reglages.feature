@@ -15,14 +15,14 @@ Fonctionnalité: Réglages d'un profil enfant
   Règle: Un profil enfant a toujours ses cinq réglages ; sans choix du parent, ils ont leurs valeurs par défaut
 
     Scénario: Un profil créé sans toucher aux réglages reçoit les réglages par défaut
-      Étant donné que Paul a créé le profil enfant "Léa" de niveau CE1 sans changer ses réglages
+      Étant donné que Paul a créé le profil enfant "Léa" de niveau CE2 sans changer ses réglages
       Et que Paul est dans l'espace parent
       Quand Paul ouvre les réglages de Léa
       Alors les réglages de Léa indiquent : mode dys non, tout lire à voix haute non, parcours libre non, clavier des dictées automatique, langue du parent aucune
 
     Scénario: Les réglages se choisissent dès la création du profil
       Étant donné que Paul est connecté sur la tablette
-      Quand Paul crée le profil enfant "Léa" de niveau CE1 en réglant « mode dys » sur « oui »
+      Quand Paul crée le profil enfant "Léa" de niveau CE2 en réglant « mode dys » sur « oui »
       Alors les réglages de Léa indiquent « mode dys » : « oui »
       Et les autres réglages de Léa ont leurs valeurs par défaut
 
