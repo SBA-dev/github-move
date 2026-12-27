@@ -44,7 +44,7 @@ Deno.test("La fin commence par les étoiles quand la séance en montre", () => {
 });
 
 Deno.test("Sans étoiles ni score à montrer, la fin commence par la première carte", () => {
-  assertEquals(premierTempsDeLaFin(false, ["episode", "quete"]), { temps: "recompenses", carte: 0 });
+  assertEquals(premierTempsDeLaFin(false, ["episode", "quete"]), { temps: "recompenses", carte: "episode" });
 });
 
 Deno.test("Sans étoiles ni récompense, la fin commence par la suite", () => {
@@ -52,7 +52,7 @@ Deno.test("Sans étoiles ni récompense, la fin commence par la suite", () => {
 });
 
 Deno.test("« Suite » passe des étoiles à la première carte", () => {
-  assertEquals(tempsSuivant({ temps: "etoiles" }, ["cabane", "episode"]), { temps: "recompenses", carte: 0 });
+  assertEquals(tempsSuivant({ temps: "etoiles" }, ["cabane", "episode"]), { temps: "recompenses", carte: "cabane" });
 });
 
 Deno.test("« Suite » passe des étoiles à la suite quand la séance n'a rien fait gagner d'autre", () => {
@@ -60,11 +60,19 @@ Deno.test("« Suite » passe des étoiles à la suite quand la séance n'a rien 
 });
 
 Deno.test("« Suite » passe d'une carte à la suivante", () => {
-  assertEquals(tempsSuivant({ temps: "recompenses", carte: 0 }, ["cabane", "episode"]), { temps: "recompenses", carte: 1 });
+  assertEquals(tempsSuivant({ temps: "recompenses", carte: "cabane" }, ["cabane", "episode"]), { temps: "recompenses", carte: "episode" });
 });
 
 Deno.test("« Suite » passe de la dernière carte à la suite", () => {
-  assertEquals(tempsSuivant({ temps: "recompenses", carte: 1 }, ["cabane", "episode"]), { temps: "suite" });
+  assertEquals(tempsSuivant({ temps: "recompenses", carte: "episode" }, ["cabane", "episode"]), { temps: "suite" });
+});
+
+Deno.test("Une carte arrivée en retard après la carte montrée vient à son tour", () => {
+  assertEquals(tempsSuivant({ temps: "recompenses", carte: "cabane" }, ["cabane", "badge"]), { temps: "recompenses", carte: "badge" });
+});
+
+Deno.test("Une carte arrivée en retard avant la carte montrée ne fait pas revenir en arrière", () => {
+  assertEquals(tempsSuivant({ temps: "recompenses", carte: "episode" }, ["cabane", "episode", "quete"]), { temps: "recompenses", carte: "quete" });
 });
 
 Deno.test("La suite est le dernier temps : elle y reste", () => {
