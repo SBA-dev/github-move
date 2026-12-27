@@ -35,6 +35,7 @@ import { estSurUnProfilReel } from "./profil-reel.ts";
 import { assurerLeProfil, connecterSiBesoin, ouvrirQuiJoue } from "./profils-enfants.steps.ts";
 import { verifierModeDys } from "./reglages.steps.ts";
 import { cleDe, leGuide } from "./univers.steps.ts";
+import { boutonSuiteDuTemps } from "../support/temps-de-la-fin.ts";
 
 // Story #96 : refonte visuelle. Les mesures sont faites sur les styles calculés, la position et les images successives
 // du navigateur (features/support/mesures-visuelles.ts et enregistreurs-visuels.ts) : aucune valeur de la maquette n'est
@@ -791,7 +792,11 @@ Before({ tags: "@visuel" }, async ({ page }) => {
 });
 
 Then(/^(.+) ressemble à sa capture de référence « ([^«»]+) »$/, async ({ page }, texte: string, capture: string) => {
-  await expect(racineDe(page, lireLEcran(texte)).first()).toBeVisible();
+  const ecran = lireLEcran(texte);
+  await expect(racineDe(page, ecran).first()).toBeVisible();
+  // #219 : la fin de la séance est prise au temps 1, une fois toute la fin connue (« Suite » affiché) : la capture ne
+  // dépend plus du temps de calcul de la leçon suivante ni des lectures de la fin.
+  if (ecran.genre === "fin-seance") await expect(boutonSuiteDuTemps(page)).toBeVisible({ timeout: 30_000 });
   await page.evaluate(() => document.fonts.ready.then(() => undefined));
   await expect(page).toHaveScreenshot(`${capture}.png`, { fullPage: false, animations: "disabled", maxDiffPixelRatio: 0.01 });
 });
