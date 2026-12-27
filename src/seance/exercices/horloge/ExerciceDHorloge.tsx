@@ -42,6 +42,7 @@ export function ExerciceDHorloge({ horloge, heure, avecSecondes, reussie, onChoi
             flottantes={false}
             motQuiPart={false}
             onChoisir={onChoisir}
+            textesDits={mode.dites}
           />
         )
         : (

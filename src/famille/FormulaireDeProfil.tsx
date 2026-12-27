@@ -24,6 +24,8 @@ type Props = {
   readonly onAnnuler?: () => void;
   /** Un formulaire de création se vide une fois le profil créé. */
   readonly viderApresEnvoi?: boolean;
+  /** À la création, « Tout lire à voix haute » suit la classe choisie tant que le parent n'a pas touché la case. */
+  readonly toutLireSelonLaClasse?: boolean;
 };
 
 function message(erreur: unknown): string {
@@ -49,23 +51,40 @@ const CLAVIERS_DES_DICTEES: readonly { readonly valeur: ValeurDuClavierDesDictee
   { valeur: "clavierComplet", libelle: "Clavier complet" },
 ];
 
-const REGLAGES_A_COCHER: readonly {
-  readonly cle: "modeDys" | "toutLireAVoixHaute" | "parcoursLibre";
-  readonly libelle: string;
-}[] = [
+type ReglageACocher = "modeDys" | "toutLireAVoixHaute" | "parcoursLibre";
+
+const REGLAGES_A_COCHER: readonly { readonly cle: ReglageACocher; readonly libelle: string }[] = [
   { cle: "modeDys", libelle: "Mode dys" },
   { cle: "toutLireAVoixHaute", libelle: "Tout lire à voix haute" },
   { cle: "parcoursLibre", libelle: "Parcours libre" },
 ];
 
-export function FormulaireDeProfil({ titre, valeurInitiale, libelleDuBouton, onEnvoyer, onAnnuler, viderApresEnvoi = false }: Props) {
+function toutLireParDefautAu(niveau: string): boolean {
+  return Reglages.parDefautPour(Niveau.de(niveau)).toutLireAVoixHaute;
+}
+
+export function FormulaireDeProfil(
+  { titre, valeurInitiale, libelleDuBouton, onEnvoyer, onAnnuler, viderApresEnvoi = false, toutLireSelonLaClasse = false }: Props,
+) {
   const identifiant = useId();
   const [saisie, setSaisie] = useState<DonneesDeProfil>(valeurInitiale);
+  const [toutLireTouche, setToutLireTouche] = useState(false);
   const [erreur, setErreur] = useState<string | undefined>();
   const [envoiEnCours, setEnvoiEnCours] = useState(false);
 
   const changerLesReglages = (changement: Partial<ReglagesComplets>) =>
     setSaisie({ ...saisie, reglages: { ...saisie.reglages, ...changement } });
+
+  const changerLaClasse = (niveau: string) => {
+    const suitLaClasse = toutLireSelonLaClasse && !toutLireTouche;
+    const reglages = suitLaClasse ? { ...saisie.reglages, toutLireAVoixHaute: toutLireParDefautAu(niveau) } : saisie.reglages;
+    setSaisie({ ...saisie, niveau, reglages });
+  };
+
+  const cocher = (cle: ReglageACocher, coche: boolean) => {
+    if (cle === "toutLireAVoixHaute") setToutLireTouche(true);
+    changerLesReglages({ [cle]: coche });
+  };
 
   const envoyer = async (evenement: FormEvent) => {
     evenement.preventDefault();
@@ -73,7 +92,10 @@ export function FormulaireDeProfil({ titre, valeurInitiale, libelleDuBouton, onE
     setEnvoiEnCours(true);
     try {
       await onEnvoyer(validerAvecLeDomaine(saisie));
-      if (viderApresEnvoi) setSaisie(valeurInitiale);
+      if (viderApresEnvoi) {
+        setSaisie(valeurInitiale);
+        setToutLireTouche(false);
+      }
     } catch (cause) {
       setErreur(message(cause));
     } finally {
@@ -95,7 +117,7 @@ export function FormulaireDeProfil({ titre, valeurInitiale, libelleDuBouton, onE
       <select
         id={`${identifiant}-classe`}
         value={saisie.niveau}
-        onChange={(evenement) => setSaisie({ ...saisie, niveau: evenement.target.value })}
+        onChange={(evenement) => changerLaClasse(evenement.target.value)}
       >
         {Niveau.tous().map(({ valeur }) => <option key={valeur} value={valeur}>{valeur}</option>)}
       </select>
@@ -116,7 +138,7 @@ export function FormulaireDeProfil({ titre, valeurInitiale, libelleDuBouton, onE
                 type="checkbox"
                 checked={saisie.reglages[cle]}
                 aria-describedby={cle === "modeDys" ? `${identifiant}-mode-dys` : undefined}
-                onChange={(evenement) => changerLesReglages({ [cle]: evenement.target.checked })}
+                onChange={(evenement) => cocher(cle, evenement.target.checked)}
               />
               {libelle}
             </label>

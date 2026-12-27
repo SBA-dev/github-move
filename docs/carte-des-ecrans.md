@@ -18,8 +18,8 @@ Conventions :
 | Toutes les leçons (`/toutes-les-lecons`) | liste libre des leçons | `src/toutes-les-lecons/` | Apprentissage, Catalogue | — | #26 |
 | Page de la leçon (`/lecon/<id>`) | étapes de la leçon avant les exercices | `src/seance/PageDeLaLecon.tsx`, `src/seance/useLecon.ts` | Catalogue | — | #16 |
 | Séance (`/lecon/<id>/seance[/<n>]`) | déroulement, consigne, progression, personnage guide et sa bulle | `src/seance/EcranDeSeance.tsx`, `useDeroulementDeSeance.ts`, `RecipientDeProgression.tsx`, `BulleDuPersonnageGuide.tsx` | Apprentissage | `terminer-la-seance` | #16, #79, #183 |
-| Séance, exercices à choix / bulles | QCM, vrai-faux, bulles de choix | `src/seance/exercices/ExerciceAChoix.tsx`, `QuestionAChoix.tsx`, `bulles-de-choix/` | Apprentissage | — | #17, #126 |
-| Séance, classer, ordre, trous, petit train | étiquettes, texte à trous, train de l'univers | `src/seance/exercices/ExerciceAEtiquettes.tsx`, `etiquettes/`, `TexteATrous.tsx`, `mot-qui-voyage/` | Apprentissage | — | #18, #130 |
+| Séance, exercices à choix / bulles | QCM, vrai-faux, bulles de choix et leur haut-parleur | `src/seance/exercices/ExerciceAChoix.tsx`, `QuestionAChoix.tsx`, `ChoixDeLaQuestion.tsx`, `HautParleurDuChoix.tsx`, `bulles-de-choix/` | Apprentissage, Voix | — | #17, #126, #216 |
+| Séance, classer, ordre, trous, petit train | étiquettes (avec leur haut-parleur), texte à trous, train de l'univers | `src/seance/exercices/ExerciceAEtiquettes.tsx`, `etiquettes/`, `HautParleurDuChoix.tsx`, `TexteATrous.tsx`, `mot-qui-voyage/` | Apprentissage | — | #18, #130, #216 |
 | Séance, dictée, conjugaison, claviers | clavier de lettres, cases, tableau de conjugaison | `src/seance/exercices/ExerciceDeDictee.tsx`, `ClavierDeLaDictee.tsx`, `CasesDeLaDictee.tsx`, `TableauDeConjugaison.tsx`, `claviers/` | Apprentissage | — | #19, #128 |
 | Séance, calcul, fluence, addition posée | clavier de cristaux, maisons de l'addition | `src/seance/exercices/ExerciceDeCalcul.tsx`, `fluence/`, `addition/`, `maisons/`, `src/seance/difficulte/` | Apprentissage | — | #20, #127 |
 | Séance, boîte et barres | jetons, boîte, jauge | `src/seance/exercices/boite/` | Apprentissage | — | #21, #131 |
@@ -43,7 +43,7 @@ Conventions :
 | Écran ou section | Ce qu'on y voit | Code du front | Contexte | Fonctions | Stories |
 |---|---|---|---|---|---|
 | Connexion, inscription, mot de passe oublié | formulaires, règles du mot de passe | `src/connexion/` | Famille | `inscrire-le-parent`, `reinitialiser-le-mot-de-passe`, `envoyer-email` | #5, #72 |
-| Espace parent (`/espace-parent`), profils | liste des profils, créer, modifier | `src/famille/EspaceParent.tsx`, `ProfilsDeLEspaceParent.tsx`, `FormulaireDeProfil.tsx`, `InvitationDuPremierProfil.tsx` | Famille | `creer-profil-enfant`, `modifier-profil-enfant` | #11, #104 |
+| Espace parent (`/espace-parent`), profils | liste des profils, créer (« Tout lire à voix haute » coché d'avance au CP et au CE1), modifier | `src/famille/EspaceParent.tsx`, `ProfilsDeLEspaceParent.tsx`, `FormulaireDeProfil.tsx`, `InvitationDuPremierProfil.tsx` | Famille | `creer-profil-enfant`, `modifier-profil-enfant` | #11, #104, #216 |
 | Réglages d'un profil, contrôle parental | réglages, choix de la voix | `src/famille/ControleParental.tsx`, `src/voix/ChoixDeLaVoix.tsx` | Famille | `modifier-profil-enfant` | #10, #12, #15 |
 | Inviter un second parent | lien d'invitation | `src/famille/` (chercher « invitation ») | Famille | — | #13 |
 | Supprimer et exporter un profil | export, suppression | `src/famille/` (chercher « exporter », « supprimer ») | Famille | — | #14 |

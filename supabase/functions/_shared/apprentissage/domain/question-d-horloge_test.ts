@@ -258,7 +258,17 @@ Deno.test("au CP, « Je ne sais pas » écarte les autres heures, fait briller l
 
   assertEquals(
     [question.enCours().mode, aide.bonneReponse, aide.maniere, question.erreurs],
-    [{ genre: "choix", choix: ["3 h", "12 h", "4 h"], ecartes: ["12 h", "4 h"] }, "3 h", "briller", 1],
+    [
+      {
+        genre: "choix",
+        choix: ["3 h", "12 h", "4 h"],
+        ecartes: ["12 h", "4 h"],
+        dites: ["trois heures", "midi", "quatre heures"],
+      },
+      "3 h",
+      "briller",
+      1,
+    ],
   );
 });
 
@@ -305,4 +315,12 @@ Deno.test("au CP, une heure écrite est incompatible avec un choix", () => {
   const question = questionAuCP();
 
   assertThrows(() => question.repondre(Reponse.heureEcrite(3, 0)), ReponseIncompatible);
+});
+
+Deno.test("au CP, chaque heure proposée a son heure dite, dans l'ordre des choix, pour son haut-parleur", () => {
+  const { mode } = questionAuCP().enCours();
+
+  assert(mode.genre === "choix");
+  assertEquals(mode.choix, ["3 h", "12 h", "4 h"]);
+  assertEquals(mode.dites, ["trois heures", "midi", "quatre heures"]);
 });

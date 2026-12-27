@@ -22,7 +22,7 @@ export type ChampDeLHeure = "heures" | "minutes" | "secondes";
 
 export type HorlogeEnCours = Readonly<{
   mode:
-    | { genre: "choix"; choix: readonly string[]; ecartes: readonly string[] }
+    | { genre: "choix"; choix: readonly string[]; ecartes: readonly string[]; dites: readonly string[] }
     | { genre: "clavierDeCristaux"; champs: readonly ChampDeLHeure[] };
   jeNeSaisPasPropose: boolean;
   reponseATaper?: string;
@@ -93,11 +93,14 @@ export class QuestionDHorloge implements QuestionPosee {
   }
 
   lectureDesChoix(): string | undefined {
-    if (!this.auxChoix) return undefined;
-    const dites = this.auxChoix.choix.textes().flatMap((texte) =>
+    return this.auxChoix ? lectureDesChoix(this.heuresDitesDesChoix(this.auxChoix.choix.textes())) : undefined;
+  }
+
+  /** Les heures proposées telles que le personnage guide les dit, dans l'ordre des choix affichés. */
+  private heuresDitesDesChoix(choix: readonly string[]): string[] {
+    return choix.flatMap((texte) =>
       this.heuresDites.filter((proposee) => proposee.texte === texte).map(({ dite }) => dite)
     );
-    return lectureDesChoix(dites);
   }
 
   aideApresErreur(): string {
@@ -107,7 +110,12 @@ export class QuestionDHorloge implements QuestionPosee {
   enCours(): HorlogeEnCours {
     if (this.auxChoix) {
       return {
-        mode: { genre: "choix", choix: this.auxChoix.choix.textes(), ecartes: this.auxChoix.choix.ecartes() },
+        mode: {
+          genre: "choix",
+          choix: this.auxChoix.choix.textes(),
+          ecartes: this.auxChoix.choix.ecartes(),
+          dites: this.heuresDitesDesChoix(this.auxChoix.choix.textes()),
+        },
         jeNeSaisPasPropose: this.jeNeSaisPasEstPropose(),
       };
     }
