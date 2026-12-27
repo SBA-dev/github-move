@@ -20,7 +20,7 @@ import { QuestionAChoix } from "../seance/exercices/QuestionAChoix.tsx";
 import { SchemaDuProbleme } from "../seance/exercices/schema/SchemaDuProbleme.tsx";
 import { RecipientDeProgression } from "../seance/RecipientDeProgression.tsx";
 import { ParoleDuGuide } from "../test-de-depart/ParoleDuGuide.tsx";
-import { laVoixNeLitPas, type Voix } from "../voix/index.ts";
+import { ContexteDeLEcouteDUnChoix, laVoixNeLitPas, type Voix } from "../voix/index.ts";
 import { TexteDeLecture as AffichageDuTexte } from "../seance/exercices/TexteDeLecture.tsx";
 import type { SeanceDeQuestions } from "./seance-de-questions.ts";
 import { ExerciceDHorloge } from "../seance/exercices/horloge/ExerciceDHorloge.tsx";
@@ -78,6 +78,7 @@ export function DeroulementDeLaRevision(
   const voixCoupee = laVoixNeLitPas(voix);
   const lectureEnAttente = texteDeLaQuestion !== undefined && deroulement.texteEcoutePour !== courante?.identite.valeur;
   return (
+    <ContexteDeLEcouteDUnChoix.Provider value={deroulement.ecouterUnChoix}>
     <ContexteDuRetour.Provider value={deroulement.retour}>
       <RecipientDeProgression
         avancement={new Avancement(deroulement.questionsReussies, nombreDeQuestions)}
@@ -185,5 +186,6 @@ export function DeroulementDeLaRevision(
         </div>
       )}
     </ContexteDuRetour.Provider>
+    </ContexteDeLEcouteDUnChoix.Provider>
   );
 }
