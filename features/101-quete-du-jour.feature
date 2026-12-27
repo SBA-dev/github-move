@@ -214,7 +214,7 @@ Fonctionnalité: Quête du jour : le personnage guide propose une seule chose à
     Scénario: Une séance de leçon n'accomplit pas une quête du jour de révision
       Étant donné que Léa a 3 questions dues de la leçon « Les sons de révision »
       Et que Léa a terminé une séance de la leçon « Le son in » avec 1 étoile
-      Quand Léa revient à l'accueil par le nom de l'application
+      Quand Léa revient à l'accueil par son profil dans l'en-tête
       Alors la quête du jour de Léa propose la séance de révision
       Et l'accueil de Léa n'affiche pas « Ta quête du jour est accomplie. »
 
@@ -231,7 +231,7 @@ Fonctionnalité: Quête du jour : le personnage guide propose une seule chose à
     # Réponse 101.12 (a) : ni le test de départ ni une séance quittée ne sont des séances terminées (réponses 29.2 et 27.4)
     Plan du Scénario: <cas> n'accomplit pas la quête du jour
       Étant donné que <ce qui a été fait>
-      Quand Léa revient à l'accueil par le nom de l'application
+      Quand Léa revient à l'accueil par son profil dans l'en-tête
       Alors l'accueil de Léa n'affiche pas « Ta quête du jour est accomplie. »
 
       Exemples:
@@ -265,7 +265,7 @@ Fonctionnalité: Quête du jour : le personnage guide propose une seule chose à
     Scénario: Sans réseau, la quête du jour est accomplie tout de suite après la séance
       Étant donné que le réseau est coupé
       Et que Léa a terminé une séance de la leçon « Le son in » avec 1 étoile
-      Quand Léa revient à l'accueil par le nom de l'application
+      Quand Léa revient à l'accueil par son profil dans l'en-tête
       Alors l'accueil de Léa affiche « Ta quête du jour est accomplie. »
 
   Règle: La quête du jour n'est jamais punitive : une quête non faite disparaît le lendemain sans aucun message, et la quête accomplie ne change aucune récompense existante
