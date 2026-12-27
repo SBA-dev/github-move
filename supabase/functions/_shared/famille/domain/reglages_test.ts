@@ -1,6 +1,7 @@
 import { assertEquals, assertThrows } from "@std/assert";
 import { ClavierDesDicteesInconnu, LangueDuParentInconnue } from "./erreurs.ts";
 import { Reglages } from "./reglages.ts";
+import { Niveau } from "../../catalogue/domain/index.ts";
 
 Deno.test("les réglages par défaut : ni mode dys, ni tout lire à voix haute, ni parcours libre, clavier automatique, aucune langue du parent", () => {
   const reglages = Reglages.parDefaut();
@@ -52,4 +53,25 @@ Deno.test("des réglages bruts avec un clavier des dictées inconnu sont refusé
 
 Deno.test("des réglages bruts avec une langue du parent inconnue sont refusés", () => {
   assertThrows(() => Reglages.depuis({ langueDuParent: "klingon" }), LangueDuParentInconnue);
+});
+
+Deno.test("au CP et au CE1, les réglages par défaut lisent tout à voix haute", () => {
+  for (const code of ["CP", "CE1"]) {
+    assertEquals(Reglages.parDefautPour(Niveau.de(code)).toutLireAVoixHaute, true, code);
+  }
+});
+
+Deno.test("à partir du CE2, les réglages par défaut ne lisent pas tout à voix haute", () => {
+  for (const code of ["CE2", "CM1", "CM2"]) {
+    assertEquals(Reglages.parDefautPour(Niveau.de(code)).toutLireAVoixHaute, false, code);
+  }
+});
+
+Deno.test("les autres réglages par défaut ne dépendent pas de la classe", () => {
+  const reglages = Reglages.parDefautPour(Niveau.de("CP"));
+
+  assertEquals(reglages.modeDys, false);
+  assertEquals(reglages.parcoursLibre, false);
+  assertEquals(reglages.clavierDesDictees.valeur, "automatique");
+  assertEquals(reglages.langueDuParent.valeur, "aucune");
 });

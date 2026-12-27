@@ -5,7 +5,7 @@ import { ContexteDuRetour } from "../retours/index.ts";
 import { ExerciceDeCalcul } from "../seance/exercices/ExerciceDeCalcul.tsx";
 import { QuestionAChoix } from "../seance/exercices/QuestionAChoix.tsx";
 import { RecipientDeProgression } from "../seance/RecipientDeProgression.tsx";
-import type { Voix } from "../voix/index.ts";
+import { ContexteDeLEcouteDUnChoix, type Voix } from "../voix/index.ts";
 import { ParoleDuGuide } from "./ParoleDuGuide.tsx";
 import { type Personnage, useDeroulementDuTestDeDepart } from "./useDeroulementDuTestDeDepart.ts";
 
@@ -43,6 +43,7 @@ export function DeroulementDuTestDeDepart(
   const { figee } = deroulement;
   const question = figee ?? test.questionEnCours();
   return (
+    <ContexteDeLEcouteDUnChoix.Provider value={deroulement.ecouterUnChoix}>
     <ContexteDuRetour.Provider value={deroulement.retour}>
       <RecipientDeProgression avancement={deroulement.avancement} libelle="Avancement du test de départ" />
       <ParoleDuGuide personnage={personnage} univers={univers} onReecouter={deroulement.reecouter} dansLeTestDeDepart />
@@ -81,5 +82,6 @@ export function DeroulementDuTestDeDepart(
         </div>
       )}
     </ContexteDuRetour.Provider>
+    </ContexteDeLEcouteDUnChoix.Provider>
   );
 }
