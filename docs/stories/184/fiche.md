@@ -33,6 +33,8 @@ Aucun terme nouveau au glossaire. Mots d'interface (comme « dock », #29) : « 
 - #6 : « Le nom de l'application ramène à l'accueil » devient « Le profil de l'en-tête ramène à l'accueil » ; les
   étapes « l'accueil » de l'en-tête visent le profil (`@issue-184` sur 4 scénarios).
 - #65 : les cibles de 44 px de l'écran des médailles ne comptent plus « Retour », absent des écrans du dock.
+- #96 : les 4 captures de référence `@visuel` (accueil, parcours, exercice en séance, fin de séance) sont reprises
+  dans un commit dédié, à valider par le PO avec la planche d'icônes (réponse 96.9).
 
 ## Décisions de l'agent (révisables par le PO)
 
