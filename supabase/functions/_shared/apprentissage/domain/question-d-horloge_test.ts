@@ -306,3 +306,11 @@ Deno.test("au CP, une heure écrite est incompatible avec un choix", () => {
 
   assertThrows(() => question.repondre(Reponse.heureEcrite(3, 0)), ReponseIncompatible);
 });
+
+Deno.test("au CP, chaque heure proposée a son heure dite, dans l'ordre des choix, pour son haut-parleur", () => {
+  const { mode } = questionAuCP().enCours();
+
+  assert(mode.genre === "choix");
+  assertEquals(mode.choix, ["3 h", "12 h", "4 h"]);
+  assertEquals(mode.dites, ["trois heures", "midi", "quatre heures"]);
+});
