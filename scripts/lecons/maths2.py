@@ -388,7 +388,7 @@ LECONS = [
           ["Pour résoudre un problème complexe : je lis plusieurs fois, je trouve les informations utiles, je fais un schéma, puis je calcule étape par étape."],
           [bulles("Résous", [
               ("Un cinéma a 15 rangées de 24 places. 287 places sont occupées. Combien de places libres ?", ["73", "360", "647"], "15 × 24 = 360, puis 360 − 287."),
-              ("Lou économise 8 € par semaine. Elle a déjà 26 €. Dans combien de semaines aura-t-elle 90 € ?", ["8", "11", "64"]),
+              ("Lou économise 8 € par semaine. Elle a déjà 18 €. Dans combien de semaines aura-t-elle 90 € ?", ["9", "11", "72"]),
               ("Un rouleau de ruban mesure 5 m. On coupe des morceaux de 40 cm. Combien de morceaux ?", ["12", "125", "8"], "5 m = 500 cm. 500 : 40 = 12, il reste 20 cm."),
               ("Trois amis partagent une addition de 54,30 €. Combien paie chacun ?", ["18,10 €", "18,30 €", "17,10 €"])])],
           competence="Je résous des problèmes complexes"),

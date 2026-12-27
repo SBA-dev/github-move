@@ -228,7 +228,7 @@
    {
     "type": "ordre",
     "titre": "Le mot en morceaux",
-    "consigne": "Remets les syllabes dans l'ordre pour écrire « domino ».",
+    "consigne": "Remets les syllabes dans l'ordre pour écrire le nom d'un jeu.",
     "elements": [
      "do",
      "mi",
@@ -238,7 +238,7 @@
    {
     "type": "ordre",
     "titre": "Encore un mot",
-    "consigne": "Remets les syllabes dans l'ordre pour écrire « caramel ».",
+    "consigne": "Remets les syllabes dans l'ordre pour écrire le nom d'un bonbon.",
     "elements": [
      "ca",
      "ra",
@@ -12738,7 +12738,7 @@
       "aide": "À Mamie est un COI : on le remplace par lui."
      },
      {
-      "question": "« Tom écoute la radio. » Tom … écoute.",
+      "question": "« Tom range sa chambre. » Tom … range.",
       "choix": [
        "la",
        "lui",
@@ -27670,13 +27670,13 @@
       "reponse": "6 €"
      },
      {
-      "question": "Pour 4 personnes, il faut 2 œufs. Pour 8 personnes ?",
+      "question": "Pour 4 personnes, il faut 3 œufs. Pour 8 personnes ?",
       "choix": [
-       "4",
        "6",
-       "10"
+       "7",
+       "11"
       ],
-      "reponse": "4"
+      "reponse": "6"
      },
      {
       "question": "Une voiture fait 60 km en 1 heure. En 3 heures ?",
@@ -29922,13 +29922,13 @@
       "aide": "15 × 24 = 360, puis 360 − 287."
      },
      {
-      "question": "Lou économise 8 € par semaine. Elle a déjà 26 €. Dans combien de semaines aura-t-elle 90 € ?",
+      "question": "Lou économise 8 € par semaine. Elle a déjà 18 €. Dans combien de semaines aura-t-elle 90 € ?",
       "choix": [
-       "8",
+       "9",
        "11",
-       "64"
+       "72"
       ],
-      "reponse": "8"
+      "reponse": "9"
      },
      {
       "question": "Un rouleau de ruban mesure 5 m. On coupe des morceaux de 40 cm. Combien de morceaux ?",
@@ -35404,7 +35404,7 @@
     "type": "trous",
     "titre": "La sécurité électrique",
     "consigne": "Complète avec le bon mot.",
-    "texte": "On ne touche jamais une prise avec les mains [mouillées]. Pour débrancher un appareil, on tire sur la [prise], pas sur le fil. Un fil électrique abîmé est [dangereux].",
+    "texte": "On ne branche jamais un appareil avec les mains [mouillées]. Pour débrancher un appareil, on tire sur la [prise], pas sur le fil. Un fil électrique abîmé est [dangereux].",
     "distracteurs": [
      "sèches",
      "lampe",
@@ -43124,7 +43124,7 @@
     "type": "trous",
     "titre": "La chambre de Lumi",
     "consigne": "Complète la description de Lumi.",
-    "texte": "In my bedroom, there [is] a big bed. There [are] three posters on the wall. My cat sleeps in my [bedroom], not in the [kitchen].",
+    "texte": "Look! There [is] a big bed. There [are] three posters on the wall. My cat sleeps in my [bedroom], not in the [kitchen].",
     "distracteurs": [
      "am",
      "garden"
