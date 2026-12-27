@@ -1,5 +1,6 @@
 import { expect, type Locator, type Page } from "@playwright/test";
 import { avecLesReglagesPrevus, reglagesPrevus } from "../support/reglages-prevus.ts";
+import { profilDeLEnTete } from "./en-tete-compact-et-dock.steps.ts";
 import { Given, type Monde, type ProfilPrepare, Then, When } from "./fixtures.ts";
 
 const CLE_PROFIL_PREPARE = "savanturier:profil-prepare";
@@ -161,8 +162,11 @@ When(/^Léa et Tom commencent à jouer, chacun sur sa tablette$/, async ({ brows
   }
 });
 
-When(/^Léa revient à l'accueil par le nom de l'application$/, async ({ page }) => {
-  await page.getByRole("banner").getByRole("button", { name: "Savanturier" }).click();
+// Story #184 : le profil de l'en-tête ramène à l'accueil (« Qui joue ? »), comme le faisait le nom de l'application.
+// Une étape précédente a pu laisser Léa sur « Qui joue ? », où l'en-tête n'a pas de profil : le nom de l'application y mène.
+When(/^Léa revient à l'accueil par son profil dans l'en-tête$/, async ({ page }) => {
+  const enTete = page.getByRole("banner");
+  await profilDeLEnTete(page).or(enTete.getByRole("button", { name: "Savanturier", exact: true })).first().click();
   await expect(page).toHaveURL(/\/$/);
 });
 
@@ -264,7 +268,7 @@ Then(/^l'en-tête affiche « (.+) »$/, async ({ page }, texte: string) => {
 Then(/^l'en-tête propose le choix Son\/Muet, l'accueil et l'espace parent$/, async ({ page }) => {
   const entete = page.getByRole("banner");
   await expect(entete.getByRole("button", { name: "Son" })).toBeVisible();
-  await expect(entete.getByRole("button", { name: "Savanturier" })).toBeVisible();
+  await expect(profilDeLEnTete(page)).toBeVisible();
   await expect(entete.getByRole("button", { name: "Espace parent" })).toBeVisible();
 });
 
@@ -272,7 +276,7 @@ Then(/^l'en-tête affiche le prénom de Léa, le choix Son\/Muet, l'accueil et l
   const entete = page.getByRole("banner");
   await expect(entete.getByTestId("enfant-en-cours")).toContainText("Léa");
   await expect(entete.getByRole("button", { name: "Son" })).toBeVisible();
-  await expect(entete.getByRole("button", { name: "Savanturier" })).toBeVisible();
+  await expect(profilDeLEnTete(page)).toBeVisible();
   await expect(entete.getByRole("button", { name: "Espace parent" })).toBeVisible();
 });
 
@@ -304,9 +308,12 @@ Then(/^chaque commande de l'en-tête mesure au moins 44 px de haut et de large$/
 
 Then(/^elle atteint tour à tour l'accueil, le choix Son\/Muet et l'espace parent$/, async ({ page }) => {
   const entete = page.getByRole("banner");
-  for (const nom of ["Savanturier", "Son", "Espace parent"]) {
+  // Story #184 : l'accueil s'ouvre par le profil de l'en-tête.
+  await page.keyboard.press("Tab");
+  await expect(profilDeLEnTete(page)).toBeFocused();
+  for (const nom of ["Son", "Espace parent"]) {
     await page.keyboard.press("Tab");
-    await expect(entete.getByRole("button", { name: nom })).toBeFocused();
+    await expect(entete.getByRole("button", { name: nom, exact: true })).toBeFocused();
   }
 });
 

@@ -69,7 +69,7 @@ async function repasserParLAccueil(page: Page): Promise<void> {
 }
 
 /**
- * L'accueil de Léa. Le nom de l'application ramène à « Qui joue ? » : Léa s'y choisit de nouveau, dans l'application (sans recharger,
+ * L'accueil de Léa. Le profil de l'en-tête ramène à « Qui joue ? » : Léa s'y choisit de nouveau, dans l'application (sans recharger,
  * ce qui effacerait les séances jouées pendant l'utilisation), comme le font les étapes de #29.
  */
 async function surLAccueilDeLea(page: Page): Promise<void> {

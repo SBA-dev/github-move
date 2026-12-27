@@ -3,6 +3,7 @@ import { ouvrirUneSessionSansEmail } from "../support/connexion-sans-email.ts";
 import type { Appareil, Famille } from "../support/famille.ts";
 import { appelerUneFonctionDeFamille, lireEnRestLeNiveauDuProfil, ecrireEnRestUnProfil, lireEnRestLesProfilsVisibles, type ReponseDeLaFonction } from "../support/profils-api.ts";
 import { rattacherUnParent } from "../support/supabase-test.ts";
+import { profilDeLEnTete } from "./en-tete-compact-et-dock.steps.ts";
 import { Given, Then, When } from "./fixtures.ts";
 import { cleDe, preparerProfil } from "./univers.steps.ts";
 import { jouerAvecLeProfilReel } from "./profil-reel.ts";
@@ -160,8 +161,9 @@ export async function ouvrirQuiJoue(page: Page): Promise<Locator> {
   if (page.url() === "about:blank") await page.goto("/");
   // Story #27 : depuis le test de départ, on revient à « Qui joue ? » dans l'application, sans recharger la page (le test fait
   // pendant l'utilisation et le réseau coupé en dépendent).
+  // Story #184 : le profil de l'en-tête remplace le nom de l'application.
   if (new URL(page.url()).pathname === "/test-de-depart") {
-    await page.getByRole("banner").getByRole("button", { name: "Savanturier" }).click();
+    await profilDeLEnTete(page).click();
   }
   const dejaLa = await quiJoue(page).or(quitter).waitFor({ timeout: 5_000 }).then(() => true, () => false);
   if (!dejaLa) await page.goto("/");
@@ -171,12 +173,12 @@ export async function ouvrirQuiJoue(page: Page): Promise<Locator> {
   return quiJoue(page);
 }
 
-/** Quitte l'écran de fin par « Accueil » (accueil de l'enfant), puis revient à « Qui joue ? » par le nom de l'application, sans recharger. */
+/** Quitte l'écran de fin par « Accueil » (accueil de l'enfant), puis revient à « Qui joue ? » par le profil de l'en-tête, sans recharger. */
 export async function quitterLaFinDeSeanceVersQuiJoue(page: Page): Promise<void> {
   await passerALaSuiteDeLaFin(page);
   await page.getByTestId("fin-de-seance").getByRole("button", { name: "Accueil", exact: true }).click();
   await expect(page).toHaveURL(/\/jeu$/);
-  await page.getByRole("banner").getByRole("button", { name: "Savanturier" }).click();
+  await profilDeLEnTete(page).click();
   await expect(page).not.toHaveURL(/\/jeu$/);
 }
 
