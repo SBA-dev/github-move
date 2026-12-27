@@ -1,4 +1,5 @@
 import type { EtatDuSon } from "@domain/voix";
+import { IconeDeLaNavigation } from "./IconeDeLaNavigation.tsx";
 
 type Props = {
   readonly son: EtatDuSon;
@@ -9,7 +10,8 @@ type Props = {
 export function BoutonSon({ son, onBasculer }: Props) {
   return (
     <button type="button" aria-label="Son" aria-pressed={son === "son"} data-son={son} data-bascule-du-son="true" onClick={onBasculer}>
-      <span aria-hidden="true">{son === "son" ? "🔊" : "🔇"}</span> Son
+      <IconeDeLaNavigation icone={son === "son" ? "son" : "muet"} />
+      <span className="libelle-de-l-outil">Son</span>
     </button>
   );
 }
