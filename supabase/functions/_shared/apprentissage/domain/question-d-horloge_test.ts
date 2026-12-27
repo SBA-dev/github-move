@@ -258,7 +258,7 @@ Deno.test("au CP, « Je ne sais pas » écarte les autres heures, fait briller l
 
   assertEquals(
     [question.enCours().mode, aide.bonneReponse, aide.maniere, question.erreurs],
-    [{ genre: "choix", choix: ["3 h", "12 h", "4 h"], ecartes: ["12 h", "4 h"] }, "3 h", "briller", 1],
+    [{ genre: "choix", choix: ["3 h", "12 h", "4 h"], ecartes: ["12 h", "4 h"], dites: ["trois heures", "midi", "quatre heures"] }, "3 h", "briller", 1],
   );
 });
 
