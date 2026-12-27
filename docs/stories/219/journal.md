@@ -19,3 +19,12 @@
   Un scénario de #106 change d'ordre (la scène au temps 1 avant la carte de la tenue au temps 2).
 - Capture de référence `fin-de-la-seance` (#96, `@visuel`) : elle change forcément ; selon la règle de #96 (réponse
   96.9) et le précédent de #183 (183.10), elle n'est regénérée qu'après validation du PO : **la PR attend le PO**.
+- E2E (voie 2, port 5273, équipe `v2`, téléphone) : `@issue-219` 14/14 sur téléphone et tablette (après intégration
+  de main avec #184 ; 3 scénarios relancés une fois pour délai dépassé, puis raccourcis : séance sans erreur).
+  Périmètre : premier passage de 326/636 scénarios (#100, #101, #102, #106, #11, #137, #20, #24 en partie) arrêté
+  par la limite de 2 h, 17 échecs dont la plupart par délai dépassé ; correction des 3 scénarios de #106 (ordre des
+  temps) ; relance des échecs de #102 et #106 : verts (deux de #102 instables, verts à la relance). Le reste du
+  périmètre (#24 restant, #29, #33, #65, #97 ; #31 et #32 bloqués par une étape manquante venue de #184 sur main)
+  n'a pas pu tourner : machine saturée (charge 48), échecs par délai seulement. À relancer avant le merge.
+- Capture `fin-de-la-seance` rendue déterministe (l'étape attend « Suite ») ; candidate dans le scratchpad, à
+  valider par le PO. Étape 6 : PR ouverte, non fusionnée (validation visuelle du PO).
