@@ -1671,5 +1671,5 @@ button.lecon-du-parcours[data-matiere] .titre-de-la-lecon { flex: 1 1 auto; min-
 .onglets-des-matieres [role="tab"][data-matiere] { display: inline-flex; align-items: center; gap: 6px; padding-inline-start: 6px; }
 .onglets-des-matieres [role="tab"][data-matiere] .pictogramme-de-matiere { width: 1.75rem; height: 1.75rem; }
 .onglets-des-matieres [role="tab"][data-matiere][aria-selected="true"] { background: var(--couleur-de-la-matiere); }
-.grande-tuile .matiere-et-niveau, .page-de-la-lecon .niveau-et-matiere, [data-testid="titre-du-parcours"] { display: inline-flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 8px; }
+.grande-tuile .matiere-et-niveau, .page-de-la-lecon .niveau-et-matiere, .titre-du-parcours { display: inline-flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 8px; }
 .pastille-de-badge .pictogramme-de-matiere { width: 2.25rem; height: 2.25rem; }

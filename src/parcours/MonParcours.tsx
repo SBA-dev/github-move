@@ -128,7 +128,7 @@ function ParcoursDuNiveau(
     <>
       <OngletsDesMatieres matieres={matieres} ouverte={ouverte.code} onChoisir={onChoisirLaMatiere} />
       <div role="tabpanel" id="parcours-de-la-matiere" aria-labelledby={`onglet-${ouverte.code}`} className="parcours-de-la-matiere">
-        <h3 data-testid="titre-du-parcours"><PictogrammeDeMatiere matiere={ouverte.code} />{ouverte.libelle} · {niveau.valeur}</h3>
+        <h3 className="titre-du-parcours" data-testid="titre-du-parcours"><PictogrammeDeMatiere matiere={ouverte.code} />{ouverte.libelle} · {niveau.valeur}</h3>
         <LeconsDuParcours
           key={ouverte.code}
           parcours={parcours}
