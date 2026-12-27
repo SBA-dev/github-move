@@ -80,7 +80,7 @@ Fonctionnalité: Série : jours d'affilée avec au moins une séance
     Plan du Scénario: Une séance terminée aujourd'hui compte tout de suite pour la série, <cas>
       Étant donné que Léa a terminé une séance chacun de ces jours : hier
       Et que <séance du jour>
-      Quand Léa revient à l'accueil par le nom de l'application
+      Quand Léa revient à l'accueil par son profil dans l'en-tête
       Alors la pastille de série dit « 2 jours d'affilée, bravo ! »
 
       Exemples:
@@ -95,26 +95,26 @@ Fonctionnalité: Série : jours d'affilée avec au moins une séance
       Étant donné que Paul a changé sur la tablette le niveau du profil enfant de Léa en CE1
       Et que Léa a terminé une séance chacun de ces jours : hier
       Et que Léa a gagné 2 étoiles à la leçon « Les sons ou, on, an »
-      Quand Léa revient à l'accueil par le nom de l'application
+      Quand Léa revient à l'accueil par son profil dans l'en-tête
       Alors la pastille de série dit « 2 jours d'affilée, bravo ! »
 
     Scénario: Deux séances le même jour comptent pour un seul jour
       Étant donné que Léa a terminé une séance chacun de ces jours : aujourd'hui et hier
       Et que Léa a gagné 2 étoiles à la leçon « Les sons ou, on, an »
-      Quand Léa revient à l'accueil par le nom de l'application
+      Quand Léa revient à l'accueil par son profil dans l'en-tête
       Alors la pastille de série dit « 2 jours d'affilée, bravo ! »
 
     Scénario: Le test de départ ne compte pas pour la série
       Étant donné que la bibliothèque de test du test de départ est servie
       Et que Léa n'a terminé aucune séance
       Et que Léa a fait le test de départ, en répondant juste à toutes les questions
-      Quand Léa revient à l'accueil par le nom de l'application
+      Quand Léa revient à l'accueil par son profil dans l'en-tête
       Alors la pastille de série dit « Une petite leçon pour bien commencer ? »
 
     Scénario: Une séance quittée avant la fin ne compte pas pour la série
       Étant donné que Léa n'a terminé aucune séance
       Et que Léa a quitté la séance complète de la leçon « Les sons de test » après 3 questions réussies
-      Quand Léa revient à l'accueil par le nom de l'application
+      Quand Léa revient à l'accueil par son profil dans l'en-tête
       Alors la pastille de série dit « Une petite leçon pour bien commencer ? »
 
     Scénario: Une séance de révision terminée aujourd'hui compte tout de suite pour la série
@@ -136,7 +136,7 @@ Fonctionnalité: Série : jours d'affilée avec au moins une séance
     Scénario: Sans réseau, une séance terminée compte tout de suite pour la série
       Étant donné que Léa a terminé une séance chacun de ces jours : hier
       Et que Léa a gagné 2 étoiles à la leçon « Les sons ou, on, an » sur la tablette, sans réseau
-      Quand Léa revient à l'accueil par le nom de l'application
+      Quand Léa revient à l'accueil par son profil dans l'en-tête
       Alors la pastille de série dit « 2 jours d'affilée, bravo ! »
 
     # Réponses 30.1, 30.3 et 30.6

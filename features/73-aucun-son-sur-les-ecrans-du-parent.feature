@@ -93,7 +93,7 @@ Fonctionnalité: Aucune voix sur les écrans du parent
       Exemples:
         | ce que fait Léa                                      | ce que Léa voit                            |
         | Léa demande l'entrée de l'espace parent              | Léa voit une question du contrôle parental |
-        | Léa revient à l'accueil par le nom de l'application  | Léa voit « Qui joue ? »                    |
+        | Léa revient à l'accueil par son profil dans l'en-tête  | Léa voit « Qui joue ? »                    |
 
     Scénario: Pendant que Noisette salue Léa, changer d'enfant arrête la voix
       Étant donné que Paul a créé le profil enfant "Léa" de niveau CE1 dans l'univers « Animaux de la forêt »

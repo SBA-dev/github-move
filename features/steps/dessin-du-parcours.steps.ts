@@ -129,7 +129,7 @@ Given(/^Léa a vu Noisette marcher jusqu'à la leçon (\d+), puis est revenue à
   await revenirALAccueil(page);
 });
 
-// La fin de séance quittée par « Accueil » puis par le nom de l'application (voir terminerUneSeance) ramène à « Qui joue ? » sans recharger.
+// La fin de séance quittée par « Accueil » puis par le profil de l'en-tête (voir terminerUneSeance) ramène à « Qui joue ? » sans recharger.
 Given(
   /^Léa a terminé une séance de la leçon « ([^«»]+) » avec (\d) étoiles?, puis s'est choisie de nouveau dans « Qui joue \? »$/,
   async ({ page, $test }, titre: string, etoiles: string) => {

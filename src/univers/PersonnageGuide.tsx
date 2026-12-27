@@ -77,3 +77,15 @@ export function PersonnageGuide({ univers, humeur, tenue: tenueDemandee, libelle
     </motion.div>
   );
 }
+
+/** Le petit dessin du personnage guide dans le profil de l'en-tête : décoratif, immobile, sans geste. */
+export function PortraitDuPersonnageGuide({ univers }: { readonly univers: Univers }) {
+  const tenue = useTenueDuProfil();
+  const identifiant = useId();
+  const Dessin = DESSINS[univers.cle];
+  return (
+    <span className="portrait-du-personnage-guide" aria-hidden="true" data-portrait-du-personnage-guide={univers.personnageGuide.nom}>
+      <Dessin humeur="content" id={identifiant} tenue={tenue} />
+    </span>
+  );
+}
