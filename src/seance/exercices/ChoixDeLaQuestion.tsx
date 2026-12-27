@@ -5,6 +5,7 @@ import { useMouvementsReduits } from "../../transitions/mouvements-reduits.ts";
 import { useUnivers } from "../../univers/index.ts";
 import { useLectureEnCours } from "../../voix/index.ts";
 import { DessinDeLaBulle } from "./bulles-de-choix/DessinDeLaBulle.tsx";
+import { HautParleurDuChoix } from "./HautParleurDuChoix.tsx";
 
 type Props = {
   /** Tous les choix, dans l'ordre d'affichage. */
@@ -23,16 +24,26 @@ type Props = {
   /** Le mot juste quitte sa bulle pour rejoindre sa place (trou, ligne du tableau). */
   readonly motQuiPart: boolean;
   readonly onChoisir: (texte: string, bulle: HTMLElement) => void;
+  /** Ce que le haut-parleur de chaque bulle dit, dans l'ordre des textes, quand ce n'est pas le texte écrit (heures). */
+  readonly textesDits?: readonly string[];
 };
 
 const LARGEUR_COMMUNE = "--largeur-des-bulles";
 const SENS_DES_FLECHES: Readonly<Record<string, 1 | -1>> = { ArrowRight: 1, ArrowDown: 1, ArrowLeft: -1, ArrowUp: -1 };
 
-/** Toutes les bulles d'une question ont la largeur du choix le plus long, sans dépasser l'écran. */
+/** La place que prend le haut-parleur à côté de sa bulle, écart compris. */
+function placeDuHautParleur(conteneur: HTMLElement): number {
+  const hautParleur = conteneur.querySelector<HTMLElement>(".haut-parleur-du-choix");
+  if (hautParleur === null) return 0;
+  const ecart = parseFloat(getComputedStyle(hautParleur.parentElement ?? conteneur).columnGap) || 0;
+  return hautParleur.offsetWidth + ecart;
+}
+
+/** Toutes les bulles d'une question ont la largeur du choix le plus long, sans dépasser l'écran (haut-parleur compris). */
 function accorderLesLargeurs(conteneur: HTMLElement) {
   conteneur.style.removeProperty(LARGEUR_COMMUNE);
-  const plusLarge = Math.max(...[...conteneur.querySelectorAll<HTMLElement>(":scope > button")].map((bulle) => bulle.offsetWidth));
-  conteneur.style.setProperty(LARGEUR_COMMUNE, `${Math.min(plusLarge + 1, conteneur.clientWidth)}px`);
+  const plusLarge = Math.max(...[...conteneur.querySelectorAll<HTMLElement>('[data-testid="choix"]')].map((bulle) => bulle.offsetWidth));
+  conteneur.style.setProperty(LARGEUR_COMMUNE, `${Math.min(plusLarge + 1, conteneur.clientWidth - placeDuHautParleur(conteneur))}px`);
 }
 
 function passerALaBulleVoisine(evenement: KeyboardEvent<HTMLElement>) {
@@ -48,7 +59,7 @@ function passerALaBulleVoisine(evenement: KeyboardEvent<HTMLElement>) {
 }
 
 export function ChoixDeLaQuestion(
-  { textes, ecartes, possibles, reponseQuiBrille, reussie, bulleEclatee, flottantes, motQuiPart, onChoisir }: Props,
+  { textes, ecartes, possibles, reponseQuiBrille, reussie, bulleEclatee, flottantes, motQuiPart, onChoisir, textesDits }: Props,
 ) {
   const premierPossible = possibles[0];
   const bulleAFocaliser = useRef<HTMLButtonElement>(null);
@@ -89,19 +100,21 @@ export function ChoixDeLaQuestion(
       onKeyDown={passerALaBulleVoisine}
     >
       {textes.map((texte, rang) => (
-        <BulleDeChoix
-          key={texte}
-          texte={texte}
-          rang={rang}
-          ecarte={ecartes.includes(texte)}
-          brille={texte === reponseQuiBrille && !reussie}
-          eclatee={texte === bulleEclatee}
-          reussie={reussie}
-          flotte={flotte}
-          motQuiPart={motQuiPart}
-          aFocaliser={texte === premierPossible ? bulleAFocaliser : undefined}
-          onChoisir={onChoisir}
-        />
+        <div key={texte} className="bulle-et-haut-parleur">
+          <BulleDeChoix
+            texte={texte}
+            rang={rang}
+            ecarte={ecartes.includes(texte)}
+            brille={texte === reponseQuiBrille && !reussie}
+            eclatee={texte === bulleEclatee}
+            reussie={reussie}
+            flotte={flotte}
+            motQuiPart={motQuiPart}
+            aFocaliser={texte === premierPossible ? bulleAFocaliser : undefined}
+            onChoisir={onChoisir}
+          />
+          <HautParleurDuChoix texte={texte} texteDit={textesDits?.[rang]} cache={reussie} />
+        </div>
       ))}
     </div>
   );

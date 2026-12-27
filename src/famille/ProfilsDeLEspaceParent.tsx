@@ -1,4 +1,5 @@
 import { useId, useState } from "react";
+import { Niveau } from "@domain/catalogue";
 import { Reglages, type ProfilEnCours, type ProfilEnfant } from "@domain/famille";
 import { enReglagesComplets } from "../reglages/index.ts";
 import { FormulaireDeProfil } from "./FormulaireDeProfil.tsx";
@@ -21,7 +22,7 @@ const NOUVEAU_PROFIL: DonneesDeProfil = {
   prenom: "",
   niveau: "CP",
   univers: "animaux",
-  reglages: enReglagesComplets(Reglages.parDefaut()),
+  reglages: enReglagesComplets(Reglages.parDefautPour(Niveau.de("CP"))),
 };
 
 function donneesDe(profil: ProfilEnfant): DonneesDeProfil {
@@ -99,6 +100,7 @@ export function ProfilsDeLEspaceParent({ etat, onModifie, onCree, onRefaireLeTes
         libelleDuBouton="Créer le profil"
         onEnvoyer={creer}
         viderApresEnvoi
+        toutLireSelonLaClasse
       />
     </section>
   );

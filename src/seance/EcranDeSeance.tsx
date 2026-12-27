@@ -20,7 +20,7 @@ import { lireLeNombreDeSeancesAvantLaSeance } from "../histoire/nombre-de-seance
 import { TexteEnSyllabes, useModeDys } from "../reglages/index.ts";
 import { ContexteDuRetour, EtincellesDuTexteComplet } from "../retours/index.ts";
 import { TexteSurligne } from "./TexteSurligne.tsx";
-import { laVoixNeLitPas, type Voix } from "../voix/index.ts";
+import { ContexteDeLEcouteDUnChoix, laVoixNeLitPas, type Voix } from "../voix/index.ts";
 import { BoutonReecouter } from "./BoutonReecouter.tsx";
 import { BulleDuPersonnageGuide } from "./BulleDuPersonnageGuide.tsx";
 import { questionAfficheeDansLaBulle } from "./questionDeLaBulle.ts";
@@ -283,6 +283,7 @@ function SeanceEnCours(
   );
 
   return (
+    <ContexteDeLEcouteDUnChoix.Provider value={deroulement.ecouterUnChoix}>
     <ContexteDuRetour.Provider value={deroulement.retour}>
       <EmplacementDeLaBarreDAction.Provider value={emplacementDeLaBarreDAction}>
         <PauseDeLaSeance.Provider value={pauseOuverte}>
@@ -532,5 +533,6 @@ function SeanceEnCours(
         </PauseDeLaSeance.Provider>
       </EmplacementDeLaBarreDAction.Provider>
     </ContexteDuRetour.Provider>
+    </ContexteDeLEcouteDUnChoix.Provider>
   );
 }
