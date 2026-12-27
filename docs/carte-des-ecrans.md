@@ -26,7 +26,7 @@ Conventions :
 | Séance, poésie, parchemin | mémoriser une poésie, texte qui se dévoile | `src/seance/exercices/ExerciceDeMemorisation.tsx`, `src/seance/parchemin/` | Apprentissage | — | #22, #129 |
 | Séance, aide et « Je ne sais pas » | boutons d'aide | `src/seance/` (chercher le libellé) | Apprentissage | — | #23 |
 | Séance, retour sur une réponse | bonne réponse animée et sonore, réponse fausse animée | `src/retours/`, `src/seance/useSceneDeReponseFausse.ts`, `src/univers/reponse-fausse/` | Apprentissage, Motivation | — | #97, #163 |
-| Fin de séance | étoiles, célébration de l'univers, musique | `src/seance/fin-de-seance/`, `src/celebration/`, `src/univers/celebrations/` | Apprentissage, Motivation | `terminer-la-seance` | #24, #106, #166, #141 |
+| Fin de séance (en 3 temps) | temps 1 : étoiles en grand, célébration de l'univers, musique ; temps 2 : une carte de récompense à la fois (matière, cabane, tenue, épisode, badge, quête, défi) ; temps 3 : « Leçon suivante » (principal), « Accueil », boutons secondaires avec icône ; « Suite » pour passer d'un temps au suivant | `src/seance/fin-de-seance/` (`EcranDeFin.tsx`, `trois-temps-de-la-fin.ts`, `PictogrammeDeLaFin.tsx`), `src/celebration/`, `src/univers/celebrations/` | Apprentissage, Motivation | `terminer-la-seance` | #24, #106, #166, #141, #219 |
 | Test de départ (`/test-de-depart`) | proposition, déroulement, fin | `src/test-de-depart/` | Apprentissage | `terminer-le-test-de-depart` | #27 |
 | Révisions (`/revision`) | file des erreurs à revoir | `src/revision/` | Apprentissage | `terminer-la-seance-de-revision` | #28 |
 | Défi et grand défi (`/defi`) | défi de fin de partie du parcours, grand défi de la matière | `src/defis/` | Apprentissage | `terminer-le-defi` | #100, #137 |
