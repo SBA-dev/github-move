@@ -157,7 +157,11 @@ function useLaSuite(seance: Seance, niveau: string): LaSuite | undefined {
   return suite;
 }
 
-/** La fin de la séance : étoiles gagnées (dessinées et écrites), paroles du personnage guide, et la suite à choisir. */
+/**
+ * La fin de la séance en 3 temps (#219) : les étoiles gagnées en grand (temps 1), une carte de récompense à la fois
+ * (temps 2), puis la suite à choisir (temps 3). L'enfant passe d'un temps au suivant par « Suite », jamais une minuterie.
+ * Les paroles du personnage guide restent sous les temps.
+ */
 export function EcranDeFin({ seance, univers, niveau, onDireLaFin, meilleuresEtoilesAvant, nombreDeSeancesAvant, queteAvant, prenom, onRejouer, onLireLEpisode, onLeconSuivante, onToutesLesLecons, onReleverLeDefi, onAccueil, onCelebrationDeLUnivers, paroleDuPersonnageGuide, enfantAttendu }: Props) {
   const { terminee, message } = useSauvegardeDeLaSeance(seance);
   const suite = useLaSuite(seance, niveau);
