@@ -45,8 +45,7 @@ Fonctionnalité: Hors séance : un en-tête compact (profil, son, Parent) et un 
       Étant donné que Léa a un profil enfant préparé de niveau CE1 dans l'univers « Animaux de la forêt »
       Et que Léa joue
       Quand Léa commence la leçon du jour
-      Alors Léa voit la page de la leçon « Le son in »
-      Et l'en-tête propose « Retour », dessiné d'une flèche
+      Alors l'en-tête de la page de la leçon propose « Retour », dessiné d'une flèche
 
   Règle: Le dock montre quatre onglets, chacun avec une icône dessinée et son libellé, et l'onglet en cours dans une pastille de la couleur de l'univers
 

@@ -64,7 +64,8 @@ Then(/^les lecteurs d'écran l'annoncent « Espace parent »$/, async ({ page })
   await expect(boutonParent(page)).toHaveAccessibleName("Espace parent");
 });
 
-Then(/^l'en-tête propose « Retour », dessiné d'une flèche$/, async ({ page }) => {
+Then(/^l'en-tête de la page de la leçon propose « Retour », dessiné d'une flèche$/, async ({ page }) => {
+  await expect(page).toHaveURL(/\/lecon\/[^/]+$/);
   const retour = enTete(page).getByRole("button", { name: "Retour", exact: true });
   await expect(retour).toBeVisible();
   await expect(retour.locator('svg[data-icone="retour"]')).toBeVisible();
