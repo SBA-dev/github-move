@@ -321,6 +321,68 @@ def horloge_mal_formee(exercice, niveau):
     return None
 
 
+EXCEPTIONS_DE_REPONSE_DONNEE = {
+    # (identifiant de la leçon, énoncé) : pourquoi la réponse peut y être écrite
+    ("fr-ce1-pluriel-noms", "Une souris, des …"):
+        "pluriel invariable : savoir que le nom ne change pas est la notion travaillée, les autres choix sont des pluriels fautifs",
+    ("ma-ce2-nombres-10000", "Combien de milliers dans 6 302 ?"):
+        "trouver le chiffre des milliers parmi les chiffres écrits du nombre est la notion travaillée",
+    ("ma-ce2-fractions-egales", "Un segment mesure 2 unités et 1/4 d'unité. Il est plus long que…"):
+        "comparer une longueur à sa partie entière est la notion travaillée",
+    ("ma-cm1-tableau-numeration", "346 582 = [300 000] + [40 000] + 6 000 + 500 + 80 + 2. 10 dizaines de mille font 1 [centaine de mille]. Dans 728 000, il y a [728] milliers."):
+        "lire le nombre de milliers dans l'écriture du nombre est la notion travaillée",
+}
+TYPES_A_QUESTIONS = {"bulles": "questions", "lecture": "questions", "ecoute": "items"}
+
+
+def _ecrit(texte, mot):
+    """Vrai si le texte écrit le mot en entier (casse ignorée), sans le prendre dans un mot ou un nombre plus long
+    (« 1 » n'est pas écrit dans « 1/4 », ni « 15 » dans « 15,4 »)."""
+    def plat(s):
+        return re.sub(r"\s+", " ", unicodedata.normalize("NFC", s).replace("’", "'").lower()).strip()
+    mot = plat(mot)
+    return bool(mot) and re.search(r"(?<![\w/,.])" + re.escape(mot) + r"(?![\w/]|[,.]\d)", plat(texte)) is not None
+
+
+def reponses_donnees(lecon):
+    """Les questions de la leçon dont l'énoncé écrit la réponse attendue : [(énoncé, réponse)].
+    - bulles, lecture, écoute : la question écrit la réponse et aucun autre choix ;
+    - ordre : la consigne écrit la suite à reconstituer ;
+    - trous : le texte écrit un mot attendu hors de ses trous."""
+    donnees = []
+    for exercice in lecon["exercices"]:
+        cle = TYPES_A_QUESTIONS.get(exercice["type"])
+        for q in exercice.get(cle, []) if cle else []:
+            question, reponse = q.get("question", ""), q["reponse"]
+            if _ecrit(question, reponse) and not any(_ecrit(question, c) for c in q["choix"] if c != reponse):
+                donnees.append((question, reponse))
+        if exercice["type"] == "ordre":
+            elements = exercice["elements"]
+            if any(_ecrit(exercice["consigne"], separateur.join(elements)) for separateur in ("", " ")):
+                donnees.append((exercice["consigne"], " ".join(elements)))
+        if exercice["type"] == "trous":
+            hors_des_trous = re.sub(r"\[[^\]]+\]", " ", exercice["texte"])
+            for mot in dict.fromkeys(re.findall(r"\[([^\]]+)\]", exercice["texte"])):
+                if _ecrit(hors_des_trous, mot):
+                    donnees.append((exercice["texte"], mot))
+    return donnees
+
+
+def reponses_donnees_sans_exception(lecons, exceptions):
+    """Erreurs du build : questions qui donnent la réponse hors exceptions, et exceptions qui ne servent plus."""
+    erreurs, vues = [], set()
+    for lecon in lecons:
+        for enonce, reponse in reponses_donnees(lecon):
+            vues.add((lecon["id"], enonce))
+            if (lecon["id"], enonce) not in exceptions:
+                erreurs.append(f"{lecon['id']} : l'énoncé « {enonce} » donne la réponse « {reponse} » "
+                               "(réécrire la question, ou la justifier dans EXCEPTIONS_DE_REPONSE_DONNEE)")
+    for id, enonce in exceptions:
+        if (id, enonce) not in vues:
+            erreurs.append(f"{id} : l'exception « {enonce} » ne correspond plus à aucune question qui donne la réponse (la retirer)")
+    return erreurs
+
+
 def ecoute(titre, items, langue="en-GB"):
     """items : (mot anglais, bonne traduction, autres choix…)"""
     return {"type": "ecoute", "titre": titre, "langue": langue, "items": [
@@ -357,6 +419,9 @@ def main():
             for it in ex.get("items", []):
                 if ex["type"] == "ecoute":
                     assert len(set(it["choix"])) == len(it["choix"]), (l["id"], it)
+    reponses_donnees_en_erreur = reponses_donnees_sans_exception(lessons, EXCEPTIONS_DE_REPONSE_DONNEE)
+    if reponses_donnees_en_erreur:
+        raise SystemExit("\n".join(reponses_donnees_en_erreur))
     order = {m: i for i, m in enumerate(["francais", "maths", "sciences", "histoire", "anglais", "emc"])}
     lv = ["CP", "CE1", "CE2", "CM1", "CM2"]
     lessons.sort(key=lambda l: (order.get(l["matiere"], 9), lv.index(l["niveau"]), l["ordre"]))
