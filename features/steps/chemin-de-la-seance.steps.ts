@@ -67,8 +67,8 @@ Then(/^les lecteurs d'écran lisent la barre de progression « (\d+) sur (\d+) �
   const barre = page.getByRole("progressbar", { name: "Avancement de la séance" });
   await expect(barre).toHaveCount(1);
   await expect(barre).toHaveAttribute("aria-valuemin", "0");
-  await expect(barre).toHaveAttribute("aria-valuenow", reussies);
-  await expect(barre).toHaveAttribute("aria-valuemax", total);
+  await expect(barre).toHaveAttribute("aria-valuenow", String(reussies));
+  await expect(barre).toHaveAttribute("aria-valuemax", String(total));
   await expect(barre).toHaveAttribute("aria-valuetext", `${reussies} sur ${total}`);
 });
 
@@ -86,17 +86,22 @@ Then(/^le chemin n'a jamais reculé$/, async ({ page }) => {
 
 Then(/^le pas fait a la couleur principale de l'univers$/, async ({ page }) => {
   await expect(pasFaits(page)).toHaveCount(1);
-  const { fond, principale } = await pasFaits(page).first().evaluate((element) => {
-    const racine = element.closest(".application") ?? document.documentElement;
-    const temoin = document.createElement("span");
-    temoin.style.backgroundColor = getComputedStyle(racine).getPropertyValue("--principale").trim();
-    document.body.append(temoin);
-    const attendue = getComputedStyle(temoin).backgroundColor;
-    temoin.remove();
-    return { fond: getComputedStyle(element).backgroundColor, principale: attendue };
-  });
-  expect(principale, "l'univers pose une couleur principale").not.toBe("");
-  expect(fond).toBe(principale);
+  const couleurs = () =>
+    pasFaits(page).first().evaluate((element) => {
+      const racine = element.closest(".application") ?? document.documentElement;
+      const temoin = document.createElement("span");
+      temoin.style.backgroundColor = getComputedStyle(racine).getPropertyValue("--principale").trim();
+      document.body.append(temoin);
+      const principale = getComputedStyle(temoin).backgroundColor;
+      temoin.remove();
+      return { fond: getComputedStyle(element).backgroundColor, principale };
+    });
+  expect((await couleurs()).principale, "l'univers pose une couleur principale").not.toBe("");
+  // Le pas se remplit en douceur : on attend la fin de sa transition.
+  await expect.poll(async () => {
+    const { fond, principale } = await couleurs();
+    return fond === principale;
+  }).toBe(true);
 });
 
 Then(/^le chemin montre (\d+) pas faits? sur (\d+) d'un coup, sans briller$/, async ({ page }, faits: string, total: string) => {
