@@ -31,8 +31,11 @@ Rien de ce qui est gagné ne disparaît : les récompenses restent enregistrées
 2. **Passage d'un temps au suivant : un bouton « Suite »**, jamais une minuterie. *Raison* : pas de compte à rebours
    (garde-fou de l'épopée), l'enfant garde la main, et la décision 97.17 (toucher l'écran hors des boutons ne change
    rien) reste vraie. « Suite » mesure au moins 44 px, porte une flèche et a le focus.
-3. **« Suite » n'apparaît qu'une fois toute la fin connue** (étoiles, récompenses lues, phrase de fin lancée), pour
-   que les cartes gardent leur ordre ; tant que la félicitation sans voix attend « Continuer » (#79), « Suite » attend.
+3. **« Suite » n'apparaît qu'une fois toute la fin connue** (étoiles affichées, récompenses lues, phrase de fin
+   lancée), pour que les cartes gardent leur ordre ; tant que la félicitation sans voix attend « Continuer » (#79),
+   « Suite » attend. Si une lecture du serveur traîne, « Suite » apparaît quand même 8 s après les étoiles (aucun
+   compte à rebours montré) : l'enfant n'est jamais retenu ; une carte connue plus tard vient à son tour si elle suit
+   la carte montrée, sans retour en arrière (elle reste de toute façon dans « Mes médailles »).
 4. **Bouton principal sans leçon suivante** : « Toutes les leçons » s'il n'y a plus de leçon à proposer, « Accueil »
    si la suite n'est pas connue (hors ligne, bibliothèque absente). *Raison* : un seul bouton principal par temps 3
    (définition de « terminé »).

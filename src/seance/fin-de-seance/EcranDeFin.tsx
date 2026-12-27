@@ -54,6 +54,12 @@ import { useSauvegardeDeLaSeance } from "./useSauvegardeDeLaSeance.ts";
 
 type Suivante = { readonly id: string; readonly titre: string };
 
+/**
+ * « Suite » attend que toute la fin soit connue (décision 219.3). Si une lecture du serveur traîne, il apparaît quand
+ * même après ce délai : l'enfant n'est jamais retenu sur les étoiles (aucun compte à rebours n'est montré).
+ */
+const DELAI_DE_SUITE_SI_UNE_LECTURE_TRAINE_MS = 8_000;
+
 /** `suivante` est absente quand la fin de la séance ne propose aucune leçon. */
 type LaSuite = { readonly suivante: Suivante | undefined };
 
@@ -237,9 +243,17 @@ export function EcranDeFin({ seance, univers, niveau, onDireLaFin, meilleuresEto
     }), [matiereReussie, objet, tenue, episode, badge, queteAccomplie, defiOuvert]);
   const [tempsChoisi, setTempsChoisi] = useState<TempsDeLaFin | undefined>();
   const resultatAMontrer = etoiles !== undefined || scores.length > 0;
-  const temps: TempsDeLaFin = tempsChoisi ?? (toutPret ? premierTempsDeLaFin(resultatAMontrer, cartes) : { temps: "etoiles" });
-  const carteCourante = temps.temps === "recompenses" ? cartes[temps.carte] : undefined;
-  const suiteProposee = toutPret && !enfantAttendu && temps.temps !== "suite";
+  const resultatMontre = terminee !== undefined && (etoiles === undefined || etoilesAffichees);
+  const [lectureTrainante, setLectureTrainante] = useState(false);
+  useEffect(() => {
+    if (!resultatMontre || toutPret) return;
+    const minuterie = setTimeout(() => setLectureTrainante(true), DELAI_DE_SUITE_SI_UNE_LECTURE_TRAINE_MS);
+    return () => clearTimeout(minuterie);
+  }, [resultatMontre, toutPret]);
+  const finConnue = toutPret || lectureTrainante;
+  const temps: TempsDeLaFin = tempsChoisi ?? (finConnue ? premierTempsDeLaFin(resultatAMontrer, cartes) : { temps: "etoiles" });
+  const carteCourante = temps.temps === "recompenses" ? temps.carte : undefined;
+  const suiteProposee = finConnue && resultatMontre && !enfantAttendu && temps.temps !== "suite";
   const passerAuTempsSuivant = () => setTempsChoisi(tempsSuivant(temps, cartes));
   // Le focus suit les temps : « Suite » tant qu'il y a un temps à passer, puis « Accueil » (décision 219.5).
   useEffect(() => {
@@ -247,7 +261,7 @@ export function EcranDeFin({ seance, univers, niveau, onDireLaFin, meilleuresEto
     else if (suiteProposee) suiteDuTemps.current?.focus();
   }, [temps.temps, carteCourante, suiteProposee]);
 
-  const celebrationAffichable = terminee !== undefined && (etoiles === undefined || etoilesAffichees) && temps.temps === "etoiles";
+  const celebrationAffichable = resultatMontre && temps.temps === "etoiles";
   const sceneAffichee = celebrationAffichable && celebration?.sorte === "univers";
   useEffect(() => {
     onCelebrationDeLUnivers(sceneAffichee);

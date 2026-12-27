@@ -15,7 +15,7 @@ export type RecompensesDeLaSeance = {
 /** Temps 1 : les étoiles ; temps 2 : une carte de récompense à la fois ; temps 3 : la suite à choisir. */
 export type TempsDeLaFin =
   | { readonly temps: "etoiles" }
-  | { readonly temps: "recompenses"; readonly carte: number }
+  | { readonly temps: "recompenses"; readonly carte: CarteDeRecompense }
   | { readonly temps: "suite" };
 
 export type BoutonPrincipalDeLaFin = "lecon-suivante" | "toutes-les-lecons" | "accueil";
@@ -35,20 +35,31 @@ export function cartesDeLaFin(recompenses: RecompensesDeLaSeance): readonly Cart
   return ORDRE_DES_CARTES.filter(([, gagnee]) => recompenses[gagnee]).map(([carte]) => carte);
 }
 
-function apresLesEtoiles(cartes: readonly CarteDeRecompense[]): TempsDeLaFin {
-  return cartes.length > 0 ? { temps: "recompenses", carte: 0 } : { temps: "suite" };
+function carteOuSuite(carte: CarteDeRecompense | undefined): TempsDeLaFin {
+  return carte === undefined ? { temps: "suite" } : { temps: "recompenses", carte };
 }
+
+function apresLesEtoiles(cartes: readonly CarteDeRecompense[]): TempsDeLaFin {
+  return carteOuSuite(cartes[0]);
+}
+
+const rangDansLOrdre = (carte: CarteDeRecompense): number => ORDRE_DES_CARTES.findIndex(([sorte]) => sorte === carte);
 
 /** Le premier temps : les étoiles (ou le score d'une fluence) s'il y en a à montrer, sinon ce qui vient après. */
 export function premierTempsDeLaFin(resultatAMontrer: boolean, cartes: readonly CarteDeRecompense[]): TempsDeLaFin {
   return resultatAMontrer ? { temps: "etoiles" } : apresLesEtoiles(cartes);
 }
 
-/** Le temps qui suit un toucher sur « Suite ». La suite est le dernier temps. */
+/**
+ * Le temps qui suit un toucher sur « Suite ». La carte montrée se repère par sa sorte : une carte connue en retard
+ * vient à son tour si elle suit la carte montrée dans l'ordre fixe, sans jamais faire revenir en arrière.
+ * La suite est le dernier temps.
+ */
 export function tempsSuivant(temps: TempsDeLaFin, cartes: readonly CarteDeRecompense[]): TempsDeLaFin {
   if (temps.temps === "etoiles") return apresLesEtoiles(cartes);
-  if (temps.temps === "recompenses" && temps.carte + 1 < cartes.length) return { temps: "recompenses", carte: temps.carte + 1 };
-  return { temps: "suite" };
+  if (temps.temps === "suite") return temps;
+  const rangMontre = rangDansLOrdre(temps.carte);
+  return carteOuSuite(cartes.find((carte) => rangDansLOrdre(carte) > rangMontre));
 }
 
 /** Le seul bouton principal du temps 3 (décision 219.4). */
