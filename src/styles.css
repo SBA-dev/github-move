@@ -166,8 +166,9 @@ button[data-son="muet"] { background: var(--principale-foncee); }
   justify-items: center;
   align-content: center;
   gap: 0;
-  min-width: 52px;
-  padding: 2px 6px;
+  min-width: 58px;
+  padding: 3px 6px;
+  border-radius: var(--rayon);
   color: var(--texte);
   background: var(--surface);
   font-size: .8rem;
@@ -176,7 +177,7 @@ button[data-son="muet"] { background: var(--principale-foncee); }
 .en-tete .outils button:hover,
 .retour-de-l-en-tete:hover { background: var(--fond-doux); }
 .en-tete .outils button[data-son="muet"] { background: var(--fond-doux); }
-.retour-de-l-en-tete { min-width: 44px; padding: 6px; }
+.retour-de-l-en-tete { min-width: 44px; padding: 6px; border-radius: var(--rayon-grand); }
 .en-tete[data-mode-dys="true"] { line-height: 1.4; }
 .en-tete[data-mode-dys="true"] .outils button { font-size: .72rem; }
 .ecran {
