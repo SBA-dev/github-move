@@ -256,9 +256,13 @@ export function EcranDeFin({ seance, univers, niveau, onDireLaFin, meilleuresEto
   const suiteProposee = finConnue && resultatMontre && !enfantAttendu && temps.temps !== "suite";
   const passerAuTempsSuivant = () => setTempsChoisi(tempsSuivant(temps, cartes));
   // Le focus suit les temps : « Suite » tant qu'il y a un temps à passer, puis « Accueil » (décision 219.5).
+  // Le focus ne fait pas défiler : c'est la scène entière (étoiles ou carte, et « Suite ») qui est amenée dans l'écran.
+  const scene = useRef<HTMLDivElement>(null);
   useEffect(() => {
-    if (temps.temps === "suite") accueil.current?.focus();
-    else if (suiteProposee) suiteDuTemps.current?.focus();
+    if (temps.temps === "suite") return accueil.current?.focus();
+    if (!suiteProposee) return;
+    suiteDuTemps.current?.focus({ preventScroll: true });
+    scene.current?.scrollIntoView({ block: "nearest" });
   }, [temps.temps, carteCourante, suiteProposee]);
 
   const celebrationAffichable = resultatMontre && temps.temps === "etoiles";
@@ -301,7 +305,7 @@ export function EcranDeFin({ seance, univers, niveau, onDireLaFin, meilleuresEto
       transition={{ duration: 0.25, ease: "easeOut" }}
     >
       {celebrationAffichable && celebration?.sorte === "commune" && <Confettis />}
-      <div className="scene-de-la-fin" data-temps={temps.temps}>
+      <div className="scene-de-la-fin" data-temps={temps.temps} ref={scene}>
         {etoiles !== undefined && (
           <div className="etoiles-de-la-fin" hidden={temps.temps === "recompenses"}>
             <EtoilesGagnees nombre={etoiles} onToutesAffichees={afficherToutesLesEtoiles} />
