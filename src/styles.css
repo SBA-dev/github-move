@@ -100,7 +100,7 @@ body {
   gap: 8px;
   padding: 8px max(12px, env(safe-area-inset-right)) 8px max(12px, env(safe-area-inset-left));
 }
-.nom-application { margin: 0; font-size: 1.5rem; }
+.nom-application { margin: 0; margin-inline-end: auto; font-size: 1.5rem; }
 .outils { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
 h1, h2, h3, h4 { font-family: var(--police-titres); color: var(--principale); }
 button {
@@ -122,13 +122,58 @@ button:hover { background: var(--principale-foncee); }
 button[data-bouton="enfonce"] { filter: brightness(.82); }
 button[data-son="muet"] { background: var(--principale-foncee); }
 .nom-application button { font-size: inherit; }
-.enfant {
-  padding: 10px 14px;
-  border: 2px solid var(--contour);
-  border-radius: var(--rayon-grand);
+/* --- En-tête hors séance (#184) : Retour s'il y a lieu, le profil (petit dessin du personnage guide, prénom, classe),
+   puis le son et « Parent », chacun une icône dessinée au-dessus d'un libellé court, sur une seule ligne. */
+.icone-de-la-navigation { display: block; flex: none; width: 28px; height: 28px; }
+.en-tete:has(.profil-de-l-en-tete) { flex-wrap: nowrap; gap: 6px; padding-block: max(6px, env(safe-area-inset-top)) 6px; }
+.en-tete:has(.profil-de-l-en-tete) .outils { flex-wrap: nowrap; gap: 6px; }
+.profil-de-l-en-tete {
+  display: flex;
+  flex: 1 1 auto;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  max-width: max-content;
+  margin-inline-end: auto;
+  padding: 2px 14px 2px 2px;
+  color: var(--texte);
   background: var(--surface-voilee);
-  font-weight: 700;
+  border-radius: 999px;
+  text-align: start;
 }
+.profil-de-l-en-tete:hover { background: var(--fond-doux); }
+.portrait-du-personnage-guide {
+  display: block;
+  flex: none;
+  width: 40px;
+  height: 40px;
+  overflow: hidden;
+  border: 2px solid var(--contour);
+  border-radius: 50%;
+  background: var(--surface);
+}
+.portrait-du-personnage-guide svg { display: block; width: 100%; height: auto; transform: scale(1.35) translateY(14%); }
+.enfant { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 700; }
+.en-tete .outils button,
+.retour-de-l-en-tete {
+  display: grid;
+  justify-items: center;
+  align-content: center;
+  gap: 0;
+  min-width: 58px;
+  padding: 3px 6px;
+  border-radius: var(--rayon);
+  color: var(--texte);
+  background: var(--surface);
+  font-size: .8rem;
+  line-height: 1.1;
+}
+.en-tete .outils button:hover,
+.retour-de-l-en-tete:hover { background: var(--fond-doux); }
+.en-tete .outils button[data-son="muet"] { background: var(--fond-doux); }
+.retour-de-l-en-tete { min-width: 44px; padding: 6px; border-radius: var(--rayon-grand); }
+.en-tete[data-mode-dys="true"] { line-height: 1.4; }
+.en-tete[data-mode-dys="true"] .outils button { font-size: .72rem; }
 .ecran {
   max-width: 960px;
   margin: 0 auto;
@@ -575,10 +620,39 @@ button.secondaire:hover { background: var(--fond-doux); }
 button.tuile { display: grid; gap: 4px; justify-items: center; width: 100%; min-height: 64px; padding: 10px 12px; border: 2px solid var(--contour); border-radius: var(--rayon); color: var(--texte); background: var(--surface); overflow-wrap: anywhere; }
 button.tuile:hover { background: var(--fond-doux); }
 button.tuile .nom-de-la-tuile, button.tuile .nom-de-la-matiere { font-size: 1.1rem; }
-.dock { position: sticky; bottom: 0; z-index: 2; display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; padding: 8px max(12px, env(safe-area-inset-right)) max(8px, env(safe-area-inset-bottom)) max(12px, env(safe-area-inset-left)); background: var(--surface-dense); border-top: 2px solid var(--contour); }
-.dock button { flex: 1 1 auto; color: var(--texte); background: var(--surface); border: 2px solid var(--contour); }
+/* Dock (#29, #184) : fixé en bas de l'écran, quatre onglets icône + libellé sur une ligne ; l'onglet en cours est dans une
+   pastille de la couleur de l'univers. Quand le dock est là, l'écran remplit la hauteur pour que le dock touche le bas. */
+.application:has(> .dock) { display: grid; grid-template-rows: auto 1fr auto; }
+.application:has(> .dock) > .ecran { width: 100%; min-width: 0; }
+.dock { position: sticky; bottom: 0; z-index: 2; display: flex; flex-wrap: nowrap; justify-content: center; gap: 4px; padding: 6px max(8px, env(safe-area-inset-right)) max(6px, env(safe-area-inset-bottom)) max(8px, env(safe-area-inset-left)); background: var(--surface); border-top: 2px solid var(--contour); border-radius: var(--rayon) var(--rayon) 0 0; }
+.dock button {
+  display: grid;
+  flex: 1 1 0;
+  justify-items: center;
+  align-content: start;
+  gap: 2px;
+  min-width: 0;
+  max-width: 10rem;
+  padding: 4px 4px 6px;
+  color: var(--texte);
+  background: transparent;
+  border: 0;
+  box-shadow: none;
+  font-size: .8rem;
+  line-height: 1.15;
+}
+.dock .icone-de-la-navigation { width: 30px; height: 30px; }
+.libelle-de-l-onglet { text-wrap: balance; hyphens: none; }
 .dock button:hover { background: var(--fond-doux); }
 .dock button[aria-current="page"] { color: var(--sur-principale); background: var(--principale); }
+.dock[data-mode-dys="true"] button { font-size: .72rem; line-height: 1.3; }
+@media (min-width: 600px) {
+  .dock button { font-size: .95rem; }
+  .dock .icone-de-la-navigation { width: 38px; height: 38px; }
+  .en-tete .icone-de-la-navigation { width: 32px; height: 32px; }
+  .en-tete .outils button { min-width: 60px; font-size: .9rem; }
+  .portrait-du-personnage-guide { width: 46px; height: 46px; }
+}
 
 /* Panneaux d'aventure : contour épais, coins arrondis, petite ombre basse. */
 :is(
@@ -1508,7 +1582,8 @@ button.lecon-du-parcours[data-etat="prochaine"] { border-color: var(--principale
   hyphens: none;
   text-wrap: balance;
 }
-.barre-du-haut-de-seance > button[data-son] { padding: 8px 10px; font-size: .95rem; }
+.barre-du-haut-de-seance > button[data-son] { display: inline-flex; align-items: center; gap: 4px; padding: 8px 10px; font-size: .95rem; }
+.barre-du-haut-de-seance > button[data-son] .icone-de-la-navigation { width: 22px; height: 22px; }
 [data-mode-dys="true"] .barre-du-haut-de-seance h2 { font-size: clamp(.8rem, 3.6vw, 1rem); line-height: 1.25; letter-spacing: .02em; word-spacing: .12em; }
 [data-mode-dys="true"] .barre-du-haut-de-seance > button[data-son] { padding: 8px; font-size: .8rem; }
 

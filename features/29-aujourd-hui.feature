@@ -91,7 +91,7 @@ Fonctionnalité: Écran « Aujourd'hui » : l'accueil de l'enfant
     Plan du Scénario: Après une séance de <matière jouée>, la leçon du jour est « <leçon du jour> »
       Étant donné que Léa a un profil enfant préparé de niveau CE1 dans l'univers « Animaux de la forêt »
       Et que Léa a terminé une séance de la leçon « <leçon jouée> » avec 1 étoile
-      Quand Léa revient à l'accueil par le nom de l'application
+      Quand Léa revient à l'accueil par son profil dans l'en-tête
       Alors la leçon du jour de Léa est « <leçon du jour> », avec « <annonce> »
 
       Exemples:
@@ -106,7 +106,7 @@ Fonctionnalité: Écran « Aujourd'hui » : l'accueil de l'enfant
       Étant donné que Léa a un profil enfant préparé de niveau CE1 dans l'univers « Animaux de la forêt »
       Et que Léa a terminé une séance de la leçon « Le son in » avec 1 étoile
       Et que Léa a terminé une séance de la leçon « Les nombres jusqu'à 100 » avec 1 étoile
-      Quand Léa revient à l'accueil par le nom de l'application
+      Quand Léa revient à l'accueil par son profil dans l'en-tête
       Alors la leçon du jour de Léa est « L'ordre alphabétique », avec « Français · CE1 »
 
     # Réponse 29.1
@@ -114,7 +114,7 @@ Fonctionnalité: Écran « Aujourd'hui » : l'accueil de l'enfant
       Étant donné que Léa a un profil enfant préparé de niveau CE1 dans l'univers « Animaux de la forêt »
       Et que Léa a réussi 4 leçons de français du CE1
       Et que Léa a terminé une séance de la leçon « Les nombres jusqu'à 100 » avec 1 étoile
-      Quand Léa revient à l'accueil par le nom de l'application
+      Quand Léa revient à l'accueil par son profil dans l'en-tête
       Alors la leçon du jour de Léa est « Les compléments à 10 », avec « Maths · CE1 »
 
     # Réponse 29.1
@@ -337,7 +337,7 @@ Fonctionnalité: Écran « Aujourd'hui » : l'accueil de l'enfant
     Scénario: Après une leçon terminée, l'objectif du jour est à 1 sur 2
       Étant donné que Léa a un profil enfant préparé de niveau CE1 dans l'univers « Animaux de la forêt »
       Et que Léa a terminé une séance de la leçon « Le son in » avec 1 étoile
-      Quand Léa revient à l'accueil par le nom de l'application
+      Quand Léa revient à l'accueil par son profil dans l'en-tête
       Alors l'objectif du jour de Léa indique « 1 sur 2 »
 
     # Réponses 29.2 a et 29.15
@@ -345,7 +345,7 @@ Fonctionnalité: Écran « Aujourd'hui » : l'accueil de l'enfant
       Étant donné que Léa a un profil enfant préparé de niveau CE1 dans l'univers « Animaux de la forêt »
       Et que Léa a terminé une séance de la leçon « Le son in » avec 1 étoile
       Et que Léa a terminé une séance de la leçon « Les nombres jusqu'à 100 » avec 1 étoile
-      Quand Léa revient à l'accueil par le nom de l'application
+      Quand Léa revient à l'accueil par son profil dans l'en-tête
       Alors l'objectif du jour de Léa indique « Objectif atteint, bravo ! »
       Et la leçon du jour de Léa est « L'ordre alphabétique », avec « Français · CE1 »
 
@@ -354,26 +354,26 @@ Fonctionnalité: Écran « Aujourd'hui » : l'accueil de l'enfant
       Étant donné que Léa a un profil enfant préparé de niveau CE1 dans l'univers « Animaux de la forêt »
       Et que Léa a terminé une séance de la leçon « Le son in » avec 1 étoile
       Et que Léa a terminé une séance de la leçon « Le son in » avec 1 étoile
-      Quand Léa revient à l'accueil par le nom de l'application
+      Quand Léa revient à l'accueil par son profil dans l'en-tête
       Alors l'objectif du jour de Léa indique « 1 sur 2 »
 
     # Réponse 29.2 c
     Scénario: Une leçon des classes d'avant terminée compte dans l'objectif du jour
       Étant donné que Léa a un profil enfant préparé de niveau CE1 dans l'univers « Animaux de la forêt »
       Et que Léa a terminé une séance de la leçon « Les voyelles » avec 1 étoile
-      Quand Léa revient à l'accueil par le nom de l'application
+      Quand Léa revient à l'accueil par son profil dans l'en-tête
       Alors l'objectif du jour de Léa indique « 1 sur 2 »
 
     Scénario: Le test de départ ne compte pas dans l'objectif du jour
       Étant donné que Léa a un profil enfant préparé de niveau CE1 dans l'univers « Animaux de la forêt »
       Et que Léa a fait le test de départ, en répondant juste à toutes les questions
-      Quand Léa revient à l'accueil par le nom de l'application
+      Quand Léa revient à l'accueil par son profil dans l'en-tête
       Alors l'objectif du jour de Léa indique « 0 sur 2 »
 
     Scénario: Une séance quittée avant la fin ne compte pas dans l'objectif du jour
       Étant donné que Léa a un profil enfant préparé de niveau CE1 dans l'univers « Animaux de la forêt »
       Et que Léa a quitté la séance de la leçon « Le son in » avant la fin
-      Quand Léa revient à l'accueil par le nom de l'application
+      Quand Léa revient à l'accueil par son profil dans l'en-tête
       Alors l'objectif du jour de Léa indique « 0 sur 2 »
 
     # Réponse 29.2 b
@@ -381,7 +381,7 @@ Fonctionnalité: Écran « Aujourd'hui » : l'accueil de l'enfant
       Étant donné que Léa a un profil enfant préparé de niveau CE1 dans l'univers « Animaux de la forêt »
       Et que Léa a 3 questions dues de la leçon « Les sons de révision »
       Et que Léa a fait la séance de révision, en répondant juste à toutes les questions
-      Quand Léa revient à l'accueil par le nom de l'application
+      Quand Léa revient à l'accueil par son profil dans l'en-tête
       Alors l'objectif du jour de Léa indique « 1 sur 2 »
 
     # Réponse 29.13
@@ -552,7 +552,7 @@ Fonctionnalité: Écran « Aujourd'hui » : l'accueil de l'enfant
       Étant donné que Léa a un profil enfant préparé de niveau CE1 dans l'univers « Animaux de la forêt »
       Et que le réseau est coupé
       Et que Léa a terminé une séance de la leçon « Le son in » avec 1 étoile
-      Quand Léa revient à l'accueil par le nom de l'application
+      Quand Léa revient à l'accueil par son profil dans l'en-tête
       Alors la leçon du jour de Léa est « Les nombres jusqu'à 100 », avec « Maths · CE1 »
       Et l'objectif du jour de Léa indique « 1 sur 2 »
       Et la tuile de matière « Français » de l'accueil de Léa indique « 1 leçon réussie sur 4 »
@@ -562,7 +562,7 @@ Fonctionnalité: Écran « Aujourd'hui » : l'accueil de l'enfant
       Étant donné que Léa a un profil enfant préparé de niveau CE1 dans l'univers « Animaux de la forêt »
       Et que nous sommes le 23 octobre 2026
       Et que Léa a terminé une séance de la leçon « Le son in » avec 1 étoile
-      Quand Léa revient à l'accueil par le nom de l'application
+      Quand Léa revient à l'accueil par son profil dans l'en-tête
       Alors les lecteurs d'écran annoncent « Vendredi 23 octobre »
       Et les lecteurs d'écran annoncent l'objectif du jour « 1 sur 2 », sans lire la barre
       Et les lecteurs d'écran annoncent « 1 leçon réussie sur 4 »

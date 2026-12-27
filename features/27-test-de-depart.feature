@@ -97,7 +97,7 @@ Fonctionnalité: Test de départ
     Plan du Scénario: Un test de départ fait n'est plus proposé sur l'accueil de l'enfant (<cas>)
       Étant donné que Léa a un profil enfant préparé de niveau CE1 dans l'univers « Animaux de la forêt »
       Et que Léa a fait le test de départ, <déroulé>
-      Quand Léa revient à l'accueil par le nom de l'application
+      Quand Léa revient à l'accueil par son profil dans l'en-tête
       Alors l'accueil de Léa ne propose pas « Mon test de départ »
 
       Exemples:

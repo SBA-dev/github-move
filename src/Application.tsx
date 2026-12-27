@@ -230,8 +230,10 @@ export function Application() {
               <EnTete
                 surAccueil={ecran === "accueil"}
                 enfant={profil}
+                univers={univers}
+                modeDys={profil?.reglages.modeDys ?? false}
                 son={voix.son}
-                retourPossible={retourPossible && ecran !== "seance" && ecran !== "defi"}
+                retourPossible={retourPossible && ecran !== "seance" && ecran !== "defi" && !(profil && estUnEcranDuDock(ecran))}
                 onBasculerLeSon={voix.basculerLeSon}
                 onAccueil={() => aller("accueil")}
                 onRetour={revenir}
