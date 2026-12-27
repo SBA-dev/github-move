@@ -1,4 +1,5 @@
 import type { LeconDuJour } from "@domain/apprentissage";
+import { PictogrammeDeMatiere } from "../matieres/index.ts";
 import { AUCUNE_LECON_POUR_LA_CLASSE, libelleDeLOnglet } from "../parcours/index.ts";
 import {
   COMMENCER,
@@ -21,6 +22,7 @@ export function LeconDuJourDeLAccueil({ lecon, personnageGuide, onCommencer }: P
       return (
         <section className="grande-tuile" aria-labelledby="titre-de-la-lecon-du-jour" data-testid="lecon-du-jour">
           <p className="matiere-et-niveau" data-testid="matiere-de-la-lecon-du-jour">
+            <PictogrammeDeMatiere matiere={lecon.matiere.code} />
             {libelleDeLOnglet(lecon.matiere.code)} · {lecon.niveau.valeur}
           </p>
           <h2 id="titre-de-la-lecon-du-jour" data-testid="titre-de-la-lecon-du-jour">{lecon.titre}</h2>

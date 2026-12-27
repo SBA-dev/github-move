@@ -4,7 +4,7 @@ import {
   phraseSansBadge,
   titreDeLaSectionDesBadges,
 } from "@domain/motivation";
-import { IconeDeMatiere } from "./IconeDeMatiere.tsx";
+import { PictogrammeDeMatiere } from "../matieres/index.ts";
 
 type Props = {
   readonly badges: readonly Badge[];
@@ -33,7 +33,7 @@ export function SectionDesBadges({ badges, onEcouter, onLireLeBadge }: Props) {
                 data-matiere={badge.matiere}
                 onClick={() => onLireLeBadge(badge)}
               >
-                <IconeDeMatiere matiere={badge.matiere} />
+                <PictogrammeDeMatiere matiere={badge.matiere} />
                 <span>{badge.nom}</span>
               </button>
             </li>

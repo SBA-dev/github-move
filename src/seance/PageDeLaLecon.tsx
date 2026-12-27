@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from "react";
 import { pageDeLaLecon } from "@domain/catalogue";
 import { accueillirSurLaPageDeLaLecon, type Univers } from "@domain/motivation";
+import { PictogrammeDeMatiere } from "../matieres/index.ts";
 import { PersonnageGuide } from "../univers/index.ts";
 import { useGarderLesPhrasesDeLaLecon } from "../voix/garder-les-phrases-de-la-lecon.ts";
 import type { Voix } from "../voix/index.ts";
@@ -69,7 +70,7 @@ function LeconAffichee({ lecon, profilId, prenom, univers, voix, accueillir, onC
   return (
     <section className="page-de-la-lecon" aria-labelledby="titre-de-la-lecon">
       <h2 id="titre-de-la-lecon">{page.titre}</h2>
-      <p data-testid="niveau-et-matiere">{page.niveauEtMatiere}</p>
+      <p className="niveau-et-matiere" data-testid="niveau-et-matiere"><PictogrammeDeMatiere matiere={lecon.matiere.code} />{page.niveauEtMatiere}</p>
       {meilleuresEtoiles && (
         <div className="meilleures-etoiles" data-testid="meilleures-etoiles" data-etoiles={meilleuresEtoiles.nombre}>
           <EtoilesDessinees nombre={meilleuresEtoiles.nombre} />
