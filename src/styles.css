@@ -106,7 +106,7 @@ body {
   gap: 8px;
   padding: 8px max(12px, env(safe-area-inset-right)) 8px max(12px, env(safe-area-inset-left));
 }
-.nom-application { margin: 0; font-size: 1.5rem; }
+.nom-application { margin: 0; margin-inline-end: auto; font-size: 1.5rem; }
 .outils { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
 h1, h2, h3, h4 { font-family: var(--police-titres); color: var(--principale); }
 button {
