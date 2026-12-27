@@ -14,3 +14,7 @@
   8 échecs du changement de niveau de #25/#26 reproduits à l'identique avec le `src/` de `main` (préexistants) ;
   le reste : `page.goto` en dépassement de délai, machine saturée (charge 30 à 38). Captures `@visuel` de #96 :
   4/4 déjà en échec sans #217. Étape 5 terminée sous réserve d'un rejeu à charge normale.
+- Après la note CORS (Edge Functions de dev limitées à localhost:5173) : config locale non commitée avec
+  `--disable-web-security` et délai de 120 s ; `main` intégré (#216). Unitaires 3394 verts, lint, fmt, tsc, build
+  verts. Rejeu des 49 scénarios encore rouges et de @issue-217 : 83/84 verts. Le seul rouge (#29 « la salutation n'est
+  dite qu'une seule fois à l'arrivée ») échoue à l'identique avec le `src/` de `main` : préexistant.
