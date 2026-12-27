@@ -32,6 +32,7 @@ Conventions :
 | Défi et grand défi (`/defi`) | défi de fin de partie du parcours, grand défi de la matière | `src/defis/` | Apprentissage | `terminer-le-defi` | #100, #137 |
 | Mes médailles (`/medailles`) | badges, cabane, tenues, défis relevés, histoire | `src/medailles/`, `src/tenue/` | Motivation | — | #65, #31, #32, #102 |
 | Épisode de l'histoire (`/histoire/<n>`) | livre de l'épisode, annonce d'un nouvel épisode | `src/histoire/` | Motivation | — | #33 |
+| Couleur et pictogramme de matière | dessin et couleur de chaque matière (tuiles, leçon du jour, onglets, leçons, page de la leçon, badges) | `src/matieres/PictogrammeDeMatiere.tsx`, jetons `--matiere-*` de `src/styles.css` | Catalogue (affichage) | — | #217 |
 | Univers et personnage guide | paysage, dessin du personnage guide, palettes, jetons | `src/univers/` (`Paysage.tsx`, `PersonnageGuide.tsx`, `personnages/`, `palettes.ts`) | Motivation | — | #6, #96, #102 |
 | Voix | lecture à voix haute, choix de la voix, effets sonores | `src/voix/` ; domaine `_shared/voix/` | Voix | — | #7, #15, #182 |
 | Mode dys | police, espacement, syllabes | `src/reglages/mode-dys.tsx` ; domaine `_shared/voix/` (syllabes) | Famille, Voix | — | #12 |

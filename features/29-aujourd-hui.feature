@@ -435,6 +435,64 @@ Fonctionnalité: Écran « Aujourd'hui » : l'accueil de l'enfant
       Quand Léa ouvre la tuile de matière « Maths » de son accueil
       Alors le titre du parcours est « Mathématiques · CE1 »
 
+  # Story #217 (épopée #214) : couleur et dessin de chaque matière. Décisions dans docs/stories/217/fiche.md.
+  # « le dessin de sa matière » : le pictogramme de matière, décoratif (les lecteurs d'écran lisent le nom) ;
+  # « la couleur de sa matière » : la couleur de matière, la même dans tous les univers (décision 217.1).
+  Règle: Sur les écrans de l'enfant, chaque matière se reconnaît à son dessin et à sa couleur, toujours accompagnés de son nom
+
+    @issue-217
+    Scénario: Chaque tuile de matière de l'accueil montre le dessin et la couleur de sa matière, à côté de son nom
+      Étant donné que Léa a un profil enfant préparé de niveau CE1 dans l'univers « Animaux de la forêt »
+      Quand Léa choisit son profil enfant dans « Qui joue ? »
+      Alors les tuiles de matière de l'accueil de Léa montrent, dans l'ordre, le dessin et la couleur de :
+        | matière         |
+        | Français        |
+        | Maths           |
+        | Sciences        |
+        | Vivre ensemble  |
+      Et les lecteurs d'écran lisent le nom de chaque matière, sans son dessin
+
+    @issue-217
+    Plan du Scénario: Dans l'univers « <univers> », la couleur des maths reste la même
+      Étant donné que Léa a un profil enfant préparé de niveau CE1 dans l'univers « <univers> »
+      Quand Léa choisit son profil enfant dans « Qui joue ? »
+      Alors la tuile de matière « Maths » de l'accueil de Léa a la couleur des maths de tous les univers
+
+      Exemples:
+        | univers              |
+        | Animaux de la forêt  |
+        | Sports               |
+
+    @issue-217
+    Scénario: La leçon du jour montre le dessin de sa matière
+      Étant donné que Léa a un profil enfant préparé de niveau CE1 dans l'univers « Animaux de la forêt »
+      Quand Léa choisit son profil enfant dans « Qui joue ? »
+      Alors la leçon du jour de l'accueil de Léa montre le dessin et la couleur de « Français »
+
+    @issue-217
+    Scénario: La page de la leçon montre le dessin de sa matière
+      Étant donné que Léa a un profil enfant préparé de niveau CE1 dans l'univers « Animaux de la forêt »
+      Et que Léa a choisi son profil enfant dans « Qui joue ? »
+      Quand Léa commence la leçon du jour
+      Alors Léa voit la page de la leçon « Le son in »
+      Et la page de la leçon montre le dessin et la couleur de « Français »
+
+    @issue-217
+    Scénario: Dans « Toutes les leçons », chaque leçon montre le dessin de sa matière
+      Étant donné que Léa a un profil enfant préparé de niveau CE1 dans l'univers « Animaux de la forêt »
+      Et que Léa a choisi son profil enfant dans « Qui joue ? »
+      Quand Léa ouvre « Toutes les leçons » par le dock
+      Alors chaque leçon de « Toutes les leçons » montre le dessin et la couleur de sa matière
+      Et « Toutes les leçons » montre au moins les dessins de « Français » et de « Maths »
+
+    @issue-217
+    Scénario: À 360 px, les tuiles de matière et leurs dessins tiennent dans la largeur de l'écran
+      Étant donné que l'écran de l'appareil mesure 360 px de large
+      Et que Léa a un profil enfant préparé de niveau CE1 dans l'univers « Animaux de la forêt »
+      Quand Léa choisit son profil enfant dans « Qui joue ? »
+      Alors la page tient dans la largeur de l'écran
+      Et « Commencer », chaque tuile de l'accueil et chaque bouton du dock mesurent au moins 44 px de haut
+
   Règle: Un dock mène à l'accueil, à « Mon parcours », à « Toutes les leçons » et à « Mes médailles », et marque l'écran en cours ; « Changer d'enfant » reste sur l'accueil
 
     # Réponse 29.7 a

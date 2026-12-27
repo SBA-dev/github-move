@@ -30,6 +30,15 @@ Fonctionnalité: Parcours par matière
 
   Règle: Le parcours d'une matière montre, dans l'ordre, ses leçons du niveau de l'enfant ; seules ces matières ont un onglet
 
+    # Story #217 (épopée #214) : décisions dans docs/stories/217/fiche.md.
+    @issue-217
+    Scénario: Chaque onglet de matière montre le dessin de sa matière, et le titre du parcours celui de la matière ouverte
+      Étant donné que Léa a un profil enfant préparé de niveau CE1 dans l'univers « Animaux de la forêt »
+      Quand Léa ouvre son parcours
+      Et Léa choisit « Maths » dans son parcours
+      Alors chaque onglet de matière du parcours montre le dessin et la couleur de sa matière, à côté de son nom
+      Et le titre du parcours montre le dessin et la couleur de « Maths »
+
     Scénario: Le parcours de français d'un enfant de CE1 montre les leçons de français du CE1, dans l'ordre
       Étant donné que Léa a un profil enfant préparé de niveau CE1 dans l'univers « Animaux de la forêt »
       Quand Léa ouvre le parcours de français
