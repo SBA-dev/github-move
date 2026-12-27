@@ -11,7 +11,7 @@ Fonctionnalité: Fin de séance en 3 temps
   seul bouton principal. On passe d'un temps au suivant par « Suite », jamais par une minuterie.
   Leçons de test (comme #24) : « Les sons de test » (français, CP, ordre 901, 10 questions) et « La suite de test »
   (ordre 903), qui est la leçon suivante. La première séance terminée ouvre un épisode de l'histoire (#33) ; passer de
-  5 à 6 étoiles en tout fait recevoir le tapis tout doux à la cabane (#32).
+  3 à 6 étoiles en tout (3 étoiles sans erreur) fait recevoir le tapis tout doux à la cabane (#32).
 
   Contexte:
     Étant donné que Paul est connecté sur la tablette
@@ -30,16 +30,16 @@ Fonctionnalité: Fin de séance en 3 temps
 
   Règle: Temps 2 : chaque récompense arrive en carte illustrée, une à la fois, dans un ordre fixe
 
-    # Décision 219.1 : l'objet de la cabane avant l'épisode
-    Scénario: « Suite » montre une récompense à la fois : l'objet de la cabane, puis l'épisode
-      Étant donné que Léa a gagné 5 étoiles en tout
+    # Décision 219.1 : l'objet de la cabane avant la tenue (passer de 3 à 6 étoiles fait aussi recevoir une tenue, #102)
+    Scénario: « Suite » montre une récompense à la fois : l'objet de la cabane, puis la tenue
+      Étant donné que Léa a gagné 3 étoiles en tout
       Et que Léa joue la séance complète de la leçon « Les sons de test »
-      Et que Léa a fait 5 erreurs pendant la séance
+      Et que Léa n'a fait aucune erreur pendant la séance
       Quand Léa réussit la dernière question de la séance
       Et Léa choisit « Suite » à la fin de la séance
       Alors la fin de la séance montre seulement la carte de la cabane, avec le dessin du tapis tout doux
       Quand Léa choisit « Suite » à la fin de la séance
-      Alors la fin de la séance montre seulement la carte de l'épisode
+      Alors la fin de la séance montre seulement la carte de la tenue
       Quand Léa passe à la suite de la fin de la séance
       Alors la fin de la séance montre la suite
 
@@ -76,9 +76,9 @@ Fonctionnalité: Fin de séance en 3 temps
 
     Scénario: Avec les mouvements réduits, les trois temps restent, sans animation
       Étant donné que l'appareil demande des mouvements réduits
-      Et que Léa a gagné 5 étoiles en tout
+      Et que Léa a gagné 3 étoiles en tout
       Et que Léa joue la séance complète de la leçon « Les sons de test »
-      Et que Léa a fait 5 erreurs pendant la séance
+      Et que Léa n'a fait aucune erreur pendant la séance
       Quand Léa réussit la dernière question de la séance
       Alors Léa voit ses étoiles sans étincelles ni mouvement
       Quand Léa choisit « Suite » à la fin de la séance
@@ -88,8 +88,8 @@ Fonctionnalité: Fin de séance en 3 temps
       Alors la fin de la séance a un seul bouton principal, « Leçon suivante »
 
     Scénario: Sur le téléphone, chaque temps tient dans la largeur et ses boutons mesurent au moins 44 px
-      Étant donné que Léa a gagné 5 étoiles en tout
+      Étant donné que Léa a gagné 3 étoiles en tout
       Et que Léa joue la séance complète de la leçon « Les sons de test »
-      Et que Léa a fait 5 erreurs pendant la séance
+      Et que Léa n'a fait aucune erreur pendant la séance
       Quand Léa réussit la dernière question de la séance
       Alors chaque temps de la fin tient dans la largeur de l'écran et ses boutons mesurent au moins 44 px

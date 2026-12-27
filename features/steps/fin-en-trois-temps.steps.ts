@@ -7,7 +7,7 @@ import { boutonSuiteDuTemps, carteDeLaFin, ecranDeFinDeSeance, passerALaSuiteDeL
 
 const DELAI_DE_LA_FIN_MS = 30_000;
 
-const NOMS_DES_CARTES: Readonly<Record<string, string>> = { "de la cabane": "cabane", "de l'épisode": "episode" };
+const NOMS_DES_CARTES: Readonly<Record<string, string>> = { "de la cabane": "cabane", "de la tenue": "tenue", "de l'épisode": "episode" };
 
 async function attendreSuite(page: Page): Promise<void> {
   await attendreLaFinDeLaSeance(page);
@@ -72,7 +72,7 @@ Then(/^la fin de la séance montre toujours les étoiles$/, async ({ page }) => 
 // --- Alors : temps 2
 
 Then(
-  /^la fin de la séance montre seulement la carte (de la cabane|de l'épisode)(?:, avec le dessin du tapis tout doux)?$/,
+  /^la fin de la séance montre seulement la carte (de la cabane|de la tenue|de l'épisode)(?:, avec le dessin du tapis tout doux)?$/,
   async ({ page }, nom: string) => {
     const carte = NOMS_DES_CARTES[nom] ?? nom;
     await attendreLeTemps(page, "recompenses");
