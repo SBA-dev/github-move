@@ -40,6 +40,7 @@ import { choisirLeaSur, estSurUnProfilReel, ouvrirLaLeconDansLApplication } from
 import { jetonDe, profilDe } from "./profils-enfants.steps.ts";
 import { EXPRESSIONS_PAR_PERSONNAGE } from "./univers.steps.ts";
 import { normaliser, terminerLaLecture } from "./voix.steps.ts";
+import { passerALaSuiteDeLaFin } from "../support/temps-de-la-fin.ts";
 
 // Story #24 : étoiles et fin de séance.
 // Léa joue comme un enfant (elle touche les bulles). Les envois au serveur se font par l'application ; les envois
@@ -316,6 +317,7 @@ When(/^Léa réussit la dernière question de la séance$/, async ({ famille, pa
 });
 
 When(/^Léa rejoue$/, async ({ page }) => {
+  await passerALaSuiteDeLaFin(page);
   await page.getByTestId("fin-de-seance").getByRole("button", { name: "Rejouer", exact: true }).click();
 });
 
@@ -529,7 +531,8 @@ Then(/^Noisette dit l'une de ses expressions, suivie de « (.+) »$/, async ({ p
 Then(/^la fin de la séance propose (« .+ ») et (« [^«»]+ »)$/, async ({ page }, debut: string, dernier: string) => {
   const noms = [...debut.matchAll(/« ([^«»]+) »/g)].map((m) => m[1]);
   noms.push(dernier.slice(2, -2));
-  await expect(fin(page).getByRole("button")).toHaveText(noms as string[]);
+  await passerALaSuiteDeLaFin(page);
+  await expect(fin(page).getByTestId("suite-de-la-seance").getByRole("button")).toHaveText(noms as string[]);
 });
 
 Then(/^aucune leçon suivante n'est proposée$/, async ({ page, lecturesDesResultats }) => {
@@ -556,6 +559,7 @@ Then(/^la fin de la séance annonce « (.+) »$/, async ({ page }, annonce: stri
 });
 
 Then(/^la leçon suivante ouvre la page de la leçon « ([^«»]+) »$/, async ({ page }, titre: string) => {
+  await passerALaSuiteDeLaFin(page);
   await fin(page).getByRole("button", { name: "Leçon suivante", exact: true }).click();
   await expect(page.getByRole("heading", { level: 2, name: titre })).toBeVisible();
   etat(page).courante = leconDeTitre(page, titre);
@@ -581,6 +585,7 @@ Then(/^Léa voit ses étoiles sans étincelles ni mouvement$/, async ({ page }) 
 });
 
 Then(/^« Leçon suivante », « Accueil » et « Rejouer » mesurent au moins 44 px de haut$/, async ({ page }) => {
+  await passerALaSuiteDeLaFin(page);
   for (const nom of ["Leçon suivante", "Accueil", "Rejouer"]) {
     const boite = await fin(page).getByRole("button", { name: nom, exact: true }).boundingBox();
     expect(boite, `bouton « ${nom} » visible`).not.toBeNull();

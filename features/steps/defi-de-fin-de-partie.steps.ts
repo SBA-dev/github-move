@@ -23,6 +23,7 @@ import { choisirSonProfil, creerLeProfil, jetonDe, profilDe } from "./profils-en
 import { effetPuisParole, installerLesFauxDeLaStory97 } from "./retours-animes-et-sonores.steps.ts";
 import { jouerEnProfilReelPourLHorloge, ouvrirLeParcoursDeMathsSansLecon } from "./horloge.steps.ts";
 import { normaliser, terminerLaLecture } from "./voix.steps.ts";
+import { passerALaSuiteDeLaFin } from "../support/temps-de-la-fin.ts";
 
 // Story #100 : défi de fin de partie du parcours.
 //
@@ -732,6 +733,7 @@ Then(/^la fin de la séance propose (« .+ ») et (« [^«»]+ »)$/, { tags: "@
   const noms = [...premier.matchAll(/« ([^«»]+) »/g)].map((m) => m[1] as string);
   noms.push(second.slice(2, -2));
   const fin = page.getByTestId("fin-de-seance");
+  await passerALaSuiteDeLaFin(page);
   for (const nom of noms) await expect(fin.getByRole("button", { name: nom, exact: true })).toHaveCount(1, { timeout: 20_000 });
 });
 

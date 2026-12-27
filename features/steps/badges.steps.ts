@@ -6,6 +6,7 @@ import { Given, Then, When } from "./fixtures.ts";
 import { estSurUnProfilReel, rechargerAvecLeProfilReel } from "./profil-reel.ts";
 import { verifierModeDys } from "./reglages.steps.ts";
 import { normaliser, terminerLaLecture } from "./voix.steps.ts";
+import { montrerLaCarteDeLaFin, rangDeLaCarte } from "../support/temps-de-la-fin.ts";
 
 // Story #31 : un badge par leçon acquise, dans « Mes badges » de « Mes médailles » et à l'écran de fin.
 //
@@ -164,6 +165,7 @@ function annonceDuBadge(page: Page): Locator {
 
 Then(/^la fin de la séance annonce un nouveau badge « ([^«»]+) »$/, async ({ page }, nom: string) => {
   const annonce = annonceDuBadge(page);
+  await montrerLaCarteDeLaFin(page, "badge");
   await expect(annonce).toBeVisible({ timeout: DELAI_D_UN_APPEL_SERVEUR_MS });
   await expect(annonce.getByText("Nouveau badge", { exact: true })).toBeVisible();
   await expect(annonce.getByText(nom, { exact: true })).toBeVisible();
@@ -177,16 +179,19 @@ Then(/^aucune annonce de nouveau badge n'apparaît à la fin de la séance$/, as
 });
 
 Then(/^l'annonce de nouveau badge apparaît sans mouvement$/, async ({ page }) => {
+  await montrerLaCarteDeLaFin(page, "badge");
   await expect(annonceDuBadge(page)).toBeVisible({ timeout: DELAI_D_UN_APPEL_SERVEUR_MS });
   await expect(annonceDuBadge(page)).toHaveCSS("animation-name", "none");
 });
 
 Then(/^la fin de la séance montre, dans l'ordre, l'annonce pour la cabane puis l'annonce de nouveau badge$/, async ({ page }) => {
+  // #219 : une carte à la fois, dans l'ordre fixe des cartes (décision 219.1).
   const cabane = page.getByTestId("annonce-de-la-cabane");
-  await expect(cabane).toBeVisible({ timeout: DELAI_D_UN_APPEL_SERVEUR_MS });
-  await expect(annonceDuBadge(page)).toBeVisible({ timeout: DELAI_D_UN_APPEL_SERVEUR_MS });
-  const [haute, basse] = [await cabane.boundingBox(), await annonceDuBadge(page).boundingBox()];
-  expect(haute, "annonce pour la cabane visible").not.toBeNull();
-  expect(basse, "annonce de nouveau badge visible").not.toBeNull();
-  expect(haute?.y ?? 0, "la cabane est au-dessus du badge").toBeLessThan(basse?.y ?? 0);
+  await expect(cabane).not.toBeEmpty({ timeout: DELAI_D_UN_APPEL_SERVEUR_MS });
+  await expect(annonceDuBadge(page)).not.toBeEmpty({ timeout: DELAI_D_UN_APPEL_SERVEUR_MS });
+  expect(await rangDeLaCarte(page, "cabane"), "la carte de la cabane vient avant celle du badge").toBeLessThan(await rangDeLaCarte(page, "badge"));
+  await montrerLaCarteDeLaFin(page, "cabane");
+  await expect(cabane).toBeVisible();
+  await montrerLaCarteDeLaFin(page, "badge");
+  await expect(annonceDuBadge(page)).toBeVisible();
 });

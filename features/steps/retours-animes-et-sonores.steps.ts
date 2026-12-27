@@ -37,6 +37,7 @@ import { LECONS_DU_TEST_DE_DEPART, servirLaBibliothequeDuTestDeDepart, suivreLes
 import { estSurUnProfilReel, jouerAvecLeProfilReel, rechargerAvecLeProfilReel } from "./profil-reel.ts";
 import { profilDe } from "./profils-enfants.steps.ts";
 import { laisserPasserLeDelaiDeLecture, normaliser, reappliquerLAppareil, scenario, terminerLaLecture } from "./voix.steps.ts";
+import { passerALaSuiteDeLaFin } from "../support/temps-de-la-fin.ts";
 
 // Story #97 : retours animés et sonores pendant la séance.
 //
@@ -669,12 +670,14 @@ When(/^Léa touche l'écran en dehors des boutons$/, async ({ page }) => {
 });
 
 When(/^Léa choisit « Accueil »$/, async ({ page }) => {
+  await passerALaSuiteDeLaFin(page);
   await page.getByTestId("fin-de-seance").getByRole("button", { name: "Accueil", exact: true }).click();
 });
 
 When(/^Léa choisit « Accueil » au clavier$/, async ({ page }) => {
   // Fin d'une séance : « Accueil » a le focus. Fin d'un défi : « Mon parcours » l'a, « Accueil » est le bouton suivant (Tab).
   const finDuDefi = page.getByTestId("fin-du-defi");
+  await passerALaSuiteDeLaFin(page, { auClavier: true });
   const accueil = page.getByTestId("fin-de-seance").or(finDuDefi).getByRole("button", { name: "Accueil", exact: true });
   if ((await finDuDefi.count()) > 0) {
     await expect(accueil).toBeVisible();

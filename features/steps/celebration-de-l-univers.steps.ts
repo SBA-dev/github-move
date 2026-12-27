@@ -24,6 +24,7 @@ import {
   verifierQueLEffetEstCoupe,
 } from "./retours-animes-et-sonores.steps.ts";
 import { laisserPasserLeDelaiDeLecture, normaliser, reappliquerLAppareil, scenario } from "./voix.steps.ts";
+import { montrerLaCarteDeLaFin } from "../support/temps-de-la-fin.ts";
 
 // Story #106 : la célébration de l'univers à la fin du premier défi relevé (livraison 106a, univers « Sports »).
 //
@@ -736,6 +737,7 @@ ThenDe106(
     await attendreLaFinDeLaSeance(page);
     await expect(annonceDeLaMatiereReussie(page)).toHaveText(matiere, { timeout: DELAI_DE_L_ATTENTE_MS });
     const annonce = annonceDeLaTenueRecue(page);
+    await montrerLaCarteDeLaFin(page, "tenue");
     await expect(annonce).toBeVisible({ timeout: DELAI_DE_L_ATTENTE_MS });
     await expect(annonce.getByText("Pour Coach Léo", { exact: true })).toBeVisible();
     await expect(annonce.getByText(tenue, { exact: true })).toBeVisible();
@@ -749,9 +751,10 @@ ThenDe106(
 
 // Réponse 106.50 : le titre et la phrase de l'encart restent, seul le petit dessin du personnage guide est retiré.
 ThenDe106(/^pendant la célébration, l'encart « Pour Coach Léo » ne montre pas le petit dessin de Coach Léo$/, async ({ page }) => {
+  // #219 : la scène se joue au temps 1, la carte de la tenue (cachée pendant ce temps) vient au temps 2.
   await attendreLaScene(page, "sports");
   const annonce = annonceDeLaTenueRecue(page);
-  await expect(annonce.getByText("Pour Coach Léo", { exact: true })).toBeVisible({ timeout: DELAI_DE_L_ATTENTE_MS });
+  await expect(annonce.getByText("Pour Coach Léo", { exact: true })).toBeAttached({ timeout: DELAI_DE_L_ATTENTE_MS });
   await expect(scene(page)).toHaveCount(1);
   await expect(annonce.getByTestId("personnage-guide-de-l-annonce")).toHaveCount(0);
 });
@@ -763,6 +766,7 @@ ThenDe106(
     await attendreLaFinDeLaSeance(page);
     const annonce = annonceDeLaTenueRecue(page);
     await expect(annonce).toHaveAttribute("role", "status");
+    await montrerLaCarteDeLaFin(page, "tenue");
     await expect(annonce.getByText(texte, { exact: true })).toBeVisible({ timeout: DELAI_DE_L_ATTENTE_MS });
     await laisserSeDerouler(page);
     await laisserPasserLeDelaiDeLecture(page);

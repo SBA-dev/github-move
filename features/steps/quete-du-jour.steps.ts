@@ -9,6 +9,7 @@ import { profilDe, quitterLaFinDeSeanceVersQuiJoue } from "./profils-enfants.ste
 import { pageDeMarieOuCourante, preparerLeScenarioDeLaRevision } from "./revisions-des-erreurs.steps.ts";
 import { leGuide } from "./univers.steps.ts";
 import { normaliser, terminerLaLecture } from "./voix.steps.ts";
+import { montrerLaCarteDeLaFin, rangDeLaCarte } from "../support/temps-de-la-fin.ts";
 
 // Story #101 : la quête du jour, proposée sur l'accueil de l'enfant et fêtée à la fin de la séance qui l'accomplit.
 // Les séances de Léa se jouent par l'interface (la bibliothèque de test de l'accueil, « e2e-29- », est servie par les étapes de #29) ;
@@ -209,6 +210,7 @@ function finDe(page: Page, revision: boolean): Locator {
 
 Then(/^la fin de la séance( de révision)? annonce la quête du jour accomplie, avec « ([^«»]+) »$/, async ({ page }, revision: string | undefined, texte: string) => {
   const annonce = finDe(page, revision != null).getByTestId("annonce-de-la-quete-accomplie");
+  if (revision == null) await montrerLaCarteDeLaFin(page, "quete");
   await expect(annonce).toBeVisible({ timeout: DELAI_DU_CALCUL_MS });
   await expect(annonce).toHaveAttribute("role", "status");
   await expect(annonce.getByText(texte, { exact: true })).toBeVisible();
@@ -217,16 +219,20 @@ Then(/^la fin de la séance( de révision)? annonce la quête du jour accomplie,
 });
 
 Then(/^la fin de la séance annonce la quête du jour accomplie après l'annonce du nouvel épisode$/, async ({ page }) => {
-  await expect(annonceDuNouvelEpisode(page)).toBeVisible({ timeout: DELAI_DU_CALCUL_MS });
-  await expect(annonceDeLaQuete(page).getByText(FETE, { exact: true })).toBeVisible({ timeout: DELAI_DU_CALCUL_MS });
+  // #219 : une carte à la fois ; la quête est la carte qui suit celle de l'épisode (décision 219.1).
+  await expect(annonceDuNouvelEpisode(page)).not.toBeEmpty({ timeout: DELAI_DU_CALCUL_MS });
+  await expect(annonceDeLaQuete(page).getByText(FETE, { exact: true })).toBeAttached({ timeout: DELAI_DU_CALCUL_MS });
   const suit = await page.evaluate(() => {
     const episode = document.querySelector('[data-testid="annonce-du-nouvel-episode"]');
     const fete = document.querySelector('[data-testid="annonce-de-la-quete-accomplie"]');
     return episode !== null && fete !== null && Boolean(episode.compareDocumentPosition(fete) & Node.DOCUMENT_POSITION_FOLLOWING);
   });
   expect(suit, "la quête accomplie suit l'annonce du nouvel épisode dans la page").toBe(true);
-  const [haute, basse] = [await annonceDuNouvelEpisode(page).boundingBox(), await annonceDeLaQuete(page).boundingBox()];
-  expect(haute?.y ?? 0, "l'épisode est au-dessus de la quête").toBeLessThan(basse?.y ?? 0);
+  expect(await rangDeLaCarte(page, "episode"), "la carte de l'épisode vient avant celle de la quête").toBeLessThan(await rangDeLaCarte(page, "quete"));
+  await montrerLaCarteDeLaFin(page, "episode");
+  await expect(annonceDuNouvelEpisode(page)).toBeVisible();
+  await montrerLaCarteDeLaFin(page, "quete");
+  await expect(annonceDeLaQuete(page)).toBeVisible();
 });
 
 Then(/^aucune annonce de quête du jour accomplie n'apparaît à la fin de la séance$/, async ({ page }) => {
@@ -237,6 +243,7 @@ Then(/^aucune annonce de quête du jour accomplie n'apparaît à la fin de la s�
 });
 
 Then(/^l'annonce de la quête du jour accomplie apparaît sans mouvement$/, async ({ page }) => {
+  await montrerLaCarteDeLaFin(page, "quete");
   await expect(annonceDeLaQuete(page)).toBeVisible({ timeout: DELAI_DU_CALCUL_MS });
   await expect(annonceDeLaQuete(page)).toHaveCSS("animation-name", "none");
 });

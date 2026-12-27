@@ -632,9 +632,10 @@ Fonctionnalité: Une célébration propre à chaque univers
       Et que Léa joue la séance complète de la leçon « Maths 1 »
       Quand Léa réussit la dernière question de la séance
       Alors Coach Léo joue la célébration de l'univers « Sports » en portant « un nœud papillon »
-      Et la fin de la séance annonce pour Coach Léo « Coach Léo a reçu un nœud papillon ! »
       # Réponse 106.50 : le personnage guide n'apparaît qu'une fois, dans la scène
+      # Mise à jour par #219 : la scène se joue au temps 1, la carte de la tenue vient ensuite, au temps 2
       Mais pendant la célébration, l'encart « Pour Coach Léo » ne montre pas le petit dessin de Coach Léo
+      Et la fin de la séance annonce pour Coach Léo « Coach Léo a reçu un nœud papillon ! »
 
   Règle: Une seule célébration de l'univers par fin : quand la séance rend aussi une matière réussie, c'est la célébration de la matière, et la tenue reçue reste annoncée (106h)
 

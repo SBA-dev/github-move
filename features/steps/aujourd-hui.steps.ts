@@ -9,6 +9,7 @@ import { Given, Then, When } from "./fixtures.ts";
 import { pageDeMarieOuCourante } from "./revisions-des-erreurs.steps.ts";
 import { choisirSonProfil } from "./profils-enfants.steps.ts";
 import { normaliser, terminerLaLecture } from "./voix.steps.ts";
+import { passerALaSuiteDeLaFin } from "../support/temps-de-la-fin.ts";
 
 // Story #29 : l'accueil de l'enfant (« Aujourd'hui »).
 // La bibliothèque de test (identifiants « e2e-29- ») remplace celle de l'application dans le navigateur de Léa
@@ -367,6 +368,7 @@ Given(/^Léa a réussi la dernière question de la séance$/, async ({ famille, 
 
 Then(/^la fin de la séance ne propose pas « ([^«»]+) »$/, async ({ page }, nom: string) => {
   const fin = page.getByTestId("fin-de-seance");
+  await passerALaSuiteDeLaFin(page);
   await expect(fin.getByRole("button", { name: "Accueil", exact: true })).toBeVisible();
   await laisserLesLecturesDeLaFin(page);
   await expect(fin.getByRole("button", { name: nom, exact: true })).toHaveCount(0);
@@ -378,6 +380,7 @@ async function laisserLesLecturesDeLaFin(page: Page): Promise<void> {
 }
 
 When(/^Léa choisit « Toutes les leçons » à la fin de la séance$/, async ({ page }) => {
+  await passerALaSuiteDeLaFin(page);
   await page.getByTestId("fin-de-seance").getByRole("button", { name: "Toutes les leçons", exact: true }).click();
 });
 
@@ -385,6 +388,7 @@ Given(/^Léa a choisi « Toutes les leçons » à la fin de la séance de la le�
   await ouvrirLaPageDeLaLecon(page, titre);
   await commencerLaSeanceComplete(page);
   await jouerJusquALaFinDeLaSeance(famille, page);
+  await passerALaSuiteDeLaFin(page);
   const bouton = page.getByTestId("fin-de-seance").getByRole("button", { name: "Toutes les leçons", exact: true });
   await expect(bouton).toBeVisible({ timeout: DELAI_DU_CALCUL_MS });
   await bouton.click();
