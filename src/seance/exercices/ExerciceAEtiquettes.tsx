@@ -104,6 +104,6 @@ export function ExerciceAEtiquettes({ exercice, etiquettesAPlacer, etiquettesPos
 }
 
 function centreDeLEtiquette(plateau: HTMLElement | null, rang: number): Point | undefined {
-  const boite = plateau?.children[rang]?.getBoundingClientRect();
+  const boite = plateau?.children[rang]?.querySelector('[data-testid="etiquette"]')?.getBoundingClientRect();
   return boite === undefined ? undefined : { x: boite.left + boite.width / 2, y: boite.top + boite.height / 2 };
 }
