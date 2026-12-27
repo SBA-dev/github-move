@@ -115,6 +115,8 @@ Fonctionnalité: Univers et personnage guide
 
   Règle: L'en-tête donne toujours accès à l'accueil, au son, au retour et à l'espace parent, et montre l'enfant en cours
 
+    # #184 : l'accueil s'ouvre par le profil de l'en-tête (le nom de l'application n'y est plus sur les écrans de l'enfant).
+    @issue-184
     Scénario: L'en-tête montre le prénom et le niveau de l'enfant en cours
       Étant donné que Léa a un profil enfant préparé de niveau CE1
       Quand Léa commence à jouer
@@ -129,10 +131,12 @@ Fonctionnalité: Univers et personnage guide
       Mais l'en-tête n'affiche aucun prénom ni aucun niveau
 
     # Réponse 96.17 (A) : l'accueil sans profil enfant en cours est l'écran « Se connecter », sobre (#96).
-    Scénario: Le nom de l'application ramène à l'accueil
+    # #184 : le profil de l'en-tête remplace le nom de l'application sur les écrans de l'enfant.
+    @issue-184
+    Scénario: Le profil de l'en-tête ramène à l'accueil
       Étant donné que Léa a un profil enfant préparé dans l'univers « Danse »
       Et que Léa joue
-      Quand Léa revient à l'accueil par le nom de l'application
+      Quand Léa revient à l'accueil par son profil dans l'en-tête
       Alors Paul voit l'écran « Se connecter »
       Mais aucun paysage ni aucun personnage guide n'y apparaît
       Et l'en-tête n'affiche aucun prénom ni aucun niveau
@@ -150,6 +154,7 @@ Fonctionnalité: Univers et personnage guide
 
   Règle: L'univers et le personnage guide restent utilisables sur un petit écran et avec les mouvements réduits
 
+    @issue-184
     Plan du Scénario: L'univers tient dans la largeur d'un écran de <largeur> px
       Étant donné que l'écran de l'appareil mesure <largeur> px de large
       Et que Léa a un profil enfant préparé dans l'univers « Princesses et fées »
@@ -169,6 +174,7 @@ Fonctionnalité: Univers et personnage guide
       Quand j'ouvre Savanturier
       Alors chaque commande de l'en-tête mesure au moins 44 px de haut et de large
 
+    @issue-184
     Scénario: L'en-tête s'utilise au clavier
       Étant donné que Léa joue sur un ordinateur, au clavier
       Quand Léa parcourt l'en-tête au clavier

@@ -234,12 +234,14 @@ Fonctionnalité: L'écran « Mes médailles » réunit ce que l'enfant a gagné
       Quand Léa ouvre « Mes médailles » depuis son accueil, au clavier seulement
       Alors le titre de l'écran est « Mes médailles »
 
+    # #184 : sur les écrans du dock, l'en-tête ne propose plus « Retour » ; le dock ramène à l'accueil.
+    @issue-184
     Scénario: L'écran tient dans un écran de 360 px de large, avec des cibles assez grandes pour un doigt d'enfant
       Étant donné que l'écran de l'appareil mesure 360 px de large
       Et que Léa a un record de 31 à la fluence « Calcul rapide : compléments à 100 »
       Quand Léa ouvre « Mes médailles » depuis son accueil
       Alors la page tient dans la largeur de l'écran
-      Et le bouton d'accès à l'écran, « Retour » et chaque bouton « Écouter » mesurent au moins 44 px de haut
+      Et le bouton d'accès à l'écran et chaque bouton « Écouter » mesurent au moins 44 px de haut
 
     Scénario: Avec le mode dys, le titre et les pastilles s'affichent en mode dys
       Étant donné que Paul a réglé « mode dys » sur « oui » pour Léa
