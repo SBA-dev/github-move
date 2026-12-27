@@ -1,6 +1,6 @@
 # Graphe des stories
 
-Mise à jour : 2026-11-09 (fin de la vague 1), par le responsable des équipes seulement (décision 0017).
+Mise à jour : 2026-11-09 (fin de la vague 1), par le responsable des équipes seulement (décision 0017). Ajout du 2026-12-27 : section de l'épopée #214, à la demande du PO, hors vague `/graphe`.
 Une story ne commence son code que quand **toutes** ses dépendances sont mergées dans `main`. L'état courant (en cours, en revue…) est dans les labels `graphe:*` des issues et dans l'issue `[Coordination des équipes] Vague <k>`, pas ici.
 
 Les dépendances viennent des issues (relevé du 2026-10-24), corrigées par le PO le 2026-10-24. Une dépendance suivie de `?` est une **hypothèse** : le PO la confirme ou l'écarte avant le lancement de la story. Tant qu'elle n'est pas tranchée, elle bloque.
@@ -165,6 +165,91 @@ En attente d'une place : #19, #22, #14, #13, #58 (niveau 0), puis #21 et #65 dè
 - #96 → #99 → #100 → #137 (grand défi) ;
 - #99 → #101 ;
 - #96, #102 et #100 → #106 (106a à 106h) → #158, #161, #168 (dessins fixes), #163 (réponse fausse), #166 (musiques) → #173 (musiques de Sports et de Police).
+
+## Épopée #214 : Savanturier plus simple, plus ludique, plus valorisant (analyse du 22/12/2026)
+
+Créée le 27/12/2026 à la demande du PO (« Applique toutes les recommandations »). Toutes les stories ont le label `ludique`. Les deux stories de contenu (#222, #251) sont produites par la session principale (`content:`), hors `/feature`. Les vagues de l'épopée sont celles du rapport, pas des vagues de `/graphe` : le responsable des équipes choisit les stories de chaque vague `/graphe` dans ce tableau.
+
+### Vague 1 de l'épopée : on sait quoi faire
+
+| # | Story | Contexte | Dépend de (ouvertes) |
+|---|---|---|---|
+| 184 | Hors séance : en-tête compact et dock (navigation en icônes) | transverse | — (déjà ouverte, passe en tête) |
+| 215 | Accueil : un seul gros bouton « Jouer », je sais toujours quoi faire | Apprentissage, Motivation (accueil de l'enfant) | #184 |
+| 216 | Les choix sont lus à voix haute : au CP et au CE1, je comprends chaque bulle sans savoir bien lire | Apprentissage, Voix, Famille (réglages) | — |
+| 217 | Chaque matière a sa couleur et son dessin : je reconnais les maths sans lire | front (tous les écrans de l'enfant), Catalogue | — |
+| 218 | Pendant la séance, je vois mon chemin avancer, sans chiffres à lire | Apprentissage (écran de séance) | — |
+| 219 | Fin de séance en 3 temps : mes étoiles en grand, puis mes récompenses, puis deux gros boutons | Apprentissage, Motivation (fin de la séance) | — |
+| 220 | Sans voix sur l'appareil, un petit badge discret au lieu d'un bandeau qui cache mes choix | Apprentissage, Voix | — |
+| 221 | Petites fêtes : objectif du jour atteint, retour après une absence, record battu, erreur corrigée pour de bon | Motivation | #219 |
+| 222 | Contenu : les questions ne donnent plus la réponse dans la consigne | contenu (`scripts/lecons/`) | — |
+| 223 | Finitions : flèche ← au même endroit, un bouton principal par écran, attente visible et tailles pour la tablette | front (tous les écrans de l'enfant) | #184 |
+
+### Vague 2 de l'épopée : on progresse et on le voit
+
+| # | Story | Contexte | Dépend de (ouvertes) |
+|---|---|---|---|
+| 224 | « Ça revient » : une question ratée revient en fin d'exercice pour vérifier que j'ai compris | Apprentissage | — |
+| 225 | Échauffement : deux questions d'anciennes leçons au début de la séance | Apprentissage | — |
+| 226 | Rappel des acquis : une leçon acquise revient à J+14 et J+30, une erreur corrigée à J+21 | Apprentissage (file de révision) | — |
+| 227 | Rejouer une leçon me donne de nouvelles questions | Apprentissage, Catalogue | — |
+| 228 | Étoiles au taux d'erreurs : une longue leçon ne me pénalise plus | Apprentissage | — |
+| 229 | Mes badges rangés en albums, avec un contour argent à 2 étoiles et or à 3 | Motivation | #217 |
+| 230 | Badges d'effort : persévérance, curiosité, régularité, sceaux de défi et trophées de matière | Motivation | #229 |
+| 231 | Constellation de la semaine : une lumière par jour joué, qui repart chaque lundi sans rien retirer | Motivation | — |
+| 232 | Niveaux d'explorateur, barres de matière et « prochain défi » : je vois ma progression | Motivation, Apprentissage (accueil) | #215 |
+| 233 | « Mes médailles » en vitrine : ce que j'ai gagné et ce qui m'attend, d'un coup d'œil | Motivation (« Mes médailles ») | #229 |
+| 234 | Carte postale du lundi : mon personnage guide me raconte ce que j'ai appris la semaine passée | Motivation, Apprentissage | #231 |
+| 235 | Suivi du parent enrichi : mes badges, mes défis et mes jours de la semaine sont visibles par mon parent | Accompagnement (suivi du parent) | #229, #230, #231 |
+| 236 | Bravo du parent : mon parent m'envoie un autocollant et mon personnage guide me le dit | Accompagnement, Famille, Motivation | #235, #14 |
+| 237 | Jeu de la droite graduée : je place moi-même un nombre, une fraction ou un décimal | Catalogue, Apprentissage (nouveau type d'exercice) | — |
+| 238 | Jeu du porte-monnaie : je compose une somme et je rends la monnaie | Catalogue, Apprentissage (nouveau type d'exercice) | — |
+| 239 | Jeu de paires : je retrouve les cartes qui vont ensemble | Catalogue, Apprentissage (nouveau type d'exercice) | — |
+
+### Vague 3 de l'épopée : une vraie aventure
+
+| # | Story | Contexte | Dépend de (ouvertes) |
+|---|---|---|---|
+| 240 | Des images dans les choix et les étiquettes : je touche le dessin du mot, de la forme ou de l'objet | Catalogue, Apprentissage (format des leçons) | question (a) au PO |
+| 241 | « Mon parcours » devient une vraie carte : un lieu par partie du parcours, le défi au bout | Apprentissage, Motivation (« Mon parcours ») | #217 |
+| 242 | Saisons d'histoire par univers, ouvertes par les défis que je relève | Motivation (histoire) | question (b) au PO |
+| 243 | Ma cabane s'agrandit toute l'année | Motivation (cabane) | question (b) au PO |
+| 244 | Jeu du quadrillage : je programme le chemin de mon personnage guide | Catalogue, Apprentissage (nouveau type d'exercice) | — |
+| 245 | Jeu de la symétrie : je complète la figure, puis je la plie pour vérifier | Catalogue, Apprentissage (nouveau type d'exercice) | — |
+| 246 | Jeu de la frise chronologique : je place les cartes à leur époque | Catalogue, Apprentissage (nouveau type d'exercice) | — |
+| 247 | Jeu « fabrique le mot » : j'entends un mot et j'assemble ses sons pour l'écrire | Catalogue, Apprentissage, Voix (nouveau type d'exercice) | — |
+| 248 | Petites phrases guidées : j'écris ma phrase avec des mots-étiquettes | Catalogue, Apprentissage (nouveau type d'exercice) | — |
+| 249 | Questions graduées : la difficulté s'adapte à moi | Catalogue, Apprentissage (adaptation de la difficulté) | #227 |
+| 250 | Test de départ adaptatif : il trouve mon niveau sans me compter des leçons jamais posées | Apprentissage (test de départ) | — |
+| 251 | Contenu : de l'EMC dans chaque classe et plus de sciences au CP | contenu (`scripts/lecons/`) | — |
+
+Issues déjà ouvertes reliées à l'épopée par un commentaire, sans nouvelle story : #184 (vague 1), #37 et #38 (plus de dictées et de fluences, vague 2), #35 (rapport de la semaine, à articuler avec #235), #192 et #187 (vague 3).
+
+Blocages : #240 attend la réponse du PO à la question (a) (production et vérification des images). #242 et #243 attendent la question (b) (cabane et histoire) ; sans réponse, défaut de l'agent : Noisette amie commune de tous les personnages guides. #236 dépend de #14 (export et suppression du profil) : si #14 n'est pas encore livrée, #236 attend.
+
+```mermaid
+graph LR
+  184[#184 dock] --> 215[#215 accueil un gros bouton]
+  219[#219 fin de séance] --> 221[#221 petites fêtes]
+  184[#184 dock] --> 223[#223 finitions]
+  217[#217 couleur par matière] --> 229[#229 albums de badges]
+  229[#229 albums de badges] --> 230[#230 badges d'effort]
+  215[#215 accueil un gros bouton] --> 232[#232 niveaux d'explorateur]
+  229[#229 albums de badges] --> 233[#233 vitrine]
+  231[#231 constellation] --> 234[#234 carte postale]
+  229[#229 albums de badges] --> 235[#235 suivi du parent]
+  230[#230 badges d'effort] --> 235[#235 suivi du parent]
+  231[#231 constellation] --> 235[#235 suivi du parent]
+  235[#235 suivi du parent] --> 236[#236 bravo du parent]
+  14[#14 suppression] --> 236[#236 bravo du parent]
+  Qa["question (a) au PO"] -.-> 240[#240 images]
+  217[#217 couleur par matière] --> 241[#241 carte du parcours]
+  Qb["question (b) au PO"] -.-> 242[#242 saisons d'histoire]
+  Qb["question (b) au PO"] -.-> 243[#243 cabane]
+  227[#227 rejouer] --> 249[#249 questions graduées]
+```
+
+Les stories absentes du graphe n'ont aucune dépendance ouverte.
 
 ## Questions encore ouvertes
 
