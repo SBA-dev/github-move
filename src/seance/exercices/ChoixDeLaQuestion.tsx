@@ -31,19 +31,14 @@ type Props = {
 const LARGEUR_COMMUNE = "--largeur-des-bulles";
 const SENS_DES_FLECHES: Readonly<Record<string, 1 | -1>> = { ArrowRight: 1, ArrowDown: 1, ArrowLeft: -1, ArrowUp: -1 };
 
-/** La place que prend le haut-parleur à côté de sa bulle, écart compris. */
-function placeDuHautParleur(conteneur: HTMLElement): number {
-  const hautParleur = conteneur.querySelector<HTMLElement>(".haut-parleur-du-choix");
-  if (hautParleur === null) return 0;
-  const ecart = parseFloat(getComputedStyle(hautParleur.parentElement ?? conteneur).columnGap) || 0;
-  return hautParleur.offsetWidth + ecart;
-}
-
-/** Toutes les bulles d'une question ont la largeur du choix le plus long, sans dépasser l'écran (haut-parleur compris). */
+/**
+ * Toutes les bulles d'une question ont la largeur du choix le plus long, sans dépasser l'écran. Le haut-parleur se pose
+ * à côté de sa bulle quand il y a la place, dessous sinon : la bulle ne rétrécit jamais pour lui.
+ */
 function accorderLesLargeurs(conteneur: HTMLElement) {
   conteneur.style.removeProperty(LARGEUR_COMMUNE);
   const plusLarge = Math.max(...[...conteneur.querySelectorAll<HTMLElement>('[data-testid="choix"]')].map((bulle) => bulle.offsetWidth));
-  conteneur.style.setProperty(LARGEUR_COMMUNE, `${Math.min(plusLarge + 1, conteneur.clientWidth - placeDuHautParleur(conteneur))}px`);
+  conteneur.style.setProperty(LARGEUR_COMMUNE, `${Math.min(plusLarge + 1, conteneur.clientWidth)}px`);
 }
 
 function passerALaBulleVoisine(evenement: KeyboardEvent<HTMLElement>) {
