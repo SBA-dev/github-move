@@ -1,5 +1,5 @@
 import type { ReactNode } from "react";
-import { descriptionDuDessin, type EtatDeLaCabane } from "@domain/motivation";
+import { descriptionDuDessin, type EtatDeLaCabane, type ObjetDeLaCabane } from "@domain/motivation";
 
 const COULEURS_DES_LIVRES = ["#E8604C", "#4C8FF5", "#FFC93C", "#4FB37A", "#7A4FD6", "#E86A8A"];
 const COULEURS_DES_FANIONS = ["#E8604C", "#FFC93C", "#4C8FF5", "#4FB37A"];
@@ -114,6 +114,33 @@ export function DessinDeLaCabane({ cabane }: { readonly cabane: EtatDeLaCabane }
       <path d="M330 96v104M262 150h136" stroke="#9C5A33" strokeWidth="5" />
       <circle cx="300" cy="128" r="10" fill="#FFFFFF" opacity=".8" />
       {cabane.objetsRecus.map((objet) => <g key={objet.cle} data-objet={objet.cle}>{OBJETS_DESSINES[objet.cle]}</g>)}
+    </svg>
+  );
+}
+
+/** Le cadrage de chaque objet dans la pièce (`viewBox`), pour le montrer seul sur la carte de la fin de séance. */
+const CADRAGES_DES_OBJETS: Readonly<Record<string, string>> = {
+  "lanterne": "52 -4 80 96",
+  "tapis": "140 260 320 80",
+  "pot-de-fleurs": "22 230 80 90",
+  "etagere": "400 70 170 76",
+  "tableau": "128 52 120 94",
+  "coussin": "390 266 110 66",
+  "guirlande": "0 0 600 60",
+  "telescope": "290 200 96 120",
+  "globe": "516 244 76 80",
+  "boite-a-tresor": "166 262 88 68",
+  "coupe": "474 52 56 56",
+  "etoile-magique": "294 22 72 72",
+};
+
+/** L'objet que la cabane vient de recevoir, seul, tiré du dessin de la pièce. Décoratif : le texte voisin le nomme. */
+export function DessinDeLObjetDeLaCabane({ objet }: { readonly objet: ObjetDeLaCabane }) {
+  const cadrage = CADRAGES_DES_OBJETS[objet.cle];
+  if (cadrage === undefined) return null;
+  return (
+    <svg className="dessin-de-l-objet" viewBox={cadrage} aria-hidden="true" data-testid="dessin-de-l-objet" data-objet={objet.cle}>
+      {OBJETS_DESSINES[objet.cle]}
     </svg>
   );
 }

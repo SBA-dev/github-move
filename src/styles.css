@@ -653,7 +653,6 @@ button.tuile .nom-de-la-tuile, button.tuile .nom-de-la-matiere { font-size: 1.1r
 .etoiles-dessinees svg { width: 56px; height: 56px; fill: var(--surface); stroke: var(--principale-foncee); stroke-width: 1.2; stroke-linejoin: round; }
 .etoiles-dessinees svg[data-allumee="true"] { fill: var(--or); }
 .etoiles-gagnees { padding: 6px 14px; border-radius: var(--rayon); background: var(--surface-voilee); font-size: 1.5rem; font-weight: 700; }
-.actions-de-fin { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; max-width: 100%; }
 .confettis { position: fixed; inset: 0; overflow: hidden; pointer-events: none; z-index: 5; }
 .confetti { position: absolute; top: 0; width: 10px; height: 14px; border-radius: 2px; background: var(--or); }
 .confetti:nth-child(3n+2) { background: var(--principale); }
@@ -688,6 +687,42 @@ button.tuile .nom-de-la-tuile, button.tuile .nom-de-la-matiere { font-size: 1.1r
 .meilleures-etoiles .etoiles-dessinees svg { width: 36px; height: 36px; }
 .meilleures-etoiles p { padding: 4px 12px; border-radius: var(--rayon); background: var(--surface-voilee); font-weight: 700; }
 .fin-de-seance .message-erreur:empty { display: none; }
+/* Fin de séance en 3 temps (#219) : les étoiles en grand, puis une carte de récompense à la fois, puis la suite. */
+.fin-de-seance [hidden] { display: none; }
+.scene-de-la-fin { display: grid; justify-items: center; align-content: center; gap: 16px; width: 100%; max-width: 32rem; }
+.scene-de-la-fin:is([data-temps="etoiles"], [data-temps="recompenses"]) {
+  min-height: min(52vh, 30rem);
+  padding: 16px 12px;
+  border: 3px solid var(--contour);
+  border-radius: var(--rayon-grand);
+  background: var(--surface-voilee);
+}
+.etoiles-de-la-fin { display: grid; justify-items: center; gap: 12px; }
+.scene-de-la-fin[data-temps="etoiles"] .etoiles-dessinees { gap: 4px; }
+.scene-de-la-fin[data-temps="etoiles"] .etoiles-dessinees svg { width: clamp(72px, 26vw, 120px); height: clamp(72px, 26vw, 120px); }
+.scene-de-la-fin[data-temps="suite"] .etoiles-dessinees svg { width: 40px; height: 40px; }
+.scene-de-la-fin[data-temps="suite"] .etoiles-gagnees { font-size: 1.15rem; }
+.cartes-de-la-fin, .carte-de-recompense { display: grid; justify-items: center; gap: 12px; width: 100%; text-align: center; }
+.carte-de-recompense > [role="status"] { font-size: 1.2rem; }
+.illustration-de-la-carte { display: grid; place-items: center; width: 120px; height: 120px; }
+.illustration-de-la-carte > svg { width: 100%; height: 100%; }
+.illustration-de-la-carte .pictogramme-de-la-fin { color: var(--principale-foncee); stroke-width: 1.6; }
+.illustration-de-la-carte .icone-de-matiere { display: grid; place-items: center; width: 110px; height: 110px; border-radius: 50%; font-size: 2rem; }
+.carte-de-recompense .pour-le-personnage-guide .personnage-guide { width: 120px; }
+.pictogramme-de-la-fin { flex: none; width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
+button.suite-du-temps { display: inline-flex; align-items: center; justify-content: center; gap: 10px; min-height: 56px; padding: 10px 28px; font-size: 1.3rem; }
+.parole-de-la-fin { display: grid; justify-items: center; gap: 12px; width: 100%; max-width: 100%; }
+.suite-de-la-seance { display: grid; justify-items: center; gap: 12px; width: 100%; max-width: 32rem; }
+.actions-de-fin { display: grid; justify-items: center; gap: 12px; width: 100%; }
+.actions-principales-de-fin, .actions-secondaires-de-fin { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; width: 100%; }
+.actions-secondaires-de-fin { gap: 8px; }
+button.bouton-de-la-fin { display: inline-flex; align-items: center; justify-content: center; gap: 8px; max-width: 100%; overflow-wrap: anywhere; }
+button.bouton-de-la-fin:is(.principal, .gros) { flex: 1 1 9rem; max-width: 16rem; min-height: 64px; padding: 12px 18px; font-size: 1.25rem; }
+button.bouton-de-la-fin:is(.principal, .gros) .pictogramme-de-la-fin { width: 28px; height: 28px; }
+button.bouton-de-la-fin.gros { color: var(--texte); background: var(--surface); border: 3px solid var(--contour); }
+button.bouton-de-la-fin.gros:hover { background: var(--fond-doux); }
+button.bouton-de-la-fin.secondaire { color: var(--texte); background: var(--surface); border: 2px solid var(--contour); }
+button.bouton-de-la-fin.secondaire:hover { background: var(--fond-doux); }
 
 /* Mon parcours */
 .mon-parcours { display: grid; justify-items: center; gap: 12px; width: 100%; max-width: 100%; }

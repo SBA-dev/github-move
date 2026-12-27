@@ -266,11 +266,27 @@ function SeanceEnCours(
       autoFocus={!finie}
       onClick={() => {
         deroulement.continuerApresLaReussite();
-        if (finie) laSeance.current?.querySelector<HTMLElement>(".actions-de-fin button")?.focus();
       }}
     >
       Continuer
     </button>
+  );
+
+  const paroleDeFin = finie && (
+    <div className="parole-de-la-fin">
+      <div className="guide-et-parole">
+        {!celebrationDeLUnivers && (
+          <PersonnageGuideEtSaScene univers={univers} humeur={deroulement.humeur} reponseFausse={reponseFausse} />
+        )}
+        <BulleDuPersonnageGuide
+          texte={deroulement.parole?.texte}
+          nature={deroulement.parole?.nature}
+          rangDuMotPrononce={deroulement.rangDuMotPrononce}
+        />
+      </div>
+      <button type="button" className="reecouter" onClick={deroulement.reecouter}>Réécouter</button>
+      <div className="consigne-de-l-exercice" aria-live="polite" />
+    </div>
   );
 
   const modeDys = useModeDys();
@@ -308,50 +324,33 @@ function SeanceEnCours(
                     onBasculerLeSon={voix.basculerLeSon}
                   />
                 )}
-              {finie
-                ? (
-                  <>
-                    <div className="guide-et-parole">
-                      {!celebrationDeLUnivers && (
-                        <PersonnageGuideEtSaScene univers={univers} humeur={deroulement.humeur} reponseFausse={reponseFausse} />
-                      )}
+              {!finie && (
+                <div className="guide-et-parole" data-en-question={dansUneQuestion || undefined} ref={zoneDeParole} style={{ minHeight: hauteurTenue }}>
+                  {personnageMontre && !celebrationDeLUnivers && (
+                    <PersonnageGuideEtSaScene univers={univers} humeur={deroulement.humeur} reponseFausse={reponseFausse} />
+                  )}
+                  <div className="parole-et-reecouter">
+                    <div className="texte-de-la-bulle">
+                      <div className="consigne-de-l-exercice" aria-live="polite">
+                        {consigneMontree !== undefined && (
+                          <p className="consigne" data-testid="consigne">
+                            <TexteSurligne
+                              texte={consigneMontree}
+                              rangDuMotPrononce={laConsigneEstLue ? deroulement.rangDuMotPrononce : undefined}
+                            />
+                          </p>
+                        )}
+                      </div>
                       <BulleDuPersonnageGuide
-                        texte={deroulement.parole?.texte}
+                        texte={texteDeLaBulle}
                         nature={deroulement.parole?.nature}
                         rangDuMotPrononce={deroulement.rangDuMotPrononce}
                       />
                     </div>
-                    <button type="button" className="reecouter" onClick={deroulement.reecouter}>Réécouter</button>
-                    <div className="consigne-de-l-exercice" aria-live="polite" />
-                  </>
-                )
-                : (
-                  <div className="guide-et-parole" data-en-question={dansUneQuestion || undefined} ref={zoneDeParole} style={{ minHeight: hauteurTenue }}>
-                    {personnageMontre && !celebrationDeLUnivers && (
-                      <PersonnageGuideEtSaScene univers={univers} humeur={deroulement.humeur} reponseFausse={reponseFausse} />
-                    )}
-                    <div className="parole-et-reecouter">
-                      <div className="texte-de-la-bulle">
-                        <div className="consigne-de-l-exercice" aria-live="polite">
-                          {consigneMontree !== undefined && (
-                            <p className="consigne" data-testid="consigne">
-                              <TexteSurligne
-                                texte={consigneMontree}
-                                rangDuMotPrononce={laConsigneEstLue ? deroulement.rangDuMotPrononce : undefined}
-                              />
-                            </p>
-                          )}
-                        </div>
-                        <BulleDuPersonnageGuide
-                          texte={texteDeLaBulle}
-                          nature={deroulement.parole?.nature}
-                          rangDuMotPrononce={deroulement.rangDuMotPrononce}
-                        />
-                      </div>
-                      <BoutonReecouter inactif={reecouterInactif} onReecouter={deroulement.reecouter} />
-                    </div>
+                    <BoutonReecouter inactif={reecouterInactif} onReecouter={deroulement.reecouter} />
                   </div>
-                )}
+                </div>
+              )}
               {etape && (
                 <div className="etape-de-lecon" data-testid="etape-de-lecon">
                   {etape.exemples.length > 0 && (
@@ -381,6 +380,8 @@ function SeanceEnCours(
                   onReleverLeDefi={onReleverLeDefi}
                   onAccueil={onAccueil}
                   onCelebrationDeLUnivers={setCelebrationDeLUnivers}
+                  paroleDuPersonnageGuide={paroleDeFin}
+                  enfantAttendu={deroulement.enfantAttendu}
                 />
               )}
               {!finie && position !== undefined && exerciceDeLaLecon && (
