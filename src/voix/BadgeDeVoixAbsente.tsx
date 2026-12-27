@@ -1,14 +1,18 @@
-import { createContext, useCallback, useContext, useId, useState } from "react";
+import { createContext, useCallback, useContext, useId, useState, useSyncExternalStore } from "react";
+import { createPortal } from "react-dom";
+import { EmplacementsDuBadge } from "./emplacements-du-badge.ts";
 
-/** Pose le badge près de la bulle du personnage guide ; la fonction rendue le retire de cet endroit. */
-export type PoserLeBadge = (emplacement: HTMLElement) => () => void;
+const SANS_EMPLACEMENT = new EmplacementsDuBadge<HTMLElement>();
 
-export const ContexteDuBadgeDeVoixAbsente = createContext<PoserLeBadge>(() => () => {});
+export const ContexteDuBadgeDeVoixAbsente = createContext<EmplacementsDuBadge<HTMLElement>>(SANS_EMPLACEMENT);
 
 /** L'endroit, dans la zone de parole du personnage guide, où se pose le badge de voix absente (#220). Il ne prend aucune place. */
 export function EmplacementDuBadgeDeVoixAbsente() {
-  const poser = useContext(ContexteDuBadgeDeVoixAbsente);
-  const accrocher = useCallback((element: HTMLSpanElement | null) => (element ? poser(element) : undefined), [poser]);
+  const emplacements = useContext(ContexteDuBadgeDeVoixAbsente);
+  const accrocher = useCallback(
+    (element: HTMLSpanElement | null) => (element ? emplacements.accrocher(element) : undefined),
+    [emplacements],
+  );
   return <span ref={accrocher} className="emplacement-du-badge-de-voix-absente" />;
 }
 
@@ -17,12 +21,20 @@ type Props = {
   readonly message: string | undefined;
 };
 
+/** Le badge, posé dans l'emplacement accroché, ou là où il est rendu quand l'écran n'en a pas. */
+export function BadgeDeVoixAbsenteASaPlace({ message }: Props) {
+  const emplacements = useContext(ContexteDuBadgeDeVoixAbsente);
+  const emplacement = useSyncExternalStore(emplacements.abonner, emplacements.lire);
+  const badge = <BadgeDeVoixAbsente message={message} />;
+  return emplacement ? createPortal(badge, emplacement) : badge;
+}
+
 /**
  * Sans voix, un petit badge remplace le bandeau : il ne décale rien, et le toucher ouvre le message (pour le parent).
  * Le message reste toujours dans la zone annoncée aux lecteurs d'écran, replié tant qu'on ne l'ouvre pas (#220).
  * Un nouveau message arrive replié.
  */
-export function BadgeDeVoixAbsente({ message }: Props) {
+function BadgeDeVoixAbsente({ message }: Props) {
   const [messageOuvert, setMessageOuvert] = useState<string | undefined>();
   const ouvert = message !== undefined && messageOuvert === message;
   const idDuMessage = useId();
