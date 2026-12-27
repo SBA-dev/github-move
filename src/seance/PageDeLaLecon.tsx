@@ -3,7 +3,7 @@ import { pageDeLaLecon } from "@domain/catalogue";
 import { accueillirSurLaPageDeLaLecon, type Univers } from "@domain/motivation";
 import { PersonnageGuide } from "../univers/index.ts";
 import { useGarderLesPhrasesDeLaLecon } from "../voix/garder-les-phrases-de-la-lecon.ts";
-import type { Voix } from "../voix/index.ts";
+import { EmplacementDuBadgeDeVoixAbsente, type Voix } from "../voix/index.ts";
 import { EtoilesDessinees } from "./fin-de-seance/EtoilesDessinees.tsx";
 import { meilleuresEtoilesSurTrois } from "./fin-de-seance/texte-des-etoiles.ts";
 import { useMeilleuresEtoiles } from "./fin-de-seance/useMeilleuresEtoiles.ts";
@@ -77,6 +77,7 @@ function LeconAffichee({ lecon, profilId, prenom, univers, voix, accueillir, onC
         </div>
       )}
       <div className="guide-et-parole">
+        <EmplacementDuBadgeDeVoixAbsente />
         <PersonnageGuide univers={univers} humeur={humeur} />
         <BulleDuPersonnageGuide texte={parole?.texte} nature={parole?.nature} rangDuMotPrononce={rangDuMotPrononce} />
       </div>
