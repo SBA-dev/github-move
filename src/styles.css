@@ -388,6 +388,27 @@ button:focus-visible, summary:focus-visible { outline: 3px solid var(--texte); o
 /* La zone décorée de chaque bout (le décor y tient grâce à `ECHELLE_MAX_DU_DECOR`, dans `dessins/dessin-de-bulle.tsx` : l'échelle du décor est plafonnée, quelle que soit la hauteur de la bulle) : le texte n'y entre jamais, dans aucun univers. */
 :root { --zone-des-bouts: 46px; }
 .choix-de-la-question { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; max-width: 100%; }
+/* Haut-parleur d'un choix (#216) : une cible ronde de 44 px à côté de sa bulle ou de son étiquette, jamais dessus ;
+   quand la bulle prend toute la largeur, il passe dessous, pour que le texte de la bulle garde toute sa place.
+   Une fois la question réussie il se cache sans libérer sa place : les bulles ne bougent pas. */
+.bulle-et-haut-parleur, .etiquette-et-haut-parleur { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 6px; max-width: 100%; }
+.etiquette-et-haut-parleur .etiquette { min-width: 44px; }
+.haut-parleur-du-choix, .haut-parleur-du-choix:hover {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: 2px solid var(--contour);
+  border-radius: 50%;
+  background: var(--surface);
+  color: var(--texte);
+  box-shadow: none;
+  cursor: pointer;
+}
+.haut-parleur-du-choix svg { display: block; }
+.haut-parleur-du-choix[data-cache="true"] { visibility: hidden; }
 .bulle-de-choix, .bulle-de-choix:hover {
   box-shadow: none;
   position: relative;

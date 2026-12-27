@@ -3,6 +3,7 @@ import type { EtiquettePosee } from "@domain/apprentissage";
 import type { Exercice } from "@domain/catalogue";
 import { ActionDeLExercice } from "./ActionDeLExercice.tsx";
 import { Etiquette } from "./etiquettes/Etiquette.tsx";
+import { HautParleurDuChoix } from "./HautParleurDuChoix.tsx";
 import { groupeSousLePoint, type Point } from "./maisons/groupe-sous-le-doigt.ts";
 import { Maisons } from "./maisons/Maisons.tsx";
 import { PetitTrain } from "./petit-train/PetitTrain.tsx";
@@ -62,7 +63,7 @@ export function ExerciceAEtiquettes({ exercice, etiquettesAPlacer, etiquettesPos
     <div className="etiquettes" data-testid="etiquettes" data-type={exercice.type}>
       <ul ref={plateau} className="etiquettes-a-placer" aria-label="Étiquettes à poser" data-testid="etiquettes-a-placer">
         {etiquettesAPlacer.map((etiquette, rang) => (
-          <li key={`${etiquette}-${rang}`}>
+          <li key={`${etiquette}-${rang}`} className="etiquette-et-haut-parleur">
             <Etiquette
               texte={etiquette}
               aFocaliser={rang === 0 ? premiere : undefined}
@@ -74,6 +75,7 @@ export function ExerciceAEtiquettes({ exercice, etiquettesAPlacer, etiquettesPos
               onSurvol={survoler}
               onLacher={(point) => lacher(etiquette, point)}
             />
+            <HautParleurDuChoix texte={etiquette} />
           </li>
         ))}
       </ul>
@@ -102,6 +104,6 @@ export function ExerciceAEtiquettes({ exercice, etiquettesAPlacer, etiquettesPos
 }
 
 function centreDeLEtiquette(plateau: HTMLElement | null, rang: number): Point | undefined {
-  const boite = plateau?.children[rang]?.getBoundingClientRect();
+  const boite = plateau?.children[rang]?.querySelector('[data-testid="etiquette"]')?.getBoundingClientRect();
   return boite === undefined ? undefined : { x: boite.left + boite.width / 2, y: boite.top + boite.height / 2 };
 }

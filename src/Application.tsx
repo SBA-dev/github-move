@@ -43,7 +43,13 @@ import {
   useTestDeDepartAFaire,
 } from "./test-de-depart/index.ts";
 import { brancherLeSonDesBoutons } from "./boutons/son-des-boutons.ts";
-import { ChoixDeLaVoix, ContexteDeLaLecture, messageDeLectureEmpechee, useVoix } from "./voix/index.ts";
+import {
+  ChoixDeLaVoix,
+  ContexteDeLaLecture,
+  ContexteDeLEcouteDUnChoix,
+  messageDeLectureEmpechee,
+  useVoix,
+} from "./voix/index.ts";
 import { TenueDuProfil } from "./tenue/index.ts";
 import { ContexteDeLUnivers, HABILLAGE_DU_PARENT, habillageDeLUnivers, Paysage } from "./univers/index.ts";
 import { prechargerLaSceneDe } from "./univers/celebrations/index.ts";
@@ -112,6 +118,12 @@ export function Application() {
   useEffect(() => prechargerLaSceneDe(universDuProfilEnCours.cle), [universDuProfilEnCours.cle]);
   useEffect(() => prechargerLaSceneDeReponseFausseDe(universDuProfilEnCours.cle), [universDuProfilEnCours.cle]);
   const voix = useVoix(universDuProfilEnCours.personnageGuide, profilEnCours?.prenom);
+  const { couperLaVoix, lire } = voix;
+  /** Le haut-parleur d'un choix coupe ce qui se dit et relit ce seul choix ; en Muet, la voix ne lit rien. */
+  const ecouterUnChoix = useCallback((texteDit: string) => {
+    couperLaVoix();
+    void lire(texteDit);
+  }, [couperLaVoix, lire]);
   const parent = estUnEcranDuParent(ecranAffiche(lieu, acces.etat.type, connecte));
   const { suspendre: suspendreLaVoix, reprendre: reprendreLaVoix, toucherUnBouton } = voix;
   useEffect(() => brancherLeSonDesBoutons(toucherUnBouton), [toucherUnBouton]);
@@ -210,6 +222,7 @@ export function Application() {
     <MotionConfig reducedMotion="user">
       <ContexteDeLUnivers.Provider value={univers.cle}>
         <ContexteDeLaLecture.Provider value={voix.lectureEnCours}>
+        <ContexteDeLEcouteDUnChoix.Provider value={ecouterUnChoix}>
         <TenueDuProfil profil={profil?.id}>
           <div className="application" style={habillage} data-univers={univers.cle} data-registre={parent ? "parent" : "enfant"}>
             {!parent && <Paysage univers={univers.cle} />}
@@ -417,6 +430,7 @@ export function Application() {
             </ModeDys>
           </div>
         </TenueDuProfil>
+        </ContexteDeLEcouteDUnChoix.Provider>
         </ContexteDeLaLecture.Provider>
       </ContexteDeLUnivers.Provider>
     </MotionConfig>

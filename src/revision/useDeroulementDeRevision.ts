@@ -340,8 +340,16 @@ export function useDeroulementDeRevision(
     faireSilence();
   }, [faireSilence]);
 
+  /** Le haut-parleur d'un choix est un geste de l'enfant : il met fin à ce qui se dit, puis relit ce seul choix. */
+  const ecouterUnChoix = useCallback((texteDit: string) => {
+    sequence.current++;
+    faireSilence();
+    void lire(texteDit);
+  }, [faireSilence, lire]);
+
   return {
     retour,
+    ecouterUnChoix,
     figee,
     choixVisiblesPour,
     bulleEclatee,
