@@ -7,6 +7,7 @@ import { profilDeLEnTete } from "./en-tete-compact-et-dock.steps.ts";
 import { Given, Then, When } from "./fixtures.ts";
 import { cleDe, preparerProfil } from "./univers.steps.ts";
 import { jouerAvecLeProfilReel } from "./profil-reel.ts";
+import { passerALaSuiteDeLaFin } from "../support/temps-de-la-fin.ts";
 
 // Story #11 : profils enfants, « Qui joue ? » et rattachement des parents.
 // Le parent agit par l'interface. Les préparations (« Paul est rattaché au profil enfant… ») passent par les Edge
@@ -174,6 +175,7 @@ export async function ouvrirQuiJoue(page: Page): Promise<Locator> {
 
 /** Quitte l'écran de fin par « Accueil » (accueil de l'enfant), puis revient à « Qui joue ? » par le profil de l'en-tête, sans recharger. */
 export async function quitterLaFinDeSeanceVersQuiJoue(page: Page): Promise<void> {
+  await passerALaSuiteDeLaFin(page);
   await page.getByTestId("fin-de-seance").getByRole("button", { name: "Accueil", exact: true }).click();
   await expect(page).toHaveURL(/\/jeu$/);
   await profilDeLEnTete(page).click();

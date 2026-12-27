@@ -22,6 +22,7 @@ import {
   revenirAuParcours,
   variable,
 } from "./defi-de-fin-de-partie.steps.ts";
+import { passerALaSuiteDeLaFin } from "../support/temps-de-la-fin.ts";
 
 // Story #137 : grand défi de la matière.
 //
@@ -252,6 +253,7 @@ Then(/^la fin de la séance n'annonce pas « (Le défi \d+ est ouvert !) »$/, {
 
 Then(/^la fin de la séance propose « Relever le défi »$/, async ({ page }) => {
   const fin = page.getByTestId("fin-de-seance");
+  await passerALaSuiteDeLaFin(page);
   await expect(fin.getByRole("button", { name: "Relever le défi", exact: true })).toHaveCount(1, { timeout: 20_000 });
 });
 

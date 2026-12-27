@@ -6,6 +6,7 @@ import { Before, Given, Then, When } from "./fixtures.ts";
 import { choisirSonProfil, connecterSiBesoin } from "./profils-enfants.steps.ts";
 import { verifierModeDys } from "./reglages.steps.ts";
 import { cleDe, leGuide } from "./univers.steps.ts";
+import { montrerLaCarteDeLaFin } from "../support/temps-de-la-fin.ts";
 
 // Story #102 : les tenues du personnage guide, dans « Mes médailles », sur l'écran de fin et sur tous les écrans de l'enfant.
 //
@@ -210,19 +211,14 @@ Then(
   /^la fin de la séance annonce pour (Noisette|Coach Léo) « ([^«»]+) »$/,
   async ({ page }, nom: string, texte: string) => {
     const annonce = annonceDeLaTenue(page);
+    // #219 : la célébration (scène de l'univers ou confettis) se joue au temps 1, la carte de la tenue vient au temps 2 ;
+    // la scène n'y est plus, c'est donc la carte qui montre le personnage guide dans sa tenue (106.50 vaut pour le temps 1).
+    await montrerLaCarteDeLaFin(page, "tenue");
     await expect(annonce).toBeVisible({ timeout: DELAI_D_UN_APPEL_SERVEUR_MS });
     await expect(annonce.getByText(`Pour ${nom}`, { exact: true })).toBeVisible();
     await expect(annonce.getByText(texte, { exact: true })).toBeVisible();
-    // 106.50 : pendant une célébration de l'univers, c'est la scène qui montre le personnage guide ; le petit dessin de l'encart est caché.
-    const dessin = annonce.getByTestId("personnage-guide-de-l-annonce");
-    // La célébration n'est fixée qu'une fois la matière et la tenue connues : on attend la scène ou les confettis avant de décider.
-    const scene = page.getByTestId("celebration-de-l-univers");
-    await expect.poll(
-      async () => (await scene.count()) + (await page.getByTestId("confettis").count()),
-      { message: "célébration de la fin fixée (scène de l'univers ou confettis)", timeout: DELAI_D_UN_APPEL_SERVEUR_MS },
-    ).toBeGreaterThan(0);
-    if (await scene.count() === 0) await expect(dessin).toBeVisible();
-    else await expect(dessin).toHaveCount(0);
+    await expect(page.getByTestId("celebration-de-l-univers")).toHaveCount(0);
+    await expect(annonce.getByTestId("personnage-guide-de-l-annonce")).toBeVisible();
   },
 );
 
@@ -238,9 +234,9 @@ Then(
   async ({ page }, premiere: string, seconde: string) => {
     const cabane = page.getByTestId("annonce-de-la-cabane");
     const tenue = annonceDeLaTenue(page);
-    await expect(tenue).toBeVisible({ timeout: DELAI_D_UN_APPEL_SERVEUR_MS });
-    await expect(cabane.getByText(premiere, { exact: true })).toBeVisible();
-    await expect(tenue.getByText(seconde, { exact: true })).toBeVisible();
+    // #219 : une carte à la fois ; l'ordre se lit dans celui des cartes (décision 219.1).
+    await expect(tenue).toContainText(seconde, { timeout: DELAI_D_UN_APPEL_SERVEUR_MS });
+    await expect(cabane).toContainText(premiere);
     const tenueApresLaCabane = await cabane.evaluate(
       (premier, deuxieme) => Boolean(premier.compareDocumentPosition(deuxieme as Node) & Node.DOCUMENT_POSITION_FOLLOWING),
       await tenue.elementHandle(),
@@ -250,6 +246,7 @@ Then(
 );
 
 Then(/^l'annonce de la tenue reçue apparaît sans mouvement$/, async ({ page }) => {
+  await montrerLaCarteDeLaFin(page, "tenue");
   await expect(annonceDeLaTenue(page)).toBeVisible({ timeout: DELAI_D_UN_APPEL_SERVEUR_MS });
   await expect(annonceDeLaTenue(page)).toHaveCSS("animation-name", "none");
 });

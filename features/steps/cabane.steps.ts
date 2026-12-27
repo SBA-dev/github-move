@@ -9,6 +9,7 @@ import { Given, Then, When } from "./fixtures.ts";
 import { profilDe } from "./profils-enfants.steps.ts";
 import { verifierModeDys } from "./reglages.steps.ts";
 import { normaliser, terminerLaLecture } from "./voix.steps.ts";
+import { montrerLaCarteDeLaFin } from "../support/temps-de-la-fin.ts";
 
 // Story #32 : la cabane de Noisette dans « Mes médailles » et sur l'écran de fin.
 //
@@ -110,6 +111,7 @@ function annonceDeFin(page: Page): Locator {
 
 Then(/^la fin de la séance annonce pour la cabane « ([^«»]+) »$/, async ({ page }, texte: string) => {
   const annonce = annonceDeFin(page);
+  await montrerLaCarteDeLaFin(page, "cabane");
   await expect(annonce).toBeVisible({ timeout: DELAI_D_UN_APPEL_SERVEUR_MS });
   await expect(annonce.getByText("Pour la cabane", { exact: true })).toBeVisible();
   await expect(annonce.getByText(texte, { exact: true })).toBeVisible();
@@ -123,6 +125,7 @@ Then(/^aucune annonce pour la cabane n'apparaît à la fin de la séance$/, asyn
 });
 
 Then(/^l'annonce pour la cabane apparaît sans mouvement$/, async ({ page }) => {
+  await montrerLaCarteDeLaFin(page, "cabane");
   await expect(annonceDeFin(page)).toBeVisible({ timeout: DELAI_D_UN_APPEL_SERVEUR_MS });
   await expect(annonceDeFin(page)).toHaveCSS("animation-name", "none");
 });

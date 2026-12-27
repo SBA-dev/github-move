@@ -15,6 +15,7 @@ import { jetonDe, profilDe } from "./profils-enfants.steps.ts";
 import { verifierModeDys } from "./reglages.steps.ts";
 import { journal, normaliser, terminerLaLecture } from "./voix.steps.ts";
 import { preparerLaFluence } from "./calcul-pour-les-autres-stories.steps.ts";
+import { montrerLaCarteDeLaFin, passerALaSuiteDeLaFin, rangDeLaCarte } from "../support/temps-de-la-fin.ts";
 
 // Story #33 : l'histoire des Savanturiers dans « Mes médailles », la fin de séance et l'écran d'un épisode.
 //
@@ -250,6 +251,7 @@ Then(/^« Réécouter » et « Fermer le livre » mesurent au moins 44 px de hau
 
 When(/^Léa (?:choisit|a choisi) « (Lire l'épisode|Épisode suivant|Fermer le livre) »$/, async ({ page }, nom: string) => {
   const conteneur = nom === "Lire l'épisode" ? finDeSeance(page) : ecranDeLEpisode(page);
+  if (nom === "Lire l'épisode") await passerALaSuiteDeLaFin(page);
   await conteneur.getByRole("button", { name: nom, exact: true }).click();
 });
 
@@ -381,6 +383,7 @@ When(/^Léa demande à écouter l'histoire$/, async ({ page }) => {
 
 async function verifierLAnnonce(page: Page, titre: string): Promise<void> {
   const annonce = annonceDuNouvelEpisode(page);
+  await montrerLaCarteDeLaFin(page, "episode");
   await expect(annonce).toBeVisible({ timeout: DELAI_D_UN_APPEL_SERVEUR_MS });
   await expect(annonce.getByText("Nouvel épisode !", { exact: true })).toBeVisible();
   await expect(annonce.getByText(titre, { exact: true })).toBeVisible();
@@ -395,6 +398,7 @@ Then(
 );
 
 Then(/^la fin de la séance propose « Lire l'épisode »$/, async ({ page }) => {
+  await passerALaSuiteDeLaFin(page);
   await expect(finDeSeance(page).locator(".actions-de-fin").getByRole("button", { name: "Lire l'épisode", exact: true })).toBeVisible({
     timeout: DELAI_D_UN_APPEL_SERVEUR_MS,
   });
@@ -428,22 +432,23 @@ Given(
   },
 );
 
-async function positionVerticale(element: Locator, nom: string): Promise<number> {
-  await expect(element, nom).toBeVisible({ timeout: DELAI_D_UN_APPEL_SERVEUR_MS });
-  const boite = await element.boundingBox();
-  expect(boite, `${nom} visible`).not.toBeNull();
-  return boite?.y ?? 0;
+/** #219 : une carte de récompense à la fois ; l'ordre est celui des cartes du temps 2 (décision 219.1). */
+async function rangDeLAnnonce(page: Page, element: Locator, carte: string): Promise<number> {
+  await expect(element, `annonce « ${carte} »`).not.toBeEmpty({ timeout: DELAI_D_UN_APPEL_SERVEUR_MS });
+  return await rangDeLaCarte(page, carte);
 }
 
 Then(
   /^la fin de la séance annonce, dans l'ordre, « ([^«»]+) » puis « Nouvel épisode ! » avec « ([^«»]+) »$/,
   async ({ page }, objet: string, titre: string) => {
     const cabane = page.getByTestId("annonce-de-la-cabane");
-    await expect(cabane.getByText(objet, { exact: true })).toBeVisible({ timeout: DELAI_D_UN_APPEL_SERVEUR_MS });
-    await verifierLAnnonce(page, titre);
-    expect(await positionVerticale(cabane, "annonce pour la cabane"), "la cabane est au-dessus de l'épisode").toBeLessThan(
-      await positionVerticale(annonceDuNouvelEpisode(page), "annonce du nouvel épisode"),
+    await expect(cabane).toContainText(objet, { timeout: DELAI_D_UN_APPEL_SERVEUR_MS });
+    expect(await rangDeLAnnonce(page, cabane, "cabane"), "la cabane vient avant l'épisode").toBeLessThan(
+      await rangDeLAnnonce(page, annonceDuNouvelEpisode(page), "episode"),
     );
+    await montrerLaCarteDeLaFin(page, "cabane");
+    await expect(cabane.getByText(objet, { exact: true })).toBeVisible();
+    await verifierLAnnonce(page, titre);
   },
 );
 
@@ -451,16 +456,17 @@ Then(
   /^la zone des nouveautés de la fin de la séance montre, dans l'ordre, l'objet de la cabane, le nouvel épisode, puis le badge$/,
   async ({ page }) => {
     const [cabane, episode, badge] = [
-      await positionVerticale(page.getByTestId("annonce-de-la-cabane"), "annonce pour la cabane"),
-      await positionVerticale(annonceDuNouvelEpisode(page), "annonce du nouvel épisode"),
-      await positionVerticale(page.getByTestId("annonce-de-nouveau-badge"), "annonce de nouveau badge"),
+      await rangDeLAnnonce(page, page.getByTestId("annonce-de-la-cabane"), "cabane"),
+      await rangDeLAnnonce(page, annonceDuNouvelEpisode(page), "episode"),
+      await rangDeLAnnonce(page, page.getByTestId("annonce-de-nouveau-badge"), "badge"),
     ];
-    expect(cabane, "la cabane est au-dessus de l'épisode").toBeLessThan(episode);
-    expect(episode, "l'épisode est au-dessus du badge").toBeLessThan(badge);
+    expect(cabane, "la cabane vient avant l'épisode").toBeLessThan(episode);
+    expect(episode, "l'épisode vient avant le badge").toBeLessThan(badge);
   },
 );
 
 Then(/^l'annonce du nouvel épisode apparaît sans mouvement$/, async ({ page }) => {
+  await montrerLaCarteDeLaFin(page, "episode");
   await expect(annonceDuNouvelEpisode(page)).toBeVisible({ timeout: DELAI_D_UN_APPEL_SERVEUR_MS });
   await expect(annonceDuNouvelEpisode(page)).toHaveCSS("animation-name", "none");
 });
@@ -495,6 +501,7 @@ Then(/^Capitaine Sam dit une félicitation, suivie de « (.+) »$/, async ({ pag
 
 Then(/^Léa atteint « Lire l'épisode » au clavier seulement$/, async ({ page }) => {
   const bouton = finDeSeance(page).getByRole("button", { name: "Lire l'épisode", exact: true });
+  await passerALaSuiteDeLaFin(page, { auClavier: true });
   await expect(bouton).toBeVisible({ timeout: DELAI_D_UN_APPEL_SERVEUR_MS });
   for (let essai = 0; essai < 10; essai++) {
     if (await bouton.evaluate((element) => element === document.activeElement)) return;

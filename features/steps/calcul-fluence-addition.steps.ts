@@ -20,6 +20,7 @@ import { estSurUnProfilReel, jouerAvecLeProfilReel } from "./profil-reel.ts";
 import { assurerLeProfil, jetonDe, profilDe } from "./profils-enfants.steps.ts";
 import { cleDe, EXPRESSIONS_PAR_PERSONNAGE, FELICITATIONS_COMMUNES, preparerProfil } from "./univers.steps.ts";
 import { attendreUneLecture, journal, laisserPasserLeDelaiDeLecture, normaliser, terminerLaLecture } from "./voix.steps.ts";
+import { passerALaSuiteDeLaFin } from "../support/temps-de-la-fin.ts";
 
 // Story #20 : calcul (choix au CP, clavier de cristaux ensuite), fluence (contre la montre) et addition posée.
 //
@@ -758,6 +759,7 @@ Given(/^Léa a fini cette fluence avec ([0-9]+) calculs? réussis?$/, async ({ p
 });
 
 When(/^Léa fait de nouveau cette fluence et la finit avec ([0-9]+) calculs? réussis?$/, async ({ page }, reussis: string) => {
+  await passerALaSuiteDeLaFin(page);
   await finDeSeance(page).getByRole("button", { name: "Rejouer", exact: true }).click();
   await expect(fluence(page)).toHaveAttribute("data-etat", "accueil");
   await donnerLeSignalDeDepart(page);

@@ -11,6 +11,7 @@ import { choisirLeaSur, estSurUnProfilReel, jouerAvecLeProfilReel } from "./prof
 import { choisirSonProfil, jetonDe, modifierLeProfil, ouvrirQuiJoue, profilDe } from "./profils-enfants.steps.ts";
 import { verifierModeDys } from "./reglages.steps.ts";
 import { journal, normaliser, reappliquerLAppareil, scenario, terminerLaLecture } from "./voix.steps.ts";
+import { passerALaSuiteDeLaFin } from "../support/temps-de-la-fin.ts";
 
 // Story #65 : l'écran « Mes médailles ». L'enfant l'ouvre par le bouton de son accueil, comme « Mon parcours ».
 //
@@ -192,6 +193,7 @@ async function atteindreLAccueilDeLea(famille: Famille, page: Page): Promise<voi
   if (!reglagesChanges && !muetAAppliquer) {
     if (await accueil(page).isVisible()) return;
     if (await finDeSeance.isVisible()) {
+      await passerALaSuiteDeLaFin(page);
       await finDeSeance.getByRole("button", { name: "Accueil", exact: true }).click();
       // « Accueil » mène à l'accueil de l'enfant, sans recharger : ce que l'appareil garde en mémoire (envois de séance) suit.
       await expect(accueil(page)).toBeVisible();

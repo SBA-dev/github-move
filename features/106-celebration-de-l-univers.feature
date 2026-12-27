@@ -622,8 +622,9 @@ Fonctionnalité: Une célébration propre à chaque univers
       Quand Léa réussit la dernière question de la séance
       Alors Coach Léo joue la célébration de l'univers « Sports » en portant « une écharpe rayée » : il marque un but, puis fait la glissade à genoux, l'avion ou la danse avec clin d'œil
       Et Léa lit « BUT ! »
-      Et la fin de la séance annonce pour Coach Léo « Coach Léo a reçu une écharpe rayée ! »
+      # Mise à jour par #219 : la célébration se joue au temps 1, la carte de la tenue vient ensuite, au temps 2
       Mais la célébration commune n'est pas jouée
+      Et la fin de la séance annonce pour Coach Léo « Coach Léo a reçu une écharpe rayée ! »
 
     @livraison-106h
     Scénario: Coach Léo qui porte déjà une tenue fait sa danse de victoire avec la tenue qu'il vient de recevoir
@@ -632,9 +633,10 @@ Fonctionnalité: Une célébration propre à chaque univers
       Et que Léa joue la séance complète de la leçon « Maths 1 »
       Quand Léa réussit la dernière question de la séance
       Alors Coach Léo joue la célébration de l'univers « Sports » en portant « un nœud papillon »
-      Et la fin de la séance annonce pour Coach Léo « Coach Léo a reçu un nœud papillon ! »
       # Réponse 106.50 : le personnage guide n'apparaît qu'une fois, dans la scène
+      # Mise à jour par #219 : la scène se joue au temps 1, la carte de la tenue vient ensuite, au temps 2
       Mais pendant la célébration, l'encart « Pour Coach Léo » ne montre pas le petit dessin de Coach Léo
+      Et la fin de la séance annonce pour Coach Léo « Coach Léo a reçu un nœud papillon ! »
 
   Règle: Une seule célébration de l'univers par fin : quand la séance rend aussi une matière réussie, c'est la célébration de la matière, et la tenue reçue reste annoncée (106h)
 
@@ -648,8 +650,9 @@ Fonctionnalité: Une célébration propre à chaque univers
       Et que Léa joue la séance complète de la leçon « L'eau »
       Quand Léa réussit la dernière question de la séance
       Alors Coach Léo joue une seule fois la célébration de l'univers « Sports », en portant « une écharpe rayée »
-      Et la fin de la séance annonce « Matière réussie ! », puis, pour Coach Léo, « Coach Léo a reçu une écharpe rayée ! »
+      # Mise à jour par #219 : la célébration se joue au temps 1, les cartes de la matière et de la tenue viennent ensuite
       Mais la célébration commune n'est pas jouée
+      Et la fin de la séance annonce « Matière réussie ! », puis, pour Coach Léo, « Coach Léo a reçu une écharpe rayée ! »
 
   Règle: Pendant toute célébration de l'univers, le personnage guide porte la tenue portée choisie dans « Mes médailles » (106h)
 
@@ -687,8 +690,9 @@ Fonctionnalité: Une célébration propre à chaque univers
       Étant donné que Léa a gagné 4 étoiles en tout
       Et que Léa joue la séance complète de la leçon « Maths 1 »
       Quand Léa réussit la dernière question de la séance
-      Alors les lecteurs d'écran annoncent une seule fois « Coach Léo a reçu une écharpe rayée ! »
-      Mais les lecteurs d'écran n'annoncent ni « BUT ! » ni le dessin de la célébration
+      # Mise à jour par #219 : la célébration se joue au temps 1, la carte de la tenue vient ensuite, au temps 2
+      Alors les lecteurs d'écran n'annoncent ni « BUT ! » ni le dessin de la célébration
+      Et les lecteurs d'écran annoncent une seule fois « Coach Léo a reçu une écharpe rayée ! »
 
   Règle: La danse de victoire n'enregistre rien : après elle, le personnage guide porte toujours la tenue portée choisie par l'enfant (106h)
 
