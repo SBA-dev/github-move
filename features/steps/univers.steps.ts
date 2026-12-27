@@ -163,8 +163,10 @@ When(/^Léa et Tom commencent à jouer, chacun sur sa tablette$/, async ({ brows
 });
 
 // Story #184 : le profil de l'en-tête ramène à l'accueil (« Qui joue ? »), comme le faisait le nom de l'application.
+// Une étape précédente a pu laisser Léa sur « Qui joue ? », où l'en-tête n'a pas de profil : le nom de l'application y mène.
 When(/^Léa revient à l'accueil par son profil dans l'en-tête$/, async ({ page }) => {
-  await profilDeLEnTete(page).click();
+  const enTete = page.getByRole("banner");
+  await profilDeLEnTete(page).or(enTete.getByRole("button", { name: "Savanturier", exact: true })).first().click();
   await expect(page).toHaveURL(/\/$/);
 });
 
