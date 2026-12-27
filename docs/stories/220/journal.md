@@ -10,8 +10,8 @@
 - Étape 2 terminée : 7 scénarios `@issue-220` ; décisions 220.1 à 220.6 dans la fiche (question 1 du cadrage : oui,
   hors séance aussi).
 - Étape 3 : RED (7/7 rouges : badge introuvable) commité, puis GREEN : `BadgeDeVoixAbsente` + emplacement par portail
-  dans la zone de parole du personnage guide ; 7/7 verts sur `telephone` et `tablette`. Aucune règle pure nouvelle (pas
-  de test unitaire : la règle du message est déjà couverte dans `_shared/voix`).
+  dans la zone de parole du personnage guide ; 7/7 verts sur `telephone` et `tablette`. La règle du message est déjà
+  couverte dans `_shared/voix` ; l'emplacement du badge a ses tests Deno (voir plus bas).
 - Étape 4 (review par l'agent) : z-index du badge ramené sous la barre du haut de séance (collante) ; état replié
   réutilise la classe `visuellement-cache`.
 - Étape 5 : E2E du périmètre sur `telephone` (#7, #15, #16, #27, #29, #65, #73, #79, #129, #182, #183, #216, #220).
