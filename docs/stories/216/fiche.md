@@ -48,7 +48,10 @@ la place du haut-parleur à 360 px.
 7. **Scénarios de #12** : les deux scénarios « valeurs par défaut » de #12 créaient Léa au **CE1** ; ils passent au
    **CE2**, où le défaut reste « non » (la règle par défaut de #12 est inchangée à partir du CE2 ; le CP et le CE1
    sont décrits ici).
-8. **Vocabulaire** : « haut-parleur d'un choix » entre au glossaire, marqué *(à valider)*.
+8. **Le haut-parleur est un geste de l'enfant** : en séance, en révision et au test de départ, le toucher met fin à
+   ce qui se dit (consigne, liste des choix, encouragement), comme toucher une bulle, puis lit ce seul choix ; la
+   suite de la consigne n'est pas reprise (l'enfant peut la réécouter avec « Réécouter »).
+9. **Vocabulaire** : « haut-parleur d'un choix » entre au glossaire, marqué *(à valider)*.
 
 ## Hors périmètre
 
