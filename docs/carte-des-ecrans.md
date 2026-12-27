@@ -34,6 +34,7 @@ Conventions :
 | Épisode de l'histoire (`/histoire/<n>`) | livre de l'épisode, annonce d'un nouvel épisode | `src/histoire/` | Motivation | — | #33 |
 | Univers et personnage guide | paysage, dessin du personnage guide, palettes, jetons | `src/univers/` (`Paysage.tsx`, `PersonnageGuide.tsx`, `personnages/`, `palettes.ts`) | Motivation | — | #6, #96, #102 |
 | Voix | lecture à voix haute, choix de la voix, effets sonores | `src/voix/` ; domaine `_shared/voix/` | Voix | — | #7, #15, #182 |
+| Badge de voix absente | badge près de la bulle du personnage guide (séance, page de la leçon, accueil, médailles, test de départ ; ailleurs en haut à gauche de l'écran) ; le toucher ouvre le message de voix bloquée ou de voix indisponible | `src/voix/BadgeDeVoixAbsente.tsx` (badge et `EmplacementDuBadgeDeVoixAbsente`), posé par `src/Application.tsx` | Voix | — | #79, #182, #220 |
 | Mode dys | police, espacement, syllabes | `src/reglages/mode-dys.tsx` ; domaine `_shared/voix/` (syllabes) | Famille, Voix | — | #12 |
 | Transitions et animations | arrivée d'un écran, mouvements réduits | `src/transitions/`, `src/boutons/` | transverse | — | #97 |
 

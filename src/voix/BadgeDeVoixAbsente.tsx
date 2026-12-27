@@ -44,7 +44,12 @@ export function BadgeDeVoixAbsente({ message }: Props) {
           </svg>
         </button>
       )}
-      <div role="status" id={idDuMessage} className="message-de-voix-absente" data-ouvert={ouvert || undefined}>
+      <div
+        role="status"
+        id={idDuMessage}
+        className={ouvert ? "message-de-voix-absente" : "message-de-voix-absente visuellement-cache"}
+        data-ouvert={ouvert || undefined}
+      >
         {message}
       </div>
     </div>

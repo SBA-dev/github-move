@@ -182,10 +182,10 @@ button[data-son="muet"] { background: var(--principale-foncee); }
 .aide-ecran-d-accueil p { margin: 0; }
 /* Badge de voix absente (#220) : il remplace le bandeau du message de voix bloquée ou de voix indisponible. Posé dans
    la zone de parole du personnage guide (ou, à défaut, en haut à gauche de l'écran), il ne prend aucune place et ne
-   décale rien. Le message, replié, reste annoncé aux lecteurs d'écran ; ouvert, il passe par-dessus, sans rien pousser. */
+   décale rien (sous la barre du haut de séance, collante). Le message, replié (.visuellement-cache), reste annoncé aux lecteurs d'écran ; ouvert, il passe par-dessus, sans rien pousser. */
 .emplacement-du-badge-de-voix-absente { display: contents; }
 .guide-et-parole:has(> .emplacement-du-badge-de-voix-absente) { position: relative; }
-.voix-absente { position: absolute; inset: 0; z-index: 3; pointer-events: none; text-align: start; }
+.voix-absente { position: absolute; inset: 0; z-index: 2; pointer-events: none; text-align: start; }
 .ecran > .voix-absente { inset: 0 max(16px, env(safe-area-inset-right)) auto max(16px, env(safe-area-inset-left)); }
 .badge-de-voix-absente {
   position: absolute;
@@ -211,7 +211,6 @@ button[data-son="muet"] { background: var(--principale-foncee); }
 /* En séance, le badge se pose au coin de la bulle, entre elle et le personnage guide ; sans bulle, à gauche de « Réécouter ». */
 .parole-et-reecouter .badge-de-voix-absente { left: -22px; }
 .texte-de-la-bulle:has(> .consigne-de-l-exercice:empty):has(> .bulle:empty) .badge-de-voix-absente { top: -22px; left: -52px; }
-.message-de-voix-absente:not([data-ouvert]) { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 .message-de-voix-absente[data-ouvert] {
   position: absolute;
   top: 34px;
