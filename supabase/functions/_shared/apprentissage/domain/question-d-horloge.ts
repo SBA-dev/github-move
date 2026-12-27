@@ -98,7 +98,9 @@ export class QuestionDHorloge implements QuestionPosee {
 
   /** Les heures proposées telles que le personnage guide les dit, dans l'ordre des choix affichés. */
   private heuresDitesDesChoix(choix: readonly string[]): string[] {
-    return choix.flatMap((texte) => this.heuresDites.filter((proposee) => proposee.texte === texte).map(({ dite }) => dite));
+    return choix.flatMap((texte) =>
+      this.heuresDites.filter((proposee) => proposee.texte === texte).map(({ dite }) => dite)
+    );
   }
 
   aideApresErreur(): string {
