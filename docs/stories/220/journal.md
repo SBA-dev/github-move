@@ -27,3 +27,11 @@
   (`EmplacementsDuBadge`, testé en Deno, 5 tests) ne fait plus rendre que le badge.
 - `main` intégré (#184, en-tête compact et dock) : tsc, build, 3385 tests Deno, lint et fmt verts ; E2E du périmètre
   relancé avec #184.
+- Rejeu du 2e passage (523 scénarios après #184) : 507 verts, 16 rouges ; au rejeu, 13 verts ; restent #183
+  « Réécouter » et #29 « salutation » (rouges sur `main`) et #15 « La voix imposée sur la tablette ne change pas les
+  autres appareils », qui ouvre un second appareil sur le port 5173 en dur (inaccessible depuis le port 5373 de cette
+  voie ; sans lien avec la story).
+- `main` intégré (#218, chemin de la séance) : tsc, build, 3390 tests Deno, lint et fmt verts ; scénarios touchés
+  (#7, #79, #182, #183, #216, #218, #220) sur `telephone` : 166 verts, 4 rouges dont 2 verts au rejeu, et #183
+  « Réécouter » et #79 « Au début de l'exercice suivant… » rouges sur `main` ; `@issue-220` sur `tablette` : 7/7.
+- Étape 6 : PR #256. Étape 7 : merge par l'agent (0045).
