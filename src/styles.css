@@ -225,12 +225,64 @@ button[data-son="muet"] { background: var(--principale-foncee); }
   color: var(--texte);
 }
 .aide-ecran-d-accueil p { margin: 0; }
-.voix-bloquee:empty { display: none; }
-.voix-bloquee {
+/* Badge de voix absente (#220) : il remplace le bandeau du message de voix bloquée ou de voix indisponible. Posé dans
+   la zone de parole du personnage guide (ou, à défaut, en haut à gauche de l'écran), il ne prend aucune place et ne
+   décale rien (sous la barre du haut de séance, collante). Le message, replié (.visuellement-cache), reste annoncé aux lecteurs d'écran ; ouvert, il passe par-dessus, sans rien pousser. */
+.emplacement-du-badge-de-voix-absente { display: contents; }
+.guide-et-parole:has(> .emplacement-du-badge-de-voix-absente) { position: relative; }
+.voix-absente { position: absolute; inset: 0; z-index: 2; pointer-events: none; text-align: start; }
+.ecran > .voix-absente { inset: 0 max(16px, env(safe-area-inset-right)) auto max(16px, env(safe-area-inset-left)); }
+.badge-de-voix-absente {
+  position: absolute;
+  top: -14px;
+  left: -12px;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  color: var(--texte);
+  background: transparent;
+  box-shadow: none;
+  pointer-events: auto;
+}
+.badge-de-voix-absente:hover { background: transparent; }
+.badge-de-voix-absente:focus-visible { outline: 3px solid var(--texte); outline-offset: 0; }
+.badge-de-voix-absente svg { display: block; }
+.badge-de-voix-absente .pastille-du-badge { fill: var(--avertissement-fond); stroke: var(--contour); stroke-width: 2.5; }
+.ecran > .voix-absente .badge-de-voix-absente { top: 0; }
+/* En séance, le badge se pose au coin de la bulle, entre elle et le personnage guide ; sans bulle, à gauche de « Réécouter ». */
+.parole-et-reecouter .badge-de-voix-absente { left: -22px; }
+.texte-de-la-bulle:has(> .consigne-de-l-exercice:empty):has(> .bulle:empty) .badge-de-voix-absente { top: -22px; left: -52px; }
+.message-de-voix-absente[data-ouvert] {
+  position: absolute;
+  top: 34px;
+  left: 0;
+  right: 0;
+  min-width: min(16rem, calc(100vw - 32px));
   padding: 12px 18px;
   border-radius: var(--rayon);
   background: var(--avertissement-fond);
   font-weight: 700;
+  overflow-wrap: anywhere;
+  pointer-events: auto;
+}
+.ecran > .voix-absente .message-de-voix-absente[data-ouvert] { top: 48px; }
+.guide-et-parole > .emplacement-du-badge-de-voix-absente .message-de-voix-absente[data-ouvert] {
+  left: 50%;
+  right: auto;
+  width: min(20rem, calc(100vw - 32px));
+  min-width: 0;
+  transform: translateX(-50%);
+}
+.texte-de-la-bulle:has(> .consigne-de-l-exercice:empty):has(> .bulle:empty) .message-de-voix-absente[data-ouvert] {
+  top: 26px;
+  left: auto;
+  right: -56px;
+  width: min(20rem, calc(100vw - 32px));
+  min-width: 0;
 }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; transition: none !important; }
@@ -662,7 +714,7 @@ button.tuile .nom-de-la-tuile, button.tuile .nom-de-la-matiere { font-size: 1.1r
 
 /* Panneaux d'aventure : contour épais, coins arrondis, petite ombre basse. */
 :is(
-  .bulle, .consigne, .aide-ecran-d-accueil, .voix-bloquee, .message-erreur, .choix-de-voix, .connexion, .pour-les-adultes,
+  .bulle, .consigne, .aide-ecran-d-accueil, .message-de-voix-absente[data-ouvert], .message-erreur, .choix-de-voix, .connexion, .pour-les-adultes,
   .recipient, .pastille, .texte-de-lecture, .carte-de-la-poesie, .texte-a-trous, .tableau-de-conjugaison, .date-du-jour,
   .pastille-de-serie, .objectif-du-jour, .nombre-de-lecons, .phrase-de-la-cabane, .phrase-sans-badge, .operation-posee,
   .resultat-de-l-addition, .invite-de-pose, .texte-de-l-episode, .profils-de-l-espace-parent, .suivi-de-l-espace-parent,

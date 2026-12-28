@@ -485,7 +485,9 @@ Then(/^Noisette dit, et l'écran affiche :$/, async ({ page }, texte: string) =>
 Then(
   /^la proposition du test de départ propose « Oui, on y va ! » et « Plus tard »$/,
   async ({ page }) => {
-    await expect(proposition(page).getByRole("button").filter({ hasNotText: "Réécouter" })).toHaveText(["Oui, on y va !", "Plus tard"]);
+    // #220 : le badge de voix absente, posé près de la bulle du personnage guide, n'est pas un choix de la proposition.
+    const choix = proposition(page).getByRole("button").filter({ hasNotText: "Réécouter" }).filter({ hasNot: page.locator(".pastille-du-badge") });
+    await expect(choix).toHaveText(["Oui, on y va !", "Plus tard"]);
   },
 );
 

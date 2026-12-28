@@ -6,3 +6,9 @@ export { ContexteDeLaLecture, useLectureEnCours } from "./lecture-en-cours.ts";
 export { messageDeLectureEmpechee } from "./message-de-lecture-empechee.ts";
 export { ContexteDeLEcouteDUnChoix, useEcouteDUnChoix } from "./ecoute-d-un-choix.ts";
 export type { EcouterUnChoix } from "./ecoute-d-un-choix.ts";
+export {
+  BadgeDeVoixAbsenteASaPlace,
+  ContexteDuBadgeDeVoixAbsente,
+  EmplacementDuBadgeDeVoixAbsente,
+} from "./BadgeDeVoixAbsente.tsx";
+export { EmplacementsDuBadge } from "./emplacements-du-badge.ts";
