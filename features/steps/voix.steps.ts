@@ -647,6 +647,16 @@ async function texteLuAvantLaLectureDesChoix(page: Page): Promise<string> {
 
 Then(/^Léa entend de nouveau Noisette lire « ([^«»]+) »$/, async ({ page }, texte: string) => {
   const lotsAvant = scenario(page).relitPendantLaQuestion?.lotsAvant;
+  const lotsAvantLeClic = lotsAvantLeClicSurReecouter.get(page);
+  if (lotsAvant === undefined && lotsAvantLeClic !== undefined) {
+    // Le personnage guide a pu réagir à une réponse juste avant ou juste après le toucher de « Réécouter » : on attend
+    // une lecture postérieure au toucher qui dit le texte.
+    await expect.poll(async () => {
+      const { lots, lecture } = await journal(page);
+      return lots > lotsAvantLeClic && lecture.texte === normaliser(texte);
+    }).toBe(true);
+    return;
+  }
   await expect.poll(async () => (await journal(page)).lots).toBe(lotsAvant === undefined ? 2 : lotsAvant + 1);
   expect((await journal(page)).lecture.texte).toBe(normaliser(texte));
 });
