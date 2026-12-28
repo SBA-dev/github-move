@@ -13,3 +13,8 @@ du pipeline, aucun terme nouveau). Story de contenu : une seule session tient to
 - Voix : 6 phrases sans MP3 (test de couverture rouge) ; fabriquées avec `tom-1` (Piper 1.8.0 et modèle dans le
   scratchpad), MP3 témoin d'une phrase existante : même empreinte, même format.
 - Étape 3 terminée (pytest 3 018 verts, deno 3 380 verts, tsc, lint, fmt, build).
+- E2E du périmètre (#18, #79, #183, #216, `telephone`) : la consigne sans guillemets intérieurs fait passer le
+  scénario #79 « relire la consigne au milieu d'un exercice ordre » par l'étape stricte de `voix.steps.ts` ; elle
+  attend maintenant une lecture postérieure au toucher, et « Léa demande à réécouter la consigne » attend un silence
+  de 1,5 s (la réaction du personnage guide vient après l'effet sonore). #79 : 34/34 verts.
+- `main` intégré (#257, chemin de la séance) ; tout repassé au vert. Étape 5 terminée.
