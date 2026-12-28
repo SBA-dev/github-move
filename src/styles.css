@@ -646,7 +646,7 @@ button.secondaire:hover { background: var(--fond-doux); }
 }
 .formulaire-de-profil .actions { display: flex; flex-wrap: wrap; gap: 8px; }
 .profils-de-l-espace-parent .confirmation { font-weight: 700; }
-.accueil-de-l-enfant { display: grid; justify-items: center; gap: 12px; max-width: 100%; }
+.accueil-de-l-enfant { display: grid; align-content: start; justify-items: center; gap: 12px; max-width: 100%; }
 .accueil-de-l-enfant > * { max-width: 100%; }
 .date-du-jour { margin: 0; padding: 6px 14px; border-radius: var(--rayon); background: var(--surface-voilee); font-weight: 700; }
 .pastille-de-serie { display: flex; align-items: center; justify-content: center; gap: 8px; max-width: min(100%, 480px); margin: 0; padding: 6px 14px; border-radius: var(--rayon); background: var(--surface-voilee); font-weight: 700; text-align: center; overflow-wrap: anywhere; }
@@ -1819,3 +1819,15 @@ button.lecon-du-parcours[data-matiere] .titre-de-la-lecon { flex: 1 1 auto; min-
 .onglets-des-matieres [role="tab"][data-matiere][aria-selected="true"] { background: var(--couleur-de-la-matiere); }
 .grande-tuile .matiere-et-niveau, .page-de-la-lecon .niveau-et-matiere, .titre-du-parcours { display: inline-flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 8px; }
 .pastille-de-badge .pictogramme-de-matiere { width: 2.25rem; height: 2.25rem; }
+
+/* #215 : l'accueil n'a qu'un grand bouton « Jouer » ; le reste est replié sous « Autre chose ». */
+.bouton-jouer .lecon-du-bouton-jouer { display: grid; justify-items: center; gap: 2px; }
+.bouton-jouer .lecon-du-bouton-jouer p { margin: 0; }
+.bouton-jouer .matiere-et-niveau { display: inline-flex; align-items: center; gap: 6px; color: var(--principale-foncee); }
+.bouton-jouer .titre-de-la-lecon { font-size: 1.2rem; color: var(--principale-foncee); }
+.bouton-jouer button.jouer { display: inline-flex; align-items: center; justify-content: center; gap: 10px; min-width: min(100%, 220px); min-height: 64px; font-size: 1.5rem; }
+.bouton-jouer .icone-du-bouton-jouer { width: 28px; height: 28px; fill: currentColor; flex: none; }
+.bouton-jouer button.autre-chose { min-height: 44px; }
+.autres-idees { display: grid; justify-items: center; gap: 12px; width: 100%; }
+.autres-idees > * { max-width: 100%; }
+.autres-idees[hidden] { display: none; }
