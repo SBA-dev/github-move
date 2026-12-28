@@ -29,15 +29,16 @@ const annonceDuNouvelEpisode = (page: Page) => page.getByTestId("annonce-du-nouv
 const deuxImages = (page: Page) =>
   page.evaluate(() => new Promise<void>((fait) => requestAnimationFrame(() => requestAnimationFrame(() => fait()))));
 
-/** L'accueil de Léa est là, et la quête (ou son absence) est connue : une absence ne prouve rien avant la fin des lectures. */
+/**
+ * L'accueil de Léa est là, et la quête (ou son absence) est connue : une absence ne prouve rien avant la fin des lectures.
+ * Depuis #215, « Jouer » peut rester (la suite, ou « Mon parcours ») : seule la quête proposée doit manquer.
+ */
 async function verifierQueRienNEstProposeALAccueil(page: Page): Promise<void> {
   await laisserLAccueilSeCalculer(page);
   for (let essai = 0; essai < 3; essai++) {
     await page.waitForLoadState("networkidle");
     await deuxImages(page);
     await expect(queteProposee(page)).toHaveCount(0);
-    await expect(accueil(page).getByRole("button", { name: "Oui, on y va !", exact: true })).toHaveCount(0);
-    await expect(accueil(page).getByRole("button", { name: "Autre chose", exact: true })).toHaveCount(0);
   }
 }
 
@@ -75,8 +76,8 @@ Then(/^(Noisette|Coach Léo) propose la quête du jour « (.+) »$/, async ({ pa
   await expect(accueil(page).getByTestId("parole").filter({ hasText: /quête/i })).toHaveCount(0);
 });
 
-Then(/^la quête du jour propose « Oui, on y va ! » et « Autre chose »$/, async ({ page }) => {
-  await expect(quete(page).getByRole("button")).toHaveText(["Oui, on y va !", "Autre chose"]);
+Then(/^la quête du jour propose « Jouer » et « Autre chose »$/, async ({ page }) => {
+  await expect(quete(page).getByRole("button")).toHaveText(["Jouer", "Autre chose"]);
 });
 
 Then(/^la quête du jour de Léa propose la leçon « ([^«»]+) »$/, async ({ page }, titre: string) => {
@@ -124,9 +125,11 @@ async function appuyer(page: Page, bouton: Locator, auClavier: boolean): Promise
 
 async function choisirDansLaQuete(page: Page, choix: string, auClavier: boolean): Promise<void> {
   await surLAccueilDeLea(page);
-  await expect(queteProposee(page)).toBeVisible({ timeout: DELAI_DU_CALCUL_MS });
-  const bouton = queteProposee(page).getByRole("button", { name: choix, exact: true });
-  if (choix === "Oui, on y va !") {
+  // « Jouer » accepte la quête proposée ; « Autre chose » se choisit aussi quand « Jouer » fait autre chose (#215).
+  const zone = choix === "Jouer" ? queteProposee(page) : quete(page);
+  await expect(zone).toBeVisible({ timeout: DELAI_DU_CALCUL_MS });
+  const bouton = zone.getByRole("button", { name: choix, exact: true });
+  if (choix === "Jouer") {
     const proposition = (await propositionDeLaQuete(page).textContent()) ?? "";
     const titre = /la leçon « ([^«»]+) »/.exec(proposition)?.[1];
     if (titre !== undefined) etat(page).courante = leconDeTitre(page, titre);
@@ -135,11 +138,11 @@ async function choisirDansLaQuete(page: Page, choix: string, auClavier: boolean)
   await appuyer(page, bouton, auClavier);
 }
 
-When(/^Léa choisit « (Oui, on y va !|Autre chose) » à la quête du jour(, au clavier seulement)?$/, async ({ page }, choix: string, clavier: string | undefined) => {
+When(/^Léa choisit « (Jouer|Autre chose) » à la quête du jour(, au clavier seulement)?$/, async ({ page }, choix: string, clavier: string | undefined) => {
   await choisirDansLaQuete(page, choix, clavier != null);
 });
 
-Given(/^Léa a choisi « (Oui, on y va !|Autre chose) » à la quête du jour$/, async ({ page }, choix: string) => {
+Given(/^Léa a choisi « (Jouer|Autre chose) » à la quête du jour$/, async ({ page }, choix: string) => {
   await choisirDansLaQuete(page, choix, false);
 });
 
@@ -167,6 +170,12 @@ Then(/^Noisette dit « ([^«»]+) »$/, { tags: "@issue-101" }, async ({ page },
   }, { intervals: [100], timeout: DELAI_DU_CALCUL_MS, message: `« ${texte} » est dite à voix haute` }).toBe(true);
 });
 
+Then(/^les autres idées de l'accueil de Léa sont dépliées$/, async ({ page }) => {
+  await surLAccueilDeLea(page);
+  await expect(accueil(page).getByRole("button", { name: "Autre chose", exact: true })).toHaveAttribute("aria-expanded", "true", { timeout: DELAI_DU_CALCUL_MS });
+  await expect(accueil(page).getByTestId("autres-idees")).not.toHaveAttribute("hidden");
+});
+
 When(/^Léa revient en arrière$/, { tags: "@issue-101" }, async ({ page }) => {
   await page.goBack();
 });
@@ -192,9 +201,9 @@ Then(
 
 // --- Accessibilité
 
-Then(/^« Oui, on y va ! » et « Autre chose » mesurent au moins 44 px de haut$/, async ({ page }) => {
+Then(/^« Jouer » et « Autre chose » mesurent au moins 44 px de haut$/, async ({ page }) => {
   await expect(queteProposee(page)).toBeVisible({ timeout: DELAI_DU_CALCUL_MS });
-  for (const nom of ["Oui, on y va !", "Autre chose"]) {
+  for (const nom of ["Jouer", "Autre chose"]) {
     const boite = await queteProposee(page).getByRole("button", { name: nom, exact: true }).boundingBox();
     expect(boite, `« ${nom} » visible`).not.toBeNull();
     expect(boite?.height ?? 0, `hauteur de « ${nom} »`).toBeGreaterThanOrEqual(44);

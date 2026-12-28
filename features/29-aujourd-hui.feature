@@ -81,6 +81,7 @@ Fonctionnalité: Écran « Aujourd'hui » : l'accueil de l'enfant
       Alors la leçon du jour de Léa est « Le son in », avec « Français · CE1 »
       Et l'accueil de Léa affiche « Noisette t'attend pour une nouvelle leçon. »
 
+    # #215 : « Commencer » est parmi les autres idées, sous « Autre chose », quand « Jouer » propose le test de départ
     Scénario: « Commencer » ouvre la page de la leçon du jour
       Étant donné que Léa a un profil enfant préparé de niveau CE1 dans l'univers « Animaux de la forêt »
       Et que Léa a choisi son profil enfant dans « Qui joue ? »
@@ -261,6 +262,9 @@ Fonctionnalité: Écran « Aujourd'hui » : l'accueil de l'enfant
 
   Règle: Les tuiles du jour proposent ce qui est dû aujourd'hui, seulement quand c'est dû, toujours dans le même ordre : « À revoir », puis « Mon test de départ »
 
+    # #215 : le test de départ est proposé par le bouton « Jouer », tant qu'il n'est pas fait ; « À revoir » reste
+    # parmi les autres idées, sous « Autre chose », quand « Jouer » fait autre chose (docs/stories/215/fiche.md)
+
     # Réponse 29.7 b
     Plan du Scénario: Avec <dues> question(s) due(s), la tuile « À revoir » annonce « <annonce> »
       Étant donné que Léa a un profil enfant préparé de niveau CE1 dans l'univers « Animaux de la forêt »
@@ -289,25 +293,20 @@ Fonctionnalité: Écran « Aujourd'hui » : l'accueil de l'enfant
       Quand Léa ouvre la tuile « À revoir » de son accueil
       Alors l'écran s'intitule « Je révise mes erreurs », avec « Révision »
 
-    # Réponse 29.7 c
-    Scénario: Tant que le test de départ n'est pas fait, l'accueil propose la tuile « Mon test de départ »
+    # Réponse 29.7 c ; #215 : c'est « Jouer » qui le propose
+    @issue-215
+    Scénario: Tant que le test de départ n'est pas fait, l'accueil le propose par « Jouer »
       Étant donné que Léa a un profil enfant préparé de niveau CE1 dans l'univers « Animaux de la forêt »
       Quand Léa choisit son profil enfant dans « Qui joue ? »
-      Alors l'accueil de Léa propose la tuile « Mon test de départ », avec « Quelques questions pour commencer au bon endroit »
+      Alors « Jouer » propose le test de départ, avec « Ta quête du jour : un petit jeu de questions, pour commencer au bon endroit. On y va ? »
 
-    # Réponse 29.7 c
-    Scénario: La tuile « Mon test de départ » ouvre la proposition du test de départ
-      Étant donné que Léa a un profil enfant préparé de niveau CE1 dans l'univers « Animaux de la forêt »
-      Et que Léa a choisi son profil enfant dans « Qui joue ? »
-      Quand Léa ouvre la tuile « Mon test de départ » de son accueil
-      Alors la proposition du test de départ s'affiche pour Léa
-
-    # Réponse 29.7 c
-    Scénario: Une fois le test de départ fait, l'accueil ne propose plus la tuile « Mon test de départ »
+    # Réponse 29.7 c ; #215
+    @issue-215
+    Scénario: Une fois le test de départ fait, « Jouer » ne propose plus le test de départ
       Étant donné que Léa a un profil enfant préparé de niveau CE1 dans l'univers « Animaux de la forêt »
       Et que Léa a déjà fait le test de départ
       Quand Léa choisit son profil enfant dans « Qui joue ? »
-      Alors l'accueil de Léa ne propose pas la tuile « Mon test de départ »
+      Alors « Jouer » ouvre la leçon « Le son in », avec « Français · CE1 »
 
     Scénario: Sans question due et le test de départ fait, l'accueil ne propose aucune tuile du jour
       Étant donné que Léa a un profil enfant préparé de niveau CE1 dans l'univers « Animaux de la forêt »
@@ -316,14 +315,16 @@ Fonctionnalité: Écran « Aujourd'hui » : l'accueil de l'enfant
       Alors l'accueil de Léa ne propose aucune tuile du jour
       Mais la leçon du jour de Léa est « Le son in », avec « Français · CE1 »
 
-    # Réponse 29.6
-    Scénario: La tuile « À revoir » vient avant la tuile « Mon test de départ »
+    # Réponse 29.6 ; #215 : le test de départ passe dans « Jouer », « À revoir » reste parmi les autres idées
+    @issue-215
+    Scénario: Avec le test de départ à faire, « Jouer » le propose et la tuile « À revoir » reste parmi les autres idées
       Étant donné que Léa a un profil enfant préparé de niveau CE1 dans l'univers « Animaux de la forêt »
       Et que Léa a pour questions retenues de la leçon « Les sons de révision » :
         | question                  | date de révision |
         | Quel mot a le son ou ?    | hier             |
       Quand Léa choisit son profil enfant dans « Qui joue ? »
-      Alors les tuiles du jour de l'accueil de Léa se suivent ainsi : « À revoir », puis « Mon test de départ »
+      Alors « Jouer » propose le test de départ, avec « Ta quête du jour : un petit jeu de questions, pour commencer au bon endroit. On y va ? »
+      Et l'accueil de Léa propose la tuile « À revoir », avec « 1 petite erreur des jours passés »
 
   Règle: L'objectif du jour encourage à jouer 2 leçons dans la journée : chaque leçon terminée compte une fois, la séance de révision compte pour une, le test de départ ne compte pas, et rien ne s'arrête quand il est atteint
 
@@ -491,7 +492,7 @@ Fonctionnalité: Écran « Aujourd'hui » : l'accueil de l'enfant
       Et que Léa a un profil enfant préparé de niveau CE1 dans l'univers « Animaux de la forêt »
       Quand Léa choisit son profil enfant dans « Qui joue ? »
       Alors la page tient dans la largeur de l'écran
-      Et « Commencer », chaque tuile de l'accueil et chaque bouton du dock mesurent au moins 44 px de haut
+      Et « Jouer », « Autre chose », chaque tuile de l'accueil et chaque bouton du dock mesurent au moins 44 px de haut
 
   Règle: Un dock mène à l'accueil, à « Mon parcours », à « Toutes les leçons » et à « Mes médailles », et marque l'écran en cours ; « Changer d'enfant » reste sur l'accueil
 
@@ -579,7 +580,7 @@ Fonctionnalité: Écran « Aujourd'hui » : l'accueil de l'enfant
       Et que Léa a un profil enfant préparé de niveau CE1 dans l'univers « Animaux de la forêt »
       Quand Léa choisit son profil enfant dans « Qui joue ? »
       Alors la page tient dans la largeur de l'écran
-      Et « Commencer », chaque tuile de l'accueil et chaque bouton du dock mesurent au moins 44 px de haut
+      Et « Jouer », « Autre chose », chaque tuile de l'accueil et chaque bouton du dock mesurent au moins 44 px de haut
 
     Scénario: Avec les mouvements réduits, l'accueil s'affiche sans animation
       Étant donné que l'appareil demande des mouvements réduits

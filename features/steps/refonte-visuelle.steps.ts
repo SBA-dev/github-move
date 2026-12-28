@@ -279,9 +279,9 @@ function ledock(page: Page, nom: string): Locator {
 Then(/^la couleur principale de l'univers « ([^«»]+) » se voit sur (.+)$/, async ({ page }, univers: string, element: string) => {
   const couleurs = couleursDe(univers);
   const surLEcran = async () => await laCouleurSeVoit(page, couleurs);
-  if (element === "« Commencer » et le bouton « Accueil » du dock, marqué comme l'écran en cours") {
-    const commencer = page.getByRole("button", { name: "Commencer", exact: true });
-    await expect.poll(() => laCouleurSeVoit(page, couleurs, commencer), { message: "« Commencer »" }).toBeGreaterThan(0);
+  if (element === "« Jouer » et le bouton « Accueil » du dock, marqué comme l'écran en cours") {
+    const jouer = page.getByRole("button", { name: "Jouer", exact: true });
+    await expect.poll(() => laCouleurSeVoit(page, couleurs, jouer), { message: "« Jouer »" }).toBeGreaterThan(0);
     const accueil = ledock(page, "Accueil");
     await expect(accueil).toHaveAttribute("aria-current", "page");
     await expect.poll(() => laCouleurSeVoit(page, couleurs, accueil), { message: "bouton « Accueil » du dock" }).toBeGreaterThan(0);
@@ -538,7 +538,7 @@ type Geste = "toucher" | "clavier" | "glisser-dehors";
 const gestes = new WeakMap<Page, { echantillons: Echantillon[]; aNavigue: boolean }>();
 
 function cibleDuBouton(page: Page, texte: string): Locator {
-  if (texte === "« Commencer »") return page.getByRole("button", { name: "Commencer", exact: true });
+  if (texte === "« Jouer »") return page.getByRole("button", { name: "Jouer", exact: true });
   const dock = /^le bouton « ([^«»]+) » du dock$/.exec(texte);
   if (dock?.[1]) return ledock(page, dock[1]);
   const lecon = /^la leçon « ([^«»]+) »$/.exec(texte);
@@ -604,7 +604,7 @@ async function appuyer(page: Page, bouton: Locator, geste: Geste): Promise<void>
 }
 
 When(
-  /^Léa touche (« Commencer »|le bouton « [^«»]+ » du dock|la leçon « [^«»]+ »)$/,
+  /^Léa touche (« Jouer »|le bouton « [^«»]+ » du dock|la leçon « [^«»]+ »)$/,
   async ({ page }, texte: string) => {
     await appuyer(page, cibleDuBouton(page, texte), "toucher");
   },
@@ -614,12 +614,12 @@ When(/^Paul touche (le profil enfant de Léa dans .+)$/, async ({ page }, texte:
   await appuyer(page, cibleDuBouton(page, texte), "toucher");
 });
 
-When(/^Léa valide « Commencer » au clavier$/, async ({ page }) => {
-  await appuyer(page, cibleDuBouton(page, "« Commencer »"), "clavier");
+When(/^Léa valide « Jouer » au clavier$/, async ({ page }) => {
+  await appuyer(page, cibleDuBouton(page, "« Jouer »"), "clavier");
 });
 
-When(/^Léa pose le doigt sur « Commencer » puis le fait glisser hors du bouton avant de le lever$/, async ({ page }) => {
-  await appuyer(page, cibleDuBouton(page, "« Commencer »"), "glisser-dehors");
+When(/^Léa pose le doigt sur « Jouer » puis le fait glisser hors du bouton avant de le lever$/, async ({ page }) => {
+  await appuyer(page, cibleDuBouton(page, "« Jouer »"), "glisser-dehors");
 });
 
 function echantillonsDe(page: Page): Echantillon[] {
@@ -661,18 +661,18 @@ Then(/^.+ s'enfonce puis revient à sa place$/, ({ page }) => {
   if (!gestes.get(page)?.aNavigue) expect(estRevenu(repos, suite[suite.length - 1]), "le bouton revient à sa place").toBe(true);
 });
 
-Then(/^« Commencer » revient à sa place$/, ({ page }) => {
+Then(/^« Jouer » revient à sa place$/, ({ page }) => {
   const [repos, ...suite] = echantillonsDe(page) as [Echantillon, ...Echantillon[]];
   expect(estRevenu(repos, suite[suite.length - 1]), "le bouton revient à sa place").toBe(true);
 });
 
-Then(/^« Commencer » change de couleur$/, ({ page }) => {
+Then(/^« Jouer » change de couleur$/, ({ page }) => {
   const [repos, ...suite] = echantillonsDe(page) as [Echantillon, ...Echantillon[]];
   const change = (e: Echantillon) => e.present && (e.fond !== repos.fond || e.filtre !== repos.filtre);
   expect(suite.some(change), "la couleur du bouton change pendant la pression (fond ou filtre)").toBe(true);
 });
 
-Then(/^« Commencer » ne bouge pas$/, ({ page }) => {
+Then(/^« Jouer » ne bouge pas$/, ({ page }) => {
   const [repos, ...suite] = echantillonsDe(page) as [Echantillon, ...Echantillon[]];
   expect(suite.filter((e) => aBouge(repos, e)), "images où le bouton a bougé").toEqual([]);
 });
@@ -791,7 +791,10 @@ Before({ tags: "@visuel" }, async ({ page }) => {
 });
 
 Then(/^(.+) ressemble à sa capture de référence « ([^«»]+) »$/, async ({ page }, texte: string, capture: string) => {
-  await expect(racineDe(page, lireLEcran(texte)).first()).toBeVisible();
+  const ecran = lireLEcran(texte);
+  await expect(racineDe(page, ecran).first()).toBeVisible();
+  // #215 : l'accueil est pris une fois le bouton « Jouer » calculé (il attend la quête, la leçon du jour et le test de départ).
+  if (ecran.genre === "accueil") await expect(page.getByRole("button", { name: "Jouer", exact: true })).toBeVisible({ timeout: 20_000 });
   await page.evaluate(() => document.fonts.ready.then(() => undefined));
   await expect(page).toHaveScreenshot(`${capture}.png`, { fullPage: false, animations: "disabled", maxDiffPixelRatio: 0.01 });
 });

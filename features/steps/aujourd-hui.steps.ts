@@ -47,6 +47,28 @@ export async function laisserLAccueilSeCalculer(page: Page): Promise<Locator> {
   return zone;
 }
 
+/** Le bouton « Jouer » de l'accueil (#215) ; `action` : ce qu'il fait (testDeDepart, revision, lecon, parcours). */
+export function boutonJouer(page: Page, action?: string): Locator {
+  const zone = action === undefined ? accueil(page) : accueil(page).locator(`[data-action="${action}"]`);
+  return zone.getByRole("button", { name: "Jouer", exact: true });
+}
+
+/** Déplie les autres idées de l'accueil par « Autre chose » (#215), si elles sont repliées. */
+export async function deplierLesAutresIdees(page: Page): Promise<void> {
+  const autreChose = accueil(page).getByRole("button", { name: "Autre chose", exact: true });
+  await expect(autreChose).toBeVisible({ timeout: DELAI_DU_CALCUL_MS });
+  if ((await autreChose.getAttribute("aria-expanded")) === "false") await autreChose.click();
+  await expect(autreChose).toHaveAttribute("aria-expanded", "true");
+}
+
+/** Déplie les autres idées si `cible` y est repliée : sans « Jouer » (rien à jouer), tout est déjà montré. */
+async function montrer(page: Page, cible: Locator): Promise<void> {
+  await expect(cible.first()).toBeAttached({ timeout: DELAI_DU_CALCUL_MS });
+  if (!(await cible.first().isVisible()) && (await accueil(page).getByRole("button", { name: "Autre chose", exact: true }).count()) > 0) {
+    await deplierLesAutresIdees(page);
+  }
+}
+
 async function mesurer(cible: Locator, nom: string): Promise<void> {
   const boite = await cible.boundingBox();
   expect(boite, `« ${nom} » visible`).not.toBeNull();
@@ -86,6 +108,7 @@ Then(/^les lecteurs d'écran annoncent « ([^«»]+) »$/, { tags: "@issue-29" }
     // Le compteur d'une tuile de matière est la description de son bouton.
     const tuile = tuilesDeMatiere(page).filter({ has: page.getByText(annonce, { exact: true }) });
     await expect(tuile).toHaveCount(1, { timeout: DELAI_DU_CALCUL_MS });
+    await montrer(page, tuile);
     await expect(tuile).toHaveAccessibleDescription(annonce);
     return;
   }
@@ -164,11 +187,19 @@ Then(/^l'accueil de Léa ne propose aucune leçon du jour$/, async ({ page }) =>
   await expect(zone.getByRole("button", { name: "Commencer", exact: true })).toHaveCount(0);
 });
 
+/** La leçon du jour se commence par « Jouer » quand il l'ouvre, sinon par « Commencer », dans les autres idées (#215). */
 async function commencerLaLeconDuJour(page: Page, auClavier: boolean): Promise<void> {
   const zone = await surLAccueilDeLea(page);
   const titre = await zone.getByTestId("titre-de-la-lecon-du-jour").textContent({ timeout: DELAI_DU_CALCUL_MS });
   etat(page).courante = leconDeTitre(page, titre ?? "");
-  await activer(page, zone.getByRole("button", { name: "Commencer", exact: true }), auClavier);
+  await expect(boutonJouer(page)).toBeVisible({ timeout: DELAI_DU_CALCUL_MS });
+  if ((await boutonJouer(page, "lecon").count()) > 0) {
+    await activer(page, boutonJouer(page, "lecon"), auClavier);
+    return;
+  }
+  const commencer = zone.getByTestId("lecon-du-jour").getByRole("button", { name: "Commencer", exact: true, includeHidden: true });
+  await montrer(page, commencer);
+  await activer(page, commencer, auClavier);
 }
 
 When(/^Léa commence la leçon du jour(, au clavier seulement)?$/, async ({ page }, clavier: string | undefined) => {
@@ -177,12 +208,14 @@ When(/^Léa commence la leçon du jour(, au clavier seulement)?$/, async ({ page
 
 Then(/^l'accueil de Léa affiche « ([^«»]+) »$/, async ({ page }, texte: string) => {
   const zone = await surLAccueilDeLea(page);
+  await montrer(page, zone.getByText(texte, { exact: true }));
   await expect(zone.getByText(texte, { exact: true })).toBeVisible({ timeout: DELAI_DU_CALCUL_MS });
 });
 
 Then(/^l'accueil de Léa affiche (« [^«»]+ »(?:, « [^«»]+ »)* et « [^«»]+ »)$/, async ({ page }, liste: string) => {
   const zone = await surLAccueilDeLea(page);
   for (const [, texte] of liste.matchAll(/« ([^«»]+) »/g)) {
+    await montrer(page, zone.getByText(texte as string, { exact: true }));
     await expect(zone.getByText(texte as string, { exact: true })).toBeVisible({ timeout: DELAI_DU_CALCUL_MS });
   }
 });
@@ -219,13 +252,8 @@ When(/^Léa ouvre la tuile « ([^«»]+) » de son accueil$/, async ({ page }, n
   await surLAccueilDeLea(page);
   const tuile = tuileDuJour(page, nom);
   await expect(tuile).toHaveCount(1, { timeout: DELAI_DU_CALCUL_MS });
+  await montrer(page, tuile);
   await tuile.click();
-});
-
-Then(/^les tuiles du jour de l'accueil de Léa se suivent ainsi : « ([^«»]+) », puis « ([^«»]+) »$/, async ({ page }, premiere: string, seconde: string) => {
-  await surLAccueilDeLea(page);
-  await expect(tuilesDuJour(page)).toHaveCount(2, { timeout: DELAI_DU_CALCUL_MS });
-  await expect(tuilesDuJour(page)).toContainText([premiere, seconde]);
 });
 
 // --- Objectif du jour
@@ -295,6 +323,7 @@ When(/^Léa ouvre la tuile de matière « ([^«»]+) » de son accueil$/, async 
   await surLAccueilDeLea(page);
   const tuile = tuilesDeMatiere(page).filter({ has: page.locator(".nom-de-la-matiere").getByText(matiere, { exact: true }) });
   await expect(tuile).toHaveCount(1, { timeout: DELAI_DU_CALCUL_MS });
+  await montrer(page, tuile);
   await tuile.click();
 });
 
@@ -342,17 +371,20 @@ Then(/^« Qui joue \? » s'affiche$/, async ({ page }) => {
 
 // --- Accessibilité
 
-Then(/^« Commencer », chaque tuile de l'accueil et chaque bouton du dock mesurent au moins 44 px de haut$/, async ({ page }) => {
+Then(/^« Jouer », « Autre chose », chaque tuile de l'accueil et chaque bouton du dock mesurent au moins 44 px de haut$/, async ({ page }) => {
   const zone = await laisserLAccueilSeCalculer(page);
-  await mesurer(zone.getByRole("button", { name: "Commencer", exact: true }), "Commencer");
+  await expect(boutonJouer(page)).toBeVisible({ timeout: DELAI_DU_CALCUL_MS });
+  await mesurer(boutonJouer(page), "Jouer");
+  await deplierLesAutresIdees(page);
+  await mesurer(zone.getByRole("button", { name: "Autre chose", exact: true }), "Autre chose");
   const cibles = [...(await tuilesDuJour(page).all()), ...(await tuilesDeMatiere(page).all()), ...(await dock(page).getByRole("button").all())];
   expect(cibles.length).toBeGreaterThan(4);
   for (const cible of cibles) await mesurer(cible, (await cible.textContent()) ?? "");
 });
 
 Then(/^l'accueil de Léa s'affiche sans mouvement$/, async ({ page }) => {
-  const zone = await laisserLAccueilSeCalculer(page);
-  await expect(zone.getByTestId("titre-de-la-lecon-du-jour")).toBeVisible({ timeout: DELAI_DU_CALCUL_MS });
+  await laisserLAccueilSeCalculer(page);
+  await expect(boutonJouer(page)).toBeVisible({ timeout: DELAI_DU_CALCUL_MS });
   const enCours = await page.evaluate(() =>
     document.getAnimations().filter((animation) => animation.playState === "running").map((animation) => animation.id || animation.constructor.name)
   );
