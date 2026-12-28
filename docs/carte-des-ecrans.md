@@ -12,9 +12,9 @@ Conventions :
 | Écran ou section (route) | Ce qu'on y voit | Code du front | Contexte | Fonctions | Stories |
 |---|---|---|---|---|---|
 | Qui joue ? | choix du profil enfant | `src/famille/QuiJoue.tsx` | Famille | — | #11 |
-| Accueil (`/`) | leçon du jour, objectif, quête du jour, tuiles de matière, pastille de série | `src/accueil/`, `src/famille/AccueilDeLEnfant.tsx` | Apprentissage, Motivation | — | #29, #101, #30 |
+| Accueil (`/`) | bouton « Jouer » (test de départ, quête du jour, ou la suite) et sa parole, « Autre chose » qui déplie les autres idées (« À revoir », leçon du jour, objectif, tuiles de matière), pastille de série | `src/accueil/` (`BoutonJouerDeLAccueil.tsx`), `src/famille/AccueilDeLEnfant.tsx` | Apprentissage, Motivation | — | #29, #101, #30, #215 |
 | En-tête et dock | profil, son, accès Parent, barre d'icônes | `src/en-tete/EnTete.tsx`, `src/accueil/DockDeLEnfant.tsx` | transverse | — | #96, #184 |
-| Mon parcours (`/parcours`) | carte au trésor, boutons de leçon, verrous, classes d'avant, repère du défi | `src/parcours/` | Apprentissage | — | #25, #26, #99 |
+| Mon parcours (`/parcours`) | carte au trésor, boutons de leçon, verrous, classes d'avant, repère du défi ; sans matière choisie, s'ouvre sur la matière de la leçon du jour | `src/parcours/` | Apprentissage | — | #25, #26, #99, #215 |
 | Toutes les leçons (`/toutes-les-lecons`) | liste libre des leçons | `src/toutes-les-lecons/` | Apprentissage, Catalogue | — | #26 |
 | Page de la leçon (`/lecon/<id>`) | étapes de la leçon avant les exercices | `src/seance/PageDeLaLecon.tsx`, `src/seance/useLecon.ts` | Catalogue | — | #16 |
 | Séance (`/lecon/<id>/seance[/<n>]`) | déroulement, consigne, barre du haut et chemin de la séance (progression sans chiffres), personnage guide et sa bulle | `src/seance/EcranDeSeance.tsx`, `useDeroulementDeSeance.ts`, `BarreDuHautDeSeance.tsx`, `CheminDeLaSeance.tsx` (`chemin-de-la-seance.ts`), `BulleDuPersonnageGuide.tsx` | Apprentissage | `terminer-la-seance` | #16, #79, #183, #218 |
