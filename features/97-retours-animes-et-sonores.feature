@@ -23,8 +23,9 @@ Fonctionnalité: Retours animés et sonores pendant la séance
   - « le choix « … » rebondit » : il grossit un peu puis revient à sa taille, avec la couleur de réussite
     (skill gamification, section 3 : 1 → 1,15 → 1) ; « se balance doucement » : léger balancement de côté
     (±6 px, 2 allers-retours) ;
-  - « la barre de progression avance, avec un éclat sur le compteur » : la barre de progression et son compteur
-    sont l'interface de l'avancement de la séance (glossaire, #183) ;
+  - « le chemin avance d'un pas, qui brille » : le chemin de la séance est l'interface de l'avancement de la séance
+    (glossaire, #218, à la place de la barre et du compteur de #183) ; les lecteurs d'écran y lisent une barre de
+    progression, d'où « la barre de progression n'avance pas » ;
   - « des étincelles », « des confettis », « le compteur défile » : mots d'interface, comme « mouvements réduits » ;
   - durées, pour l'implémentation et la review, jamais dans les étapes : premier retour en moins de 300 ms,
     retour de 150 à 400 ms, célébration de 1,5 s au plus, effets sonores de la fin de moins de 2 s en tout.
@@ -115,7 +116,7 @@ Fonctionnalité: Retours animés et sonores pendant la séance
 
     # Décision 97.10
     @issue-183
-    Plan du Scénario: Pendant la fluence, une <réponse> fait entendre « <effet sonore> », sans éclat sur le compteur
+    Plan du Scénario: Pendant la fluence, une <réponse> fait entendre « <effet sonore> », sans éclat sur le chemin
       Étant donné que Léa fait la fluence « Calcul rapide : les doubles », avec 3 calculs réussis
       Quand Léa donne une <réponse>
       Alors Léa entend l'effet sonore « <effet sonore> »
@@ -130,11 +131,11 @@ Fonctionnalité: Retours animés et sonores pendant la séance
 
     # Décision 97.5
     @issue-183
-    Scénario: Une question réussie fait avancer la barre de progression, avec un éclat sur le compteur, après le son de la réponse juste
+    Scénario: Une question réussie fait avancer le chemin d'un pas, qui brille, après le son de la réponse juste
       Étant donné que Léa joue la séance complète de la leçon « Les sons ou, on, an »
       Et que Léa en est à la question « Dans le mot « poule », quel son entends-tu ? »
       Quand Léa répond « ou »
-      Alors la barre de progression avance, avec un éclat sur le compteur
+      Alors le chemin avance d'un pas, qui brille
       Et Léa entend les effets sonores « réponse juste » puis « point du récipient », puis Noisette dit une félicitation
       Et l'avancement de la séance montre 1 question réussie sur 15
 
@@ -152,7 +153,7 @@ Fonctionnalité: Retours animés et sonores pendant la séance
       Étant donné que Léa joue la séance complète de la leçon « Les sons ou, on, an »
       Et que Léa a répondu « on » à la question « Dans le mot « poule », quel son entends-tu ? »
       Quand Léa répond « ou »
-      Alors la barre de progression avance, avec un éclat sur le compteur
+      Alors le chemin avance d'un pas, qui brille
       Et Léa entend l'effet sonore « point du récipient »
 
     # Décision 97.5
