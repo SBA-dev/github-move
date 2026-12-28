@@ -177,7 +177,7 @@ Fonctionnalité: Écran de séance : une barre du haut et une barre d'action en 
       Étant donné que Léa joue seulement l'exercice « Le mot en morceaux » de la leçon « Les syllabes »
       Et que Léa a posé l'étiquette « do »
       Quand Léa demande à réécouter
-      Alors Léa entend de nouveau Noisette lire « Remets les syllabes dans l'ordre pour écrire « domino ». »
+      Alors Léa entend de nouveau Noisette lire « Remets les syllabes dans l'ordre pour écrire le nom d'un jeu. »
       Et Léa voit un seul bouton « Réécouter »
       Mais Léa ne voit pas de bouton « Relire la consigne »
 

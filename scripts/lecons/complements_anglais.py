@@ -306,7 +306,7 @@ LECONS = [
                "the bathroom (la salle de bains)": [("a bath", "A bath, c'est une baignoire."), ("a shower", "A shower, c'est une douche."),
                                                     ("a toothbrush", "A toothbrush, c'est une brosse à dents.")]}),
            trous("La chambre de Lumi", "Complète la description de Lumi.",
-                 "In my bedroom, there [is] a big bed. There [are] three posters on the wall. My cat sleeps in my [bedroom], not in the [kitchen].",
+                 "Look! There [is] a big bed. There [are] three posters on the wall. My cat sleeps in my [bedroom], not in the [kitchen].",
                  ["am", "garden"])],
           competence="Je décris ma maison en anglais",
           citation_exacte="l’élève peut décrire des objets ou des lieux familiers"),

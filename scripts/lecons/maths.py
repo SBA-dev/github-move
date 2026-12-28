@@ -272,7 +272,7 @@ LECONS = [
            "Quand une quantité double, l'autre double aussi."],
           [bulles("Problèmes de proportionnalité", [
               ("2 croissants coûtent 3 €. Combien coûtent 4 croissants ?", ["6 €", "5 €", "12 €"]),
-              ("Pour 4 personnes, il faut 2 œufs. Pour 8 personnes ?", ["4", "6", "10"]),
+              ("Pour 4 personnes, il faut 3 œufs. Pour 8 personnes ?", ["6", "7", "11"]),
               ("Une voiture fait 60 km en 1 heure. En 3 heures ?", ["180 km", "63 km", "120 km"]),
               ("5 stylos coûtent 10 €. Combien coûte 1 stylo ?", ["2 €", "5 €", "50 €"])])],
           competence="Je résous des problèmes de proportionnalité"),

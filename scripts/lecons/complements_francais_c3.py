@@ -346,7 +346,7 @@ LECONS = [
           [bulles("Le bon pronom", [
               ("« Noisette range ses noisettes. » Noisette … range.", ["les", "leur", "lui"]),
               ("« Je téléphone à Mamie. » Je … téléphone.", ["lui", "la", "le"], "À Mamie est un COI : on le remplace par lui."),
-              ("« Tom écoute la radio. » Tom … écoute.", ["la", "lui", "les"]),
+              ("« Tom range sa chambre. » Tom … range.", ["la", "lui", "les"]),
               ("« Lumi offre des fleurs à ses voisins. » Lumi … offre des fleurs.", ["leur", "les", "lui"], "À ses voisins est un COI au pluriel : on le remplace par leur."),
               ("« Nous aidons notre petit frère. » Nous … aidons.", ["l'", "lui", "leur"])]),
            classer("Sujet ou complément ?", "Range le pronom entre guillemets selon sa fonction.", {

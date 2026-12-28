@@ -63,7 +63,7 @@ Fonctionnalité: Classer, remettre dans l'ordre, compléter un texte à trous
     Scénario: La consigne est lue, puis la façon de commencer
       Étant donné que Léa est sur la page de la leçon « Les syllabes »
       Quand Léa choisit seulement l'exercice « Le mot en morceaux »
-      Alors Léa entend Noisette lire « Remets les syllabes dans l'ordre pour écrire « domino ». », puis « Touche d'abord celle qui vient en premier. »
+      Alors Léa entend Noisette lire « Remets les syllabes dans l'ordre pour écrire le nom d'un jeu. », puis « Touche d'abord celle qui vient en premier. »
 
     Scénario: La bonne étiquette prend sa place et le personnage guide demande la suite
       Étant donné que Léa joue seulement l'exercice « Le mot en morceaux » de la leçon « Les syllabes »

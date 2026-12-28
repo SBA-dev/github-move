@@ -9,7 +9,7 @@ Fonctionnalité: La consigne d'un exercice reste visible pendant tout l'exercice
   (fr-cp-sons-ou-on-an : exercice bulles « Quel son entends-tu ? », sans consigne, et exercice classer
   « Les maisons des sons », consigne « Range chaque mot dans la maison de son son. ») et « Les syllabes »
   (fr-cp-syllabes : exercices ordre « Le mot en morceaux », consigne « Remets les syllabes dans l'ordre pour écrire
-  « domino ». », puis « Encore un mot », consigne « Remets les syllabes dans l'ordre pour écrire « caramel ». »).
+  le nom d'un jeu. », puis « Encore un mot », consigne « Remets les syllabes dans l'ordre pour écrire le nom d'un bonbon. »).
   La question de test « Combien font 3 + 4 ? » a quatre choix « 6 », « 7 », « 8 » et « 9 », de réponse « 7 » :
   elle est seule dans sa séance. Les leçons de test sont décrites dans les scénarios.
 
@@ -39,7 +39,7 @@ Fonctionnalité: La consigne d'un exercice reste visible pendant tout l'exercice
       Étant donné que la tablette est en Muet
       Et que Léa est sur la page de la leçon « Les syllabes »
       Quand Léa choisit seulement l'exercice « Le mot en morceaux »
-      Alors Léa voit la consigne « Remets les syllabes dans l'ordre pour écrire « domino ». »
+      Alors Léa voit la consigne « Remets les syllabes dans l'ordre pour écrire le nom d'un jeu. »
       Mais Léa n'entend rien
 
     Scénario: En Muet, la consigne d'un exercice bulles est visible avec la question
@@ -65,8 +65,8 @@ Fonctionnalité: La consigne d'un exercice reste visible pendant tout l'exercice
     Scénario: Avec la voix, la consigne d'un exercice ordre reste visible après sa lecture
       Étant donné que Léa est sur la page de la leçon « Les syllabes »
       Quand Léa choisit seulement l'exercice « Le mot en morceaux »
-      Alors Léa entend Noisette lire « Remets les syllabes dans l'ordre pour écrire « domino ». », puis « Touche d'abord celle qui vient en premier. »
-      Et Léa voit la consigne « Remets les syllabes dans l'ordre pour écrire « domino ». »
+      Alors Léa entend Noisette lire « Remets les syllabes dans l'ordre pour écrire le nom d'un jeu. », puis « Touche d'abord celle qui vient en premier. »
+      Et Léa voit la consigne « Remets les syllabes dans l'ordre pour écrire le nom d'un jeu. »
 
     Scénario: Avec la voix, la consigne d'un exercice bulles reste visible quand la question est lue
       Étant donné qu'une leçon de test « Compter » a un exercice bulles de consigne « Touche le bon nombre. » qui pose « Combien font 2 + 1 ? »
@@ -92,7 +92,7 @@ Fonctionnalité: La consigne d'un exercice reste visible pendant tout l'exercice
       Et que Léa joue seulement l'exercice « Le mot en morceaux » de la leçon « Les syllabes »
       Quand Léa pose l'étiquette « mi »
       Alors l'étiquette « mi » revient parmi les étiquettes à poser
-      Et ensuite, Léa voit de nouveau la consigne « Remets les syllabes dans l'ordre pour écrire « domino ». »
+      Et ensuite, Léa voit de nouveau la consigne « Remets les syllabes dans l'ordre pour écrire le nom d'un jeu. »
 
     @issue-183
     Scénario: Avec la voix, la consigne revient après l'encouragement du personnage guide
@@ -106,8 +106,8 @@ Fonctionnalité: La consigne d'un exercice reste visible pendant tout l'exercice
       Et que Léa joue la séance complète de la leçon « Les syllabes »
       Et que Léa en est à la dernière étiquette de l'exercice « Le mot en morceaux », « no »
       Quand Léa pose l'étiquette « no »
-      Alors Léa voit la consigne « Remets les syllabes dans l'ordre pour écrire « caramel ». »
-      Mais Léa ne voit plus la consigne « Remets les syllabes dans l'ordre pour écrire « domino ». »
+      Alors Léa voit la consigne « Remets les syllabes dans l'ordre pour écrire le nom d'un bonbon. »
+      Mais Léa ne voit plus la consigne « Remets les syllabes dans l'ordre pour écrire le nom d'un jeu. »
 
     Scénario: À la fin de la séance, la consigne du dernier exercice n'est plus affichée
       Étant donné que la tablette est en Muet
@@ -123,7 +123,7 @@ Fonctionnalité: La consigne d'un exercice reste visible pendant tout l'exercice
       Étant donné que Léa joue seulement l'exercice « Le mot en morceaux » de la leçon « Les syllabes »
       Et que Léa a posé l'étiquette « do »
       Quand Léa demande à réécouter la consigne
-      Alors Léa entend de nouveau Noisette lire « Remets les syllabes dans l'ordre pour écrire « domino ». »
+      Alors Léa entend de nouveau Noisette lire « Remets les syllabes dans l'ordre pour écrire le nom d'un jeu. »
       Et l'étiquette « do » reste à la première place
 
     Scénario: Dans un exercice bulles, relire la consigne laisse la question posée
@@ -232,7 +232,7 @@ Fonctionnalité: La consigne d'un exercice reste visible pendant tout l'exercice
       Et que Léa en est à la dernière étiquette de l'exercice « Le mot en morceaux », « no »
       Quand Léa pose l'étiquette « no »
       Alors Léa voit une félicitation de Noisette
-      Et ensuite seulement, Léa voit la consigne « Remets les syllabes dans l'ordre pour écrire « caramel ». »
+      Et ensuite seulement, Léa voit la consigne « Remets les syllabes dans l'ordre pour écrire le nom d'un bonbon. »
       Et Léa n'a pas eu à continuer
 
   Règle: La consigne visible se lit en mode dys et tient sur un petit écran

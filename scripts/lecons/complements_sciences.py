@@ -339,7 +339,7 @@ LECONS = [
                ("On remplace un fil par une gomme. L'ampoule…", ["reste éteinte", "s'allume"]),
                ("Dans un schéma normalisé, une lampe se dessine avec…", ["un cercle et une croix", "un carré", "une étoile"])]),
            trous("La sécurité électrique", "Complète avec le bon mot.",
-                 "On ne touche jamais une prise avec les mains [mouillées]. Pour débrancher un appareil, on tire sur la [prise], pas sur le fil. Un fil électrique abîmé est [dangereux].",
+                 "On ne branche jamais un appareil avec les mains [mouillées]. Pour débrancher un appareil, on tire sur la [prise], pas sur le fil. Un fil électrique abîmé est [dangereux].",
                  ["sèches", "lampe", "utile"])],
           competence="Je prévois si une ampoule s'allume et je reconnais conducteurs et isolants",
           citation_exacte="Identifier des matériaux conducteurs et isolants électriques."),
