@@ -207,9 +207,9 @@ export function installerLesFauxDeLaStory97(config: Configuration) {
       if (element.getAttribute("data-reussite") === "true") noter(`reussite:${texteDe(element)}`);
       if (element.getAttribute("data-point-qui-vole") === "true") noter("point-qui-vole");
       const identifiant = element.getAttribute("data-testid");
-      // Story #183 : la barre de progression de la séance et l'éclat de son compteur (600 ms) remplacent le point qui vole.
+      // Story #183 : l'avancement de la séance remplace le point qui vole ; story #218 : l'éclat (600 ms) brille sur le pas gagné du chemin.
       if (identifiant === "recipient") noter(`avancement:${element.getAttribute("data-questions-reussies")}`);
-      if (identifiant === "compteur" && element.getAttribute("data-eclat") === "true") noter("eclat-du-compteur");
+      if (identifiant === "pas-du-chemin" && element.getAttribute("data-eclat") === "true") noter("eclat-du-chemin");
       // Le journal des paroles au montage de l'écran de fin : la phrase de fin ne peut être dite qu'après (elle attend les lectures).
       if (identifiant === "fin-de-seance" && !finsMarquees.has(element)) {
         finsMarquees.add(element);
@@ -280,7 +280,7 @@ export async function configurer(page: Page, changement: Partial<Configuration>)
   }, { ...courante, retenir: [...courante.retenir] }).catch(() => undefined);
 }
 
-Before({ tags: "@issue-97 or @issue-102 or @issue-128 or @issue-163 or @issue-183" }, async ({ page, $testInfo }) => {
+Before({ tags: "@issue-97 or @issue-102 or @issue-128 or @issue-163 or @issue-183 or @issue-218" }, async ({ page, $testInfo }) => {
   // Le vrai profil de Léa, les séances jouées jusqu'à leur fin et les écrans de fin passent par le serveur.
   $testInfo.setTimeout(120_000);
   await page.addInitScript(installerLesFauxDeLaStory97, { ...configuration(page) });
@@ -290,7 +290,7 @@ Before({ tags: "@issue-97 or @issue-102 or @issue-128 or @issue-163 or @issue-18
 // la fausse synthèse ne finit que sur demande. Avant ces gestes, Léa a donc attendu la fin de la parole.
 const GESTES_APRES_LA_PAROLE = ["Léa rejoue", "Léa ouvre « Mes médailles » depuis son accueil"];
 
-BeforeStep({ tags: "@issue-97 or @issue-102 or @issue-128 or @issue-163 or @issue-183" }, async ({ page, $step }) => {
+BeforeStep({ tags: "@issue-97 or @issue-102 or @issue-128 or @issue-163 or @issue-183 or @issue-218" }, async ({ page, $step }) => {
   if (GESTES_APRES_LA_PAROLE.includes($step.title.replace(/^(Étant donné que|Quand|Alors|Et que|Et|Mais) /, ""))) await laisserLaParoleFinir(page);
 });
 
