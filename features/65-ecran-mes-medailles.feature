@@ -241,7 +241,7 @@ Fonctionnalité: L'écran « Mes médailles » réunit ce que l'enfant a gagné
       Et que Léa a un record de 31 à la fluence « Calcul rapide : compléments à 100 »
       Quand Léa ouvre « Mes médailles » depuis son accueil
       Alors la page tient dans la largeur de l'écran
-      Et le bouton d'accès à l'écran et chaque bouton « Écouter » mesurent au moins 44 px de haut
+      Et le bouton d'accès à l'écran, chaque commande de l'en-tête et chaque bouton « Écouter » mesurent au moins 44 px de haut
 
     Scénario: Avec le mode dys, le titre et les pastilles s'affichent en mode dys
       Étant donné que Paul a réglé « mode dys » sur « oui » pour Léa
