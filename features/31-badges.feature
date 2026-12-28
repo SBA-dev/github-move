@@ -359,7 +359,7 @@ Fonctionnalité: Un badge par leçon acquise, au nom de sa compétence
         | Dictée : les animaux            | 2       |
       Quand Léa ouvre « Mes médailles » depuis son accueil
       Alors la page tient dans la largeur de l'écran
-      Et le bouton d'accès à l'écran, « Retour » et chaque bouton « Écouter » mesurent au moins 44 px de haut
+      Et le bouton d'accès à l'écran, chaque commande de l'en-tête et chaque bouton « Écouter » mesurent au moins 44 px de haut
 
     Scénario: Avec le mode dys, la section des badges s'affiche en mode dys
       Étant donné que Paul a réglé « mode dys » sur « oui » pour Léa
