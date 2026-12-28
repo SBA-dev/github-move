@@ -20,7 +20,7 @@ import { lireLeNombreDeSeancesAvantLaSeance } from "../histoire/nombre-de-seance
 import { TexteEnSyllabes, useModeDys } from "../reglages/index.ts";
 import { ContexteDuRetour, EtincellesDuTexteComplet } from "../retours/index.ts";
 import { TexteSurligne } from "./TexteSurligne.tsx";
-import { ContexteDeLEcouteDUnChoix, laVoixNeLitPas, type Voix } from "../voix/index.ts";
+import { ContexteDeLEcouteDUnChoix, EmplacementDuBadgeDeVoixAbsente, laVoixNeLitPas, type Voix } from "../voix/index.ts";
 import { BoutonReecouter } from "./BoutonReecouter.tsx";
 import { BulleDuPersonnageGuide } from "./BulleDuPersonnageGuide.tsx";
 import { questionAfficheeDansLaBulle } from "./questionDeLaBulle.ts";
@@ -312,6 +312,7 @@ function SeanceEnCours(
                 ? (
                   <>
                     <div className="guide-et-parole">
+                      <EmplacementDuBadgeDeVoixAbsente />
                       {!celebrationDeLUnivers && (
                         <PersonnageGuideEtSaScene univers={univers} humeur={deroulement.humeur} reponseFausse={reponseFausse} />
                       )}
@@ -332,6 +333,7 @@ function SeanceEnCours(
                     )}
                     <div className="parole-et-reecouter">
                       <div className="texte-de-la-bulle">
+                        <EmplacementDuBadgeDeVoixAbsente />
                         <div className="consigne-de-l-exercice" aria-live="polite">
                           {consigneMontree !== undefined && (
                             <p className="consigne" data-testid="consigne">

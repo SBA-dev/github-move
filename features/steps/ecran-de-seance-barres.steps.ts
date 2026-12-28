@@ -5,27 +5,19 @@ import { poserEtAttendre } from "./classer-ordre-trous.steps.ts";
 import { direJeNeSaisPas, faireUneErreur } from "./aide-et-je-ne-sais-pas.steps.ts";
 import { fluence } from "./calcul-fluence-addition.steps.ts";
 import { boutonRetour, laPause, leconCourante, ouvrirLaPageDeLaLecon, commencerLaSeanceComplete, recipient, bulle, entendu } from "./etapes-puis-exercices.steps.ts";
-import { DELAI_DE_L_ATTENTE_MS, effetPuisParole, observer } from "./retours-animes-et-sonores.steps.ts";
+import { effetPuisParole } from "./retours-animes-et-sonores.steps.ts";
 import { preparerProfil, cleDe } from "./univers.steps.ts";
 import { leGuide } from "./univers.steps.ts";
 import { consigneAffichee, journal, normaliser, scenario, terminerLaLecture } from "./voix.steps.ts";
 
 // Story #183 : l'écran de séance de leçon. La barre du haut remplace l'en-tête de l'application (Retour, nom de la
-// leçon, son, barre de progression et compteur) ; la pause s'ouvre à partir de la première réponse ; la barre d'action
+// leçon, son, chemin de la séance de #218) ; la pause s'ouvre à partir de la première réponse ; la barre d'action
 // porte le bouton principal (`data-testid="barre-d-action"`, partie 3 de la story).
 
 // --- Repères de l'écran
 
 function barreDuHaut(page: Page): Locator {
   return page.getByRole("banner");
-}
-
-function compteur(page: Page): Locator {
-  return page.getByTestId("compteur");
-}
-
-function remplissage(page: Page): Locator {
-  return page.locator(".remplissage-de-la-seance");
 }
 
 function barreDAction(page: Page): Locator {
@@ -253,73 +245,6 @@ Then(/^Léa entend de nouveau (.+) dire « (.*[«»].*) »$/, async ({ page }, _
   await expect.poll(async () => (await journal(page)).lots).toBeGreaterThan(lotsAvantLaReecoute.get(page) ?? 1);
   // La phrase de réponse commence par une expression d'encouragement tirée au hasard.
   await expect.poll(async () => (await journal(page)).lecture.texte.endsWith(entendu(texte))).toBe(true);
-});
-
-// --- Alors : la progression et le compteur
-
-Then(/^Léa voit le compteur « (\d+) \/ (\d+) » sous la barre de progression$/, async ({ page }, reussies: string, total: string) => {
-  await expect(compteur(page)).toHaveText(`${reussies} / ${total}`);
-  const compteurBoite = await compteur(page).boundingBox();
-  const barreBoite = await page.locator(".piste-de-la-seance").boundingBox();
-  // L'éclat agrandit le compteur pendant un instant : on compare son centre, pas son bord.
-  const centreDuCompteur = (compteurBoite?.y ?? 0) + (compteurBoite?.height ?? 0) / 2;
-  expect(centreDuCompteur, "le compteur est sous la barre").toBeGreaterThanOrEqual((barreBoite?.y ?? 0) + (barreBoite?.height ?? 0));
-});
-
-Then(/^les lecteurs d'écran trouvent une barre de progression à (\d+) sur (\d+)$/, async ({ page }, reussies: string, total: string) => {
-  const barre = page.getByRole("progressbar");
-  await expect(barre).toHaveCount(1);
-  await expect(barre).toHaveAttribute("aria-valuemin", "0");
-  await expect(barre).toHaveAttribute("aria-valuenow", String(reussies));
-  await expect(barre).toHaveAttribute("aria-valuemax", String(total));
-});
-
-async function leCompteurABrille(page: Page): Promise<void> {
-  await expect.poll(async () => (await observer(page)).vu, { timeout: DELAI_DE_L_ATTENTE_MS }).toContain("eclat-du-compteur");
-}
-
-async function aucunEclatSurLeCompteur(page: Page): Promise<void> {
-  await expect(compteur(page)).not.toHaveAttribute("data-eclat", "true");
-  expect((await observer(page)).vu.filter((vu) => vu === "eclat-du-compteur")).toEqual([]);
-}
-
-async function avancementsVus(page: Page): Promise<string[]> {
-  const { vu } = await observer(page);
-  return [...new Set(vu.filter((observe) => observe.startsWith("avancement:")))];
-}
-
-async function dureeDeLaTransition(page: Page): Promise<number> {
-  const duree = await remplissage(page).evaluate((element) => getComputedStyle(element).transitionDuration);
-  return Math.max(...duree.split(",").map((valeur) => Number.parseFloat(valeur)));
-}
-
-Then(/^la barre de progression (?:avance|s'allonge), avec un éclat sur le compteur$/, async ({ page }) => {
-  await leCompteurABrille(page);
-  expect((await avancementsVus(page)).length, "la barre a avancé").toBeGreaterThan(1);
-});
-
-Then(/^la barre de progression s'allonge et un éclat brille sur le compteur$/, async ({ page }) => {
-  await leCompteurABrille(page);
-  expect((await avancementsVus(page)).length, "la barre a avancé").toBeGreaterThan(1);
-  expect(await dureeDeLaTransition(page), "la barre s'allonge en douceur").toBeGreaterThan(0);
-});
-
-Then(/^la barre de progression n'avance pas$/, async ({ page }) => {
-  await aucunEclatSurLeCompteur(page);
-  expect((await avancementsVus(page)).length, "la barre n'a pas avancé").toBeLessThanOrEqual(1);
-});
-
-Then(/^la barre de progression avance d'un coup, sans éclat$/, async ({ page }) => {
-  expect(await avancementsVus(page)).toHaveLength(2);
-  await aucunEclatSurLeCompteur(page);
-  expect(await dureeDeLaTransition(page), "la barre n'a aucune transition").toBe(0);
-});
-
-Then(/^la barre de progression montre « (\d+) \/ (\d+) » d'un coup, sans s'allonger ni briller$/, async ({ page }, reussies: string, total: string) => {
-  await expect(compteur(page)).toHaveText(`${reussies} / ${total}`);
-  await expect(recipient(page)).toHaveAttribute("data-questions-reussies", String(reussies));
-  await aucunEclatSurLeCompteur(page);
-  expect(await dureeDeLaTransition(page), "la barre n'a aucune transition").toBe(0);
 });
 
 Then(/^Léa entend les effets sonores « ([^«»]+) » puis « ([^«»]+) »$/, async ({ page }, premier: string, second: string) => {

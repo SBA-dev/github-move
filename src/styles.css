@@ -219,12 +219,64 @@ button[data-son="muet"] { background: var(--principale-foncee); }
   color: var(--texte);
 }
 .aide-ecran-d-accueil p { margin: 0; }
-.voix-bloquee:empty { display: none; }
-.voix-bloquee {
+/* Badge de voix absente (#220) : il remplace le bandeau du message de voix bloquée ou de voix indisponible. Posé dans
+   la zone de parole du personnage guide (ou, à défaut, en haut à gauche de l'écran), il ne prend aucune place et ne
+   décale rien (sous la barre du haut de séance, collante). Le message, replié (.visuellement-cache), reste annoncé aux lecteurs d'écran ; ouvert, il passe par-dessus, sans rien pousser. */
+.emplacement-du-badge-de-voix-absente { display: contents; }
+.guide-et-parole:has(> .emplacement-du-badge-de-voix-absente) { position: relative; }
+.voix-absente { position: absolute; inset: 0; z-index: 2; pointer-events: none; text-align: start; }
+.ecran > .voix-absente { inset: 0 max(16px, env(safe-area-inset-right)) auto max(16px, env(safe-area-inset-left)); }
+.badge-de-voix-absente {
+  position: absolute;
+  top: -14px;
+  left: -12px;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  color: var(--texte);
+  background: transparent;
+  box-shadow: none;
+  pointer-events: auto;
+}
+.badge-de-voix-absente:hover { background: transparent; }
+.badge-de-voix-absente:focus-visible { outline: 3px solid var(--texte); outline-offset: 0; }
+.badge-de-voix-absente svg { display: block; }
+.badge-de-voix-absente .pastille-du-badge { fill: var(--avertissement-fond); stroke: var(--contour); stroke-width: 2.5; }
+.ecran > .voix-absente .badge-de-voix-absente { top: 0; }
+/* En séance, le badge se pose au coin de la bulle, entre elle et le personnage guide ; sans bulle, à gauche de « Réécouter ». */
+.parole-et-reecouter .badge-de-voix-absente { left: -22px; }
+.texte-de-la-bulle:has(> .consigne-de-l-exercice:empty):has(> .bulle:empty) .badge-de-voix-absente { top: -22px; left: -52px; }
+.message-de-voix-absente[data-ouvert] {
+  position: absolute;
+  top: 34px;
+  left: 0;
+  right: 0;
+  min-width: min(16rem, calc(100vw - 32px));
   padding: 12px 18px;
   border-radius: var(--rayon);
   background: var(--avertissement-fond);
   font-weight: 700;
+  overflow-wrap: anywhere;
+  pointer-events: auto;
+}
+.ecran > .voix-absente .message-de-voix-absente[data-ouvert] { top: 48px; }
+.guide-et-parole > .emplacement-du-badge-de-voix-absente .message-de-voix-absente[data-ouvert] {
+  left: 50%;
+  right: auto;
+  width: min(20rem, calc(100vw - 32px));
+  min-width: 0;
+  transform: translateX(-50%);
+}
+.texte-de-la-bulle:has(> .consigne-de-l-exercice:empty):has(> .bulle:empty) .message-de-voix-absente[data-ouvert] {
+  top: 26px;
+  left: auto;
+  right: -56px;
+  width: min(20rem, calc(100vw - 32px));
+  min-width: 0;
 }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; transition: none !important; }
@@ -656,7 +708,7 @@ button.tuile .nom-de-la-tuile, button.tuile .nom-de-la-matiere { font-size: 1.1r
 
 /* Panneaux d'aventure : contour épais, coins arrondis, petite ombre basse. */
 :is(
-  .bulle, .consigne, .aide-ecran-d-accueil, .voix-bloquee, .message-erreur, .choix-de-voix, .connexion, .pour-les-adultes,
+  .bulle, .consigne, .aide-ecran-d-accueil, .message-de-voix-absente[data-ouvert], .message-erreur, .choix-de-voix, .connexion, .pour-les-adultes,
   .recipient, .pastille, .texte-de-lecture, .carte-de-la-poesie, .texte-a-trous, .tableau-de-conjugaison, .date-du-jour,
   .pastille-de-serie, .objectif-du-jour, .nombre-de-lecons, .phrase-de-la-cabane, .phrase-sans-badge, .operation-posee,
   .resultat-de-l-addition, .invite-de-pose, .texte-de-l-episode, .profils-de-l-espace-parent, .suivi-de-l-espace-parent,
@@ -1587,39 +1639,37 @@ button.lecon-du-parcours[data-etat="prochaine"] { border-color: var(--principale
 [data-mode-dys="true"] .barre-du-haut-de-seance h2 { font-size: clamp(.8rem, 3.6vw, 1rem); line-height: 1.25; letter-spacing: .02em; word-spacing: .12em; }
 [data-mode-dys="true"] .barre-du-haut-de-seance > button[data-son] { padding: 8px; font-size: .8rem; }
 
-/* --- BarreDeProgressionDeLaSeance : fine barre continue, compteur dans une pastille dessous. */
-.progression-de-la-seance { grid-column: 1 / -1; display: grid; justify-items: center; gap: 2px; }
-.piste-de-la-seance {
-  width: 100%;
-  height: 8px;
-  overflow: hidden;
+/* --- CheminDeLaSeance (#218) : un pas par question, en galets posés comme des empreintes, dans la couleur de l'univers.
+   Les pas rétrécissent pour tenir sur une seule ligne, même pour la séance la plus longue (32 questions) à 360 px. */
+.chemin-de-la-seance {
+  grid-column: 1 / -1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: clamp(2px, 1.2vw, 6px);
+  min-width: 0;
+  padding: 4px 0;
+}
+.pas-du-chemin {
+  box-sizing: border-box;
+  flex: 0 1 18px;
+  min-width: 5px;
+  height: 14px;
   border: 2px solid var(--contour);
-  border-radius: 999px;
+  border-radius: 50%;
   background: var(--surface);
+  translate: 0 -2px;
+  rotate: -10deg;
+  transition: background-color .3s ease-out, border-color .3s ease-out;
 }
-.remplissage-de-la-seance {
-  width: calc(var(--avancement) * 100%);
-  height: 100%;
-  border-radius: 999px;
-  background: var(--principale);
-  transition: width .4s ease-out;
-}
-.compteur-de-la-seance {
-  padding: 0 12px;
-  border: 2px solid var(--contour);
-  border-radius: 999px;
-  background: var(--surface);
-  font-size: .9rem;
-  font-weight: 700;
-  line-height: 1.5;
-  font-variant-numeric: tabular-nums;
-}
-[data-mode-dys="true"] .compteur-de-la-seance { line-height: 1.5; }
-.compteur-de-la-seance[data-eclat="true"] { animation: eclat-du-compteur .6s ease-out; }
-@keyframes eclat-du-compteur {
-  0% { transform: scale(1); box-shadow: 0 0 0 0 var(--principale); background: var(--surface); }
-  40% { transform: scale(1.25); box-shadow: 0 0 0 6px color-mix(in srgb, var(--principale) 45%, transparent); background: var(--principale); color: var(--sur-principale); }
-  100% { transform: scale(1); box-shadow: 0 0 0 0 transparent; background: var(--surface); }
+.pas-du-chemin:nth-child(even) { translate: 0 2px; rotate: 10deg; }
+.pas-du-chemin[data-etat="fait"] { border-color: var(--principale-foncee); background: var(--principale); }
+.pas-du-chemin[data-etat="prochain"] { border-width: 3px; border-color: var(--principale-foncee); }
+.pas-du-chemin[data-eclat="true"] { animation: eclat-du-pas .6s ease-out; }
+@keyframes eclat-du-pas {
+  0% { scale: 1; box-shadow: 0 0 0 0 var(--principale); }
+  40% { scale: 1.5; box-shadow: 0 0 0 5px color-mix(in srgb, var(--principale) 45%, transparent); }
+  100% { scale: 1; box-shadow: 0 0 0 0 transparent; }
 }
 
 /* --- FeuilleDePause : voile sur tout l'écran, feuille posée en bas, sans glissement avec les mouvements réduits. */
@@ -1655,8 +1705,8 @@ button.lecon-du-parcours[data-etat="prochaine"] { border-color: var(--principale
   to { transform: translateY(0); opacity: 1; }
 }
 @media (prefers-reduced-motion: reduce) {
-  .remplissage-de-la-seance { transition: none; }
-  .compteur-de-la-seance, .feuille-de-pause { animation: none; }
+  .pas-du-chemin { transition: none; }
+  .pas-du-chemin, .feuille-de-pause { animation: none; }
 }
 
 /* --- Bulle de la séance de leçon : la consigne seule sur toute la largeur, avec « Réécouter » ; le personnage guide prend la place de la bulle quand il réagit (#183). */

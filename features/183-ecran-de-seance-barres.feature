@@ -12,8 +12,9 @@ Fonctionnalité: Écran de séance : une barre du haut et une barre d'action en 
   les recommandations sont retenues (docs/stories/183/criteres.md, « Décisions »).
 
   Mots d'interface employés dans ces scénarios (hors glossaire, comme « récipient ») :
-  - « la barre du haut » : Retour (une flèche, nom « Retour »), le nom de la leçon, le son, puis la barre de
-    progression et le compteur « 2 / 6 », qui montrent l'avancement de la séance ;
+  - « la barre du haut » : Retour (une flèche, nom « Retour »), le nom de la leçon, le son, puis le chemin de la
+    séance, qui montre l'avancement de la séance (#218 : il remplace la barre fine et le compteur « 2 / 6 » ; les
+    lecteurs d'écran y lisent toujours une barre de progression) ;
   - « la barre d'action » : en bas de l'écran, le bouton principal (« Valider », « Continuer ») et, à côté,
     « Je ne sais pas », plus discret ;
   - « la pause » : la feuille « On fait une pause ? » (glossaire, « Pause »).
@@ -37,22 +38,24 @@ Fonctionnalité: Écran de séance : une barre du haut et une barre d'action en 
       Et Léa ne voit ni la classe ni la matière de la leçon
       Et les lecteurs d'écran annoncent la séance sous le nom « Les sons ou, on, an »
 
-    Plan du Scénario: <moment>, l'avancement de la séance se lit « <compteur> » dans la barre du haut
+    # Réécrit par #218 : le chemin de la séance remplace le compteur.
+    Plan du Scénario: <moment>, l'avancement de la séance se voit sur le chemin de la barre du haut
       Étant donné que Léa joue la séance complète de la leçon « Les sons ou, on, an »
       Quand <moment>
-      Alors Léa voit le compteur « <compteur> » sous la barre de progression
-      Et les lecteurs d'écran trouvent une barre de progression à <réussies> sur 15
+      Alors Léa voit <réussies> pas faits sur les 15 pas du chemin
+      Et les lecteurs d'écran lisent la barre de progression « <réussies> sur 15 »
 
       Exemples:
-        | moment                                                                           | compteur | réussies |
-        | la question « Dans le mot « poule », quel son entends-tu ? » s'affiche           | 0 / 15   | 0        |
-        | Léa répond « ou » à la question « Dans le mot « poule », quel son entends-tu ? » | 1 / 15   | 1        |
+        | moment                                                                           | réussies |
+        | la question « Dans le mot « poule », quel son entends-tu ? » s'affiche           | 0        |
+        | Léa répond « ou » à la question « Dans le mot « poule », quel son entends-tu ? » | 1        |
 
-    Scénario: Une question réussie fait avancer la barre de progression, avec un éclat sur le compteur
+    # Réécrit par #218 : l'éclat brille sur le pas gagné du chemin.
+    Scénario: Une question réussie fait avancer le chemin d'un pas, qui brille
       Étant donné que Léa joue la séance complète de la leçon « Les sons ou, on, an »
       Et que Léa en est à la question « Dans le mot « poule », quel son entends-tu ? »
       Quand Léa répond « ou »
-      Alors la barre de progression s'allonge et un éclat brille sur le compteur
+      Alors le chemin avance d'un pas, qui brille
       Et Léa entend les effets sonores « réponse juste » puis « point du récipient »
       Et l'avancement de la séance montre 1 question réussie sur 15
 
@@ -235,7 +238,7 @@ Fonctionnalité: Écran de séance : une barre du haut et une barre d'action en 
 
       Exemples:
         | ce qui change                  | situation                                                                           | ce que fait Léa   | ce que Léa voit                                                         |
-        | l'avancement de la séance      | Léa en est à la question « Dans le mot « poule », quel son entends-tu ? »           | Léa répond « ou » | la barre de progression montre « 1 / 15 » d'un coup, sans s'allonger ni briller |
+        | l'avancement de la séance      | Léa en est à la question « Dans le mot « poule », quel son entends-tu ? »           | Léa répond « ou » | le chemin montre 1 pas fait sur 15 d'un coup, sans briller              |
         | la pause                       | Léa a répondu « ou » à la question « Dans le mot « poule », quel son entends-tu ? » | Léa touche Retour | la pause « On fait une pause ? » apparaît sans glisser                  |
 
     Scénario: En mode dys, sur 360 px, le nom de leçon le plus long tient sur deux lignes, sans mot coupé
