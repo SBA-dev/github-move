@@ -334,6 +334,8 @@ export function leconDeLaConsigne(consigne: string) {
 const lecturesApresLaConsigne = new WeakMap<Page, number>();
 // Le nombre de lots de parole juste avant que Léa touche « Réécouter ».
 const lotsAvantLeClicSurReecouter = new WeakMap<Page, number>();
+// Silence (en relevés de 300 ms) qui montre que le personnage guide a fini de présenter l'exercice ou de réagir.
+const SILENCES_DE_SUITE_AVANT_DE_REECOUTER = 5;
 
 function aUneVoixFrancaise(etat: Scenario): boolean {
   return etat.voix.some(({ langue }) => langue.toLowerCase().startsWith("fr"));
@@ -574,15 +576,17 @@ When(/^Léa demande à réécouter la consigne$/, async ({ page }) => {
   }
   // Toucher un bouton pendant une parole ne fait pas entendre « bouton touché » : Léa touche « Réécouter » quand le personnage guide
   // a fini de présenter l'exercice (la consigne, puis l'indication qui la suit).
+  // Après une étiquette posée, le personnage guide ne réagit qu'après l'effet sonore (#97) : on attend un silence qui dure.
   if (!etat.relitPendantLaQuestion && !etat.reecouteLaConsigneDOuverture && (await journal(page)).speaks > 0) {
     let parolesVuesAvant = -1;
+    let silencesDeSuite = 0;
     await expect.poll(async () => {
       const { actifs, speaks } = await journal(page);
       if (actifs > 0) await terminerLaLecture(page);
-      const silencieux = actifs === 0 && speaks === parolesVuesAvant;
+      silencesDeSuite = actifs === 0 && speaks === parolesVuesAvant ? silencesDeSuite + 1 : 0;
       parolesVuesAvant = actifs === 0 ? speaks : -1;
-      return silencieux;
-    }, { intervals: [300] }).toBe(true);
+      return silencesDeSuite >= SILENCES_DE_SUITE_AVANT_DE_REECOUTER;
+    }, { intervals: [300], timeout: 10_000 }).toBe(true);
   }
   // Pendant la lecture de la consigne d'ouverture (#7), « Réécouter » relance la présentation ; ensuite il relit la consigne.
   await expect(reecouter).not.toHaveAttribute("aria-disabled", "true");
