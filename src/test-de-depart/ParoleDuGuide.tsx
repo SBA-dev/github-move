@@ -3,6 +3,7 @@ import { BulleDuPersonnageGuide } from "../seance/BulleDuPersonnageGuide.tsx";
 import { PersonnageGuideEtSaScene } from "../seance/PersonnageGuideEtSaScene.tsx";
 import { useSceneDeReponseFausse } from "../seance/useSceneDeReponseFausse.ts";
 import type { Personnage } from "./useDeroulementDuTestDeDepart.ts";
+import { EmplacementDuBadgeDeVoixAbsente } from "../voix/index.ts";
 
 type Props = {
   readonly personnage: Personnage;
@@ -20,6 +21,7 @@ export function ParoleDuGuide({ personnage, univers, onReecouter, sansPersonnage
   return (
     <>
       <div className="guide-et-parole">
+        <EmplacementDuBadgeDeVoixAbsente />
         {!sansPersonnageGuide && <PersonnageGuideEtSaScene univers={univers} humeur={humeur} reponseFausse={reponseFausse} />}
         <BulleDuPersonnageGuide texte={parole?.texte} nature={parole?.nature} rangDuMotPrononce={rangDuMotPrononce} />
       </div>

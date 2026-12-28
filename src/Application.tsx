@@ -44,9 +44,12 @@ import {
 } from "./test-de-depart/index.ts";
 import { brancherLeSonDesBoutons } from "./boutons/son-des-boutons.ts";
 import {
+  BadgeDeVoixAbsenteASaPlace,
   ChoixDeLaVoix,
   ContexteDeLaLecture,
+  ContexteDuBadgeDeVoixAbsente,
   ContexteDeLEcouteDUnChoix,
+  EmplacementsDuBadge,
   messageDeLectureEmpechee,
   useVoix,
 } from "./voix/index.ts";
@@ -124,6 +127,7 @@ export function Application() {
     couperLaVoix();
     void lire(texteDit);
   }, [couperLaVoix, lire]);
+  const [emplacementsDuBadge] = useState(() => new EmplacementsDuBadge<HTMLElement>());
   const parent = estUnEcranDuParent(ecranAffiche(lieu, acces.etat.type, connecte));
   const { suspendre: suspendreLaVoix, reprendre: reprendreLaVoix, toucherUnBouton } = voix;
   useEffect(() => brancherLeSonDesBoutons(toucherUnBouton), [toucherUnBouton]);
@@ -223,6 +227,7 @@ export function Application() {
       <ContexteDeLUnivers.Provider value={univers.cle}>
         <ContexteDeLaLecture.Provider value={voix.lectureEnCours}>
         <ContexteDeLEcouteDUnChoix.Provider value={ecouterUnChoix}>
+        <ContexteDuBadgeDeVoixAbsente.Provider value={emplacementsDuBadge}>
         <TenueDuProfil profil={profil?.id}>
           <div className="application" style={habillage} data-univers={univers.cle} data-registre={parent ? "parent" : "enfant"}>
             {!parent && <Paysage univers={univers.cle} />}
@@ -242,9 +247,7 @@ export function Application() {
             )}
             <ModeDys value={profil?.reglages.modeDys ?? false}>
               <main className="ecran" data-mode-dys={profil?.reglages.modeDys ? "true" : undefined}>
-                <div role="status" className="voix-bloquee">
-                  {voix.lectureEmpechee && messageDeLectureEmpechee(voix.lectureEmpechee)}
-                </div>
+                <BadgeDeVoixAbsenteASaPlace message={voix.lectureEmpechee && messageDeLectureEmpechee(voix.lectureEmpechee)} />
                 <EcranQuiArrive cle={cleDeLEcran(lieu)} transition={transitionVers(lieu, viaRetour)}>
                   {ecran === "accueil" && (
                     <>
@@ -430,6 +433,7 @@ export function Application() {
             </ModeDys>
           </div>
         </TenueDuProfil>
+        </ContexteDuBadgeDeVoixAbsente.Provider>
         </ContexteDeLEcouteDUnChoix.Provider>
         </ContexteDeLaLecture.Provider>
       </ContexteDeLUnivers.Provider>

@@ -28,7 +28,7 @@ import { BulleDuPersonnageGuide } from "../seance/BulleDuPersonnageGuide.tsx";
 import { usePersonnageQuiParle } from "../seance/usePersonnageQuiParle.ts";
 import { useTenuePortee } from "../tenue/index.ts";
 import { PersonnageGuide } from "../univers/index.ts";
-import type { Voix } from "../voix/index.ts";
+import { EmplacementDuBadgeDeVoixAbsente, type Voix } from "../voix/index.ts";
 import { SectionDeLaCabane } from "./SectionDeLaCabane.tsx";
 import { SectionDeLHistoire } from "./SectionDeLHistoire.tsx";
 import { SectionDesBadges } from "./SectionDesBadges.tsx";
@@ -120,6 +120,7 @@ export function MesMedailles({ profil, univers, voix, onOuvrirLEpisode }: Props)
     <section className="mes-medailles" aria-labelledby="titre-de-mes-medailles">
       <h1 id="titre-de-mes-medailles">{NOM_DE_L_ECRAN_DES_MEDAILLES}</h1>
       <div className="guide-et-parole">
+        <EmplacementDuBadgeDeVoixAbsente />
         <PersonnageGuide
           univers={univers}
           humeur={humeur}

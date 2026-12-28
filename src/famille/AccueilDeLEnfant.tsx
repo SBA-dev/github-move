@@ -28,7 +28,7 @@ import { sourceDuTempsDuNavigateur } from "../seance/source-du-temps.ts";
 import { usePersonnageQuiParle } from "../seance/usePersonnageQuiParle.ts";
 import { PersonnageGuide } from "../univers/index.ts";
 import type { QuestionsDuesALAccueil } from "../revision/index.ts";
-import type { Voix } from "../voix/index.ts";
+import { EmplacementDuBadgeDeVoixAbsente, type Voix } from "../voix/index.ts";
 
 type Props = {
   readonly profil: ProfilEnCours;
@@ -124,6 +124,7 @@ export function AccueilDeLEnfant(
         <time dateTime={dateDuJourPourLesMachines(maintenant)}>{dateEnToutesLettres(maintenant)}</time>
       </p>
       <div className="guide-et-parole" ref={guideEtParole} tabIndex={-1}>
+        <EmplacementDuBadgeDeVoixAbsente />
         <PersonnageGuide univers={univers} humeur={humeur} />
         <BulleDuPersonnageGuide texte={parole?.texte} nature={parole?.nature} rangDuMotPrononce={rangDuMotPrononce} />
       </div>

@@ -17,7 +17,7 @@ Conventions :
 | Mon parcours (`/parcours`) | carte au trésor, boutons de leçon, verrous, classes d'avant, repère du défi | `src/parcours/` | Apprentissage | — | #25, #26, #99 |
 | Toutes les leçons (`/toutes-les-lecons`) | liste libre des leçons | `src/toutes-les-lecons/` | Apprentissage, Catalogue | — | #26 |
 | Page de la leçon (`/lecon/<id>`) | étapes de la leçon avant les exercices | `src/seance/PageDeLaLecon.tsx`, `src/seance/useLecon.ts` | Catalogue | — | #16 |
-| Séance (`/lecon/<id>/seance[/<n>]`) | déroulement, consigne, progression, personnage guide et sa bulle | `src/seance/EcranDeSeance.tsx`, `useDeroulementDeSeance.ts`, `RecipientDeProgression.tsx`, `BulleDuPersonnageGuide.tsx` | Apprentissage | `terminer-la-seance` | #16, #79, #183 |
+| Séance (`/lecon/<id>/seance[/<n>]`) | déroulement, consigne, barre du haut et chemin de la séance (progression sans chiffres), personnage guide et sa bulle | `src/seance/EcranDeSeance.tsx`, `useDeroulementDeSeance.ts`, `BarreDuHautDeSeance.tsx`, `CheminDeLaSeance.tsx` (`chemin-de-la-seance.ts`), `BulleDuPersonnageGuide.tsx` | Apprentissage | `terminer-la-seance` | #16, #79, #183, #218 |
 | Séance, exercices à choix / bulles | QCM, vrai-faux, bulles de choix et leur haut-parleur | `src/seance/exercices/ExerciceAChoix.tsx`, `QuestionAChoix.tsx`, `ChoixDeLaQuestion.tsx`, `HautParleurDuChoix.tsx`, `bulles-de-choix/` | Apprentissage, Voix | — | #17, #126, #216 |
 | Séance, classer, ordre, trous, petit train | étiquettes (avec leur haut-parleur), texte à trous, train de l'univers | `src/seance/exercices/ExerciceAEtiquettes.tsx`, `etiquettes/`, `HautParleurDuChoix.tsx`, `TexteATrous.tsx`, `mot-qui-voyage/` | Apprentissage | — | #18, #130, #216 |
 | Séance, dictée, conjugaison, claviers | clavier de lettres, cases, tableau de conjugaison | `src/seance/exercices/ExerciceDeDictee.tsx`, `ClavierDeLaDictee.tsx`, `CasesDeLaDictee.tsx`, `TableauDeConjugaison.tsx`, `claviers/` | Apprentissage | — | #19, #128 |
@@ -34,6 +34,7 @@ Conventions :
 | Épisode de l'histoire (`/histoire/<n>`) | livre de l'épisode, annonce d'un nouvel épisode | `src/histoire/` | Motivation | — | #33 |
 | Univers et personnage guide | paysage, dessin du personnage guide, palettes, jetons | `src/univers/` (`Paysage.tsx`, `PersonnageGuide.tsx`, `personnages/`, `palettes.ts`) | Motivation | — | #6, #96, #102 |
 | Voix | lecture à voix haute, choix de la voix, effets sonores | `src/voix/` ; domaine `_shared/voix/` | Voix | — | #7, #15, #182 |
+| Badge de voix absente | badge près de la bulle du personnage guide (séance, page de la leçon, accueil, médailles, test de départ ; ailleurs en haut à gauche de l'écran) ; le toucher ouvre le message de voix bloquée ou de voix indisponible | `src/voix/BadgeDeVoixAbsente.tsx` (badge et `EmplacementDuBadgeDeVoixAbsente`), posé par `src/Application.tsx` | Voix | — | #79, #182, #220 |
 | Mode dys | police, espacement, syllabes | `src/reglages/mode-dys.tsx` ; domaine `_shared/voix/` (syllabes) | Famille, Voix | — | #12 |
 | Transitions et animations | arrivée d'un écran, mouvements réduits | `src/transitions/`, `src/boutons/` | transverse | — | #97 |
 
