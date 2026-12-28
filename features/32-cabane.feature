@@ -272,7 +272,7 @@ Fonctionnalité: La cabane reçoit des objets à chaque palier du total des éto
       Et que Léa a gagné 75 étoiles en tout
       Quand Léa ouvre « Mes médailles » depuis son accueil
       Alors la page tient dans la largeur de l'écran
-      Et le bouton d'accès à l'écran et chaque bouton « Écouter » mesurent au moins 44 px de haut
+      Et le bouton d'accès à l'écran, chaque commande de l'en-tête et chaque bouton « Écouter » mesurent au moins 44 px de haut
 
     Scénario: Avec le mode dys, la section de la cabane s'affiche en mode dys
       Étant donné que Paul a réglé « mode dys » sur « oui » pour Léa
