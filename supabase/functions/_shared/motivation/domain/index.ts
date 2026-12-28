@@ -207,7 +207,6 @@ export {
 } from "./moment-de-celebration.ts";
 export {
   feteDeLaQueteAccomplie,
-  paroleDeLaQueteALAccueil,
   phraseDeFinAvecLaQuete,
   propositionDeLaQueteDuJour,
   reponseAuRefusDeLaQuete,
