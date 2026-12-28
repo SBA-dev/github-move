@@ -46,7 +46,10 @@ Deno.test("une matière choisie absente du parcours est ignorée", () => {
 });
 
 Deno.test("tout le parcours réussi, « Mon parcours » s'ouvre sur le français", () => {
-  assertEquals(matiereOuverteDuParcours(entrees({ reussies: ["fr-1", "ma-1", "sc-1"], derniere: "francais" }), undefined)?.code, "francais");
+  assertEquals(
+    matiereOuverteDuParcours(entrees({ reussies: ["fr-1", "ma-1", "sc-1"], derniere: "francais" }), undefined)?.code,
+    "francais",
+  );
 });
 
 Deno.test("sans parcours connu, aucune matière n'est ouverte", () => {

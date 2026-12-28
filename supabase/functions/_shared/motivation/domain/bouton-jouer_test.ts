@@ -18,7 +18,13 @@ function entrees(modifs: Partial<EntreesDuBoutonJouer>): EntreesDuBoutonJouer {
 Deno.test("tant que le test de départ n'est pas fait, « Jouer » ouvre le test de départ, même avec une quête", () => {
   assertEquals(boutonJouer(entrees({ testDeDepartAProposer: true })), { genre: "testDeDepart" });
   assertEquals(
-    boutonJouer(entrees({ testDeDepartAProposer: true, quete: { genre: "revision", nombreDeQuestionsDues: 2 }, nombreDeQuestionsDues: 2 })),
+    boutonJouer(
+      entrees({
+        testDeDepartAProposer: true,
+        quete: { genre: "revision", nombreDeQuestionsDues: 2 },
+        nombreDeQuestionsDues: 2,
+      }),
+    ),
     { genre: "testDeDepart" },
   );
 });
@@ -49,7 +55,9 @@ Deno.test("la quête accomplie et tout le parcours réussi, « Jouer » ouvre «
 });
 
 Deno.test("sans quête parce que tout le parcours est réussi, « Jouer » ouvre « Mon parcours »", () => {
-  assertEquals(boutonJouer(entrees({ quete: { genre: "aucune" }, leconDuJour: { genre: "parcoursFini" } })), { genre: "parcours" });
+  assertEquals(boutonJouer(entrees({ quete: { genre: "aucune" }, leconDuJour: { genre: "parcoursFini" } })), {
+    genre: "parcours",
+  });
 });
 
 Deno.test("sans quête mais avec une leçon du jour (file de révision illisible), « Jouer » propose la leçon du jour", () => {
@@ -60,7 +68,10 @@ Deno.test("sans quête mais avec une leçon du jour (file de révision illisible
 });
 
 Deno.test("sans aucune leçon pour la classe ni quête, il n'y a pas de bouton « Jouer »", () => {
-  assertEquals(boutonJouer(entrees({ quete: { genre: "sansQuete" }, leconDuJour: { genre: "aucuneLeconPourTaClasse" } })), undefined);
+  assertEquals(
+    boutonJouer(entrees({ quete: { genre: "sansQuete" }, leconDuJour: { genre: "aucuneLeconPourTaClasse" } })),
+    undefined,
+  );
   assertEquals(boutonJouer(entrees({ quete: { genre: "sansQuete" }, leconDuJour: { genre: "inconnue" } })), undefined);
 });
 
@@ -68,15 +79,27 @@ Deno.test("sans aucune leçon pour la classe ni quête, il n'y a pas de bouton �
 
 Deno.test("le personnage guide dit ce que fait « Jouer »", () => {
   const cas: [Partial<EntreesDuBoutonJouer>, string | undefined][] = [
-    [{ testDeDepartAProposer: true }, "Ta quête du jour : un petit jeu de questions, pour commencer au bon endroit. On y va ?"],
-    [{ quete: { genre: "revision", nombreDeQuestionsDues: 3 }, nombreDeQuestionsDues: 3 }, "Ta quête du jour : réviser 3 petites erreurs des jours passés. On y va ?"],
+    [
+      { testDeDepartAProposer: true },
+      "Ta quête du jour : un petit jeu de questions, pour commencer au bon endroit. On y va ?",
+    ],
+    [
+      { quete: { genre: "revision", nombreDeQuestionsDues: 3 }, nombreDeQuestionsDues: 3 },
+      "Ta quête du jour : réviser 3 petites erreurs des jours passés. On y va ?",
+    ],
     [{}, "Ta quête du jour : la leçon « Le son in ». On y va ?"],
-    [{ quete: { genre: "accomplie", quete: "revision" } }, "Ta quête du jour est accomplie. On continue avec la leçon « Le son in » ?"],
+    [
+      { quete: { genre: "accomplie", quete: "revision" } },
+      "Ta quête du jour est accomplie. On continue avec la leçon « Le son in » ?",
+    ],
     [
       { quete: { genre: "accomplie", quete: "lecon" }, leconDuJour: { genre: "parcoursFini" } },
       "Ta quête du jour est accomplie. On rejoue une leçon pour gagner des étoiles ?",
     ],
-    [{ quete: { genre: "aucune" }, leconDuJour: { genre: "parcoursFini" } }, "On rejoue une leçon pour gagner des étoiles ?"],
+    [
+      { quete: { genre: "aucune" }, leconDuJour: { genre: "parcoursFini" } },
+      "On rejoue une leçon pour gagner des étoiles ?",
+    ],
     [{ quete: { genre: "sansQuete" }, nombreDeQuestionsDues: undefined }, "On découvre la leçon « Le son in » ?"],
     [{ quete: { genre: "sansQuete" }, leconDuJour: { genre: "aucuneLeconPourTaClasse" } }, undefined],
   ];
@@ -95,7 +118,13 @@ Deno.test("les autres idées ne répètent pas ce que fait « Jouer »", () => {
 
 Deno.test("avec le test de départ à faire, les autres idées gardent « À revoir » puis la leçon du jour", () => {
   assertEquals(
-    autresIdeesDuJour(entrees({ testDeDepartAProposer: true, quete: { genre: "revision", nombreDeQuestionsDues: 2 }, nombreDeQuestionsDues: 2 })),
+    autresIdeesDuJour(
+      entrees({
+        testDeDepartAProposer: true,
+        quete: { genre: "revision", nombreDeQuestionsDues: 2 },
+        nombreDeQuestionsDues: 2,
+      }),
+    ),
     ["revision", "leconDuJour"],
   );
 });
