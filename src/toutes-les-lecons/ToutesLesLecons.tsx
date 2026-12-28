@@ -88,6 +88,7 @@ function LeconsDuNiveau({ entrees, choix, onOuvrirLaLecon }: PropsDuNiveau) {
                 etat={lecon.etat}
                 annonce={annonceDeLaLeconPourToi(lecon, lecon.matiere.code)}
                 testid="lecon-de-toutes-les-lecons"
+                matiere={lecon.matiere.code}
                 onOuvrir={() => onOuvrirLaLecon(lecon.lecon)}
               />
             </li>
@@ -100,6 +101,7 @@ function LeconsDuNiveau({ entrees, choix, onOuvrirLaLecon }: PropsDuNiveau) {
                 etat={lecon.etat}
                 annonce={annonceDeLaLeconDeToutesLesLecons(lecon, lecon.matiere.code)}
                 testid="lecon-de-toutes-les-lecons"
+                matiere={lecon.matiere.code}
                 onOuvrir={() => onOuvrirLaLecon(lecon.lecon)}
               />
             </li>
@@ -124,6 +126,7 @@ function LeconsDuNiveau({ entrees, choix, onOuvrirLaLecon }: PropsDuNiveau) {
                       etat={lecon.etat}
                       annonce={annonceDeLaLeconDeToutesLesLecons(lecon, lecon.matiere.code)}
                       testid="lecon-des-classes-d-avant"
+                      matiere={lecon.matiere.code}
                       onOuvrir={() => onOuvrirLaLecon(lecon.lecon)}
                     />
                   </li>
