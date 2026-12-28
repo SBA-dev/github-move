@@ -10,8 +10,10 @@ export function useLeconDeLaDerniereSeance(profil: string): { readonly lecon: st
   const [lue, setLue] = useState<{ readonly pour: string; readonly lecon: string | undefined } | undefined>();
   useEffect(() => {
     let annule = false;
-    void derniereSeanceTerminee(profil).then((seance) => {
+    derniereSeanceTerminee(profil).then((seance) => {
       if (!annule) setLue({ pour: profil, lecon: seance?.lecon });
+    }).catch(() => {
+      if (!annule) setLue({ pour: profil, lecon: undefined });
     });
     return () => {
       annule = true;
