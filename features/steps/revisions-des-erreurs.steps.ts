@@ -1,4 +1,4 @@
-import { type Browser, expect, type Page } from "@playwright/test";
+import { type Browser, expect, type Locator, type Page } from "@playwright/test";
 import type { DataTable } from "playwright-bdd";
 import { texteSuiviEventuellementDeLaQuete } from "../support/phrase-de-fin-avec-la-quete.ts";
 import {
@@ -20,6 +20,7 @@ import {
 } from "../support/revision-api.ts";
 import { envoyerUneSeanceTerminee } from "../support/seances-api.ts";
 import { partie } from "./etoiles-et-fin-de-seance.steps.ts";
+import { boutonJouer, deplierLesAutresIdees } from "./aujourd-hui.steps.ts";
 import {
   BIBLIOTHEQUE,
   bulle,
@@ -138,8 +139,18 @@ async function attendreLaFinDesLectures(page: Page): Promise<void> {
 // --- Les écrans
 
 const accueilDeLEnfant = (page: Page) => page.getByRole("region", { name: /^Accueil de / });
-// Depuis #29, la proposition de la séance de révision est la tuile du jour « À revoir ».
-const boutonJeRevise = (page: Page) => page.getByRole("button", { name: "À revoir", exact: true });
+// Depuis #29, la proposition de la séance de révision est la tuile du jour « À revoir » ; depuis #215, c'est « Jouer » quand la
+// séance de révision est la quête du jour, et la tuile « À revoir » reste parmi les autres idées, sous « Autre chose », sinon.
+const tuileARevoir = (page: Page) => page.getByRole("button", { name: "À revoir", exact: true, includeHidden: true });
+
+/** Ce qui propose la séance de révision sur l'accueil : « Jouer », ou la tuile « À revoir », dépliée. */
+async function boutonJeRevise(page: Page): Promise<Locator> {
+  await expect(boutonJouer(page)).toBeVisible({ timeout: DELAI_D_UN_APPEL_SERVEUR_MS });
+  await expect(boutonJouer(page, "revision").or(annonce(page))).toBeAttached({ timeout: DELAI_D_UN_APPEL_SERVEUR_MS });
+  if ((await boutonJouer(page, "revision").count()) > 0) return boutonJouer(page, "revision");
+  await deplierLesAutresIdees(page);
+  return tuileARevoir(page);
+}
 const annonce = (page: Page) => page.getByTestId("annonce-de-la-revision");
 const finDeLaRevision = (page: Page) => page.getByTestId("fin-de-la-revision");
 const jeNeSaisPas = (page: Page) => page.getByTestId("je-ne-sais-pas");
@@ -164,12 +175,15 @@ async function revenirALAccueil(page: Page): Promise<void> {
 async function verifierLaProposition(page: Page, propose: boolean, texte?: string): Promise<void> {
   if (!(await accueilDeLEnfant(page).isVisible())) await revenirALAccueil(page);
   if (propose) {
-    await expect(boutonJeRevise(page)).toBeVisible({ timeout: DELAI_D_UN_APPEL_SERVEUR_MS });
-    if (texte !== undefined) await expect(annonce(page)).toHaveText(texte);
+    const bouton = await boutonJeRevise(page);
+    await expect(bouton).toBeVisible({ timeout: DELAI_D_UN_APPEL_SERVEUR_MS });
+    if (texte === undefined) return;
+    if ((await annonce(page).count()) > 0) await expect(annonce(page)).toHaveText(texte);
+    else await expect(accueilDeLEnfant(page).getByTestId("proposition-de-la-quete")).toContainText(texte);
     return;
   }
   await attendreLaFinDesLectures(page);
-  await expect(boutonJeRevise(page)).toHaveCount(0);
+  await expect(boutonJouer(page, "revision")).toHaveCount(0);
   await expect(annonce(page)).toHaveCount(0);
 }
 
@@ -396,7 +410,7 @@ When(/^Léa revient à son accueil (le lendemain|plus tard le même jour|\d+ jou
 Given(/^Léa a fait le test de départ, avec des questions fausses à (.+)$/, { tags: "@issue-28" }, async ({ page }, liste: string) => {
   const titres = [...liste.matchAll(/« ([^«»]+) »/g)].map((m) => m[1] as string);
   await expect(accueilDeLEnfant(page)).toBeVisible();
-  await page.getByRole("button", { name: "Mon test de départ", exact: true }).click();
+  await boutonJouer(page, "testDeDepart").click();
   await expect(page.getByTestId("proposition-du-test-de-depart")).toBeVisible();
   await page.getByRole("button", { name: "Oui, on y va !", exact: true }).click();
   const fin = page.getByTestId("fin-du-test-de-depart").getByRole("button", { name: "Voir mon parcours", exact: true });
@@ -458,17 +472,18 @@ export function preparerLeScenarioDeLaRevision(page: Page): void {
 
 async function commencerLaRevision(page: Page, auClavier = false): Promise<void> {
   if (!(await accueilDeLEnfant(page).isVisible())) await revenirALAccueil(page);
-  await expect(boutonJeRevise(page)).toBeVisible({ timeout: DELAI_D_UN_APPEL_SERVEUR_MS });
+  const bouton = await boutonJeRevise(page);
+  await expect(bouton).toBeVisible({ timeout: DELAI_D_UN_APPEL_SERVEUR_MS });
   preparerLeScenarioDeLaRevision(page);
   if (auClavier) {
     for (let essai = 0; essai < 40; essai++) {
-      if ((await boutonJeRevise(page).and(page.locator(":focus")).count()) > 0) break;
+      if ((await bouton.and(page.locator(":focus")).count()) > 0) break;
       await page.keyboard.press("Tab");
     }
-    await expect(boutonJeRevise(page)).toBeFocused();
+    await expect(bouton).toBeFocused();
     await page.keyboard.press("Enter");
   } else {
-    await boutonJeRevise(page).click();
+    await bouton.click();
   }
   await expect(page.getByRole("heading", { level: 2, name: "Je révise mes erreurs", exact: true })).toBeVisible();
 }
@@ -578,7 +593,7 @@ Then(
 );
 
 Then(/^la proposition de la séance de révision mesure au moins 44 px de haut$/, async ({ page }) => {
-  const boite = await boutonJeRevise(page).boundingBox();
+  const boite = await (await boutonJeRevise(page)).boundingBox();
   expect(boite, "bouton « Je révise mes erreurs » visible").not.toBeNull();
   expect(boite?.height ?? 0).toBeGreaterThanOrEqual(44);
 });
@@ -661,7 +676,7 @@ async function telephoneDe(famille: Famille, browser: Browser, baseURL: string |
 
 // Les téléphones ouverts par telephoneDe sont fermés à la fin, pour les seules stories qui les ouvrent : un hook sans
 // tag instancierait la fixture famille (et son nettoyage sur savanturier-dev) jusque dans les scénarios @production.
-After({ tags: "@issue-28 or @issue-29 or @issue-30 or @issue-101" }, async ({ famille }) => {
+After({ tags: "@issue-28 or @issue-29 or @issue-30 or @issue-101 or @issue-215" }, async ({ famille }) => {
   for (const contexte of contextes.get(famille) ?? []) await contexte.close();
 });
 
@@ -687,7 +702,7 @@ export function pageDeMarieOuCourante(famille: Famille, page: Page): Page {
 When(/^Léa choisit son profil enfant sur le téléphone de Marie$/, async ({ famille, browser, baseURL, $tags }) => {
   const telephone = await telephoneDe(famille, browser, baseURL, "Marie");
   // Story #29 : le téléphone de Marie lit la même bibliothèque de test que la tablette de Paul.
-  if ($tags.includes("@issue-29") || $tags.includes("@issue-101")) await servirLaBibliothequeDeLAccueil(telephone);
+  if ($tags.includes("@issue-29") || $tags.includes("@issue-101") || $tags.includes("@issue-215")) await servirLaBibliothequeDeLAccueil(telephone);
   await telephone.goto("/");
   await choisirSonProfil(telephone, "Léa");
   partieDeMarie.set(famille, telephone);

@@ -190,6 +190,14 @@ export {
   type QueteDuJour,
   queteDuJour,
 } from "./quete-du-jour.ts";
+export {
+  type ActionDuBoutonJouer,
+  type AutreIdee,
+  autresIdeesDuJour,
+  boutonJouer,
+  type EntreesDuBoutonJouer,
+  paroleDuBoutonJouer,
+} from "./bouton-jouer.ts";
 export { type CelebrationDeLaFin, celebrationDeLaFin } from "./celebration-de-la-fin.ts";
 export {
   type FaitsDeLaFinPourLaCelebration,
@@ -199,7 +207,6 @@ export {
 } from "./moment-de-celebration.ts";
 export {
   feteDeLaQueteAccomplie,
-  paroleDeLaQueteALAccueil,
   phraseDeFinAvecLaQuete,
   propositionDeLaQueteDuJour,
   reponseAuRefusDeLaQuete,

@@ -283,6 +283,7 @@ export function Application() {
                         setMatiereDuParcours(matiere);
                         aller("parcours");
                       }}
+                      onOuvrirLeParcours={() => aller("parcours")}
                       onChangerDEnfant={() => {
                         aller("accueil");
                         oublierLeProfilEtSaProgression();

@@ -47,8 +47,9 @@ const DELAI_DE_LA_TRANSITION_MS = 15_000;
 const proposition = (page: Page) => page.getByTestId("proposition-du-test-de-depart");
 const finDuTest = (page: Page) => page.getByTestId("fin-du-test-de-depart");
 const accueilDeLEnfant = (page: Page) => page.getByRole("region", { name: /^Accueil de / });
-// Le nom du bouton est le titre de la tuile, suivi (ou non) de sa proposition : seul le titre compte.
-const boutonMonTestDeDepart = (page: Page) => page.getByRole("button", { name: /^Mon test de départ(?: |$)/ });
+// Depuis #215, l'accueil propose le test de départ par son bouton « Jouer », tant qu'il n'est pas fait.
+const boutonMonTestDeDepart = (page: Page) =>
+  accueilDeLEnfant(page).locator('[data-action="testDeDepart"]').getByRole("button", { name: "Jouer", exact: true });
 const boutonOui = (page: Page) => page.getByRole("button", { name: "Oui, on y va !", exact: true });
 const boutonPlusTard = (page: Page) => page.getByRole("button", { name: "Plus tard", exact: true });
 const jeNeSaisPas = (page: Page) => page.getByTestId("je-ne-sais-pas");
@@ -114,6 +115,8 @@ async function verifierLeBoutonDeLAccueil(page: Page, propose: boolean): Promise
     return;
   }
   await attendreLaFinDesLecturesDuResultat(page);
+  // « Jouer » n'est montré qu'une fois le test de départ connu : on attend qu'il annonce autre chose.
+  await expect(accueilDeLEnfant(page).getByRole("button", { name: "Jouer", exact: true })).toBeVisible({ timeout: DELAI_DE_LA_TRANSITION_MS });
   await expect(boutonMonTestDeDepart(page)).toHaveCount(0);
 }
 

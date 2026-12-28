@@ -16,6 +16,8 @@ Fonctionnalité: Quête du jour : le personnage guide propose une seule chose à
   - révision : « Ta quête du jour : réviser <n> petites erreurs des jours passés. On y va ? » ;
   - leçon : « Ta quête du jour : la leçon « <titre> ». On y va ? » ;
   - boutons : « Oui, on y va ! » et « Autre chose » ; après « Autre chose » : « D'accord, choisis ce qui te fait envie ! » ;
+    depuis #215, « Oui, on y va ! » est le grand bouton « Jouer » de l'accueil, et « Autre chose » déplie les autres
+    idées sans retirer « Jouer » (docs/stories/215/fiche.md, décision 215.5) ;
   - fête, à la fin de la séance qui l'accomplit : « Quête du jour accomplie ! Bravo <prénom> ! » ;
   - sur l'accueil, quand elle est accomplie : « Ta quête du jour est accomplie. », sans nouvelle fête.
   Aucune parole ne dit « mission », « défi », ni ne parle d'une quête d'un jour passé.
@@ -33,6 +35,8 @@ Fonctionnalité: Quête du jour : le personnage guide propose une seule chose à
     Étant donné que Paul est connecté sur la tablette
     Et que la bibliothèque de test de l'accueil est servie
     Et que Léa a un profil enfant préparé de niveau CE1 dans l'univers « Animaux de la forêt »
+    # #215 : tant que le test de départ n'est pas fait, « Jouer » le propose avant la quête du jour (scénarios de #215)
+    Et que Léa a déjà fait le test de départ
 
   Règle: La quête du jour propose la séance de révision s'il y a au moins une question due, sinon la leçon du jour ; quand il n'y a rien à proposer, il n'y a pas de quête
 
@@ -41,7 +45,7 @@ Fonctionnalité: Quête du jour : le personnage guide propose une seule chose à
       Étant donné que Léa a <dues> questions dues de la leçon « Les sons de révision »
       Quand Léa choisit son profil enfant dans « Qui joue ? »
       Alors Noisette propose la quête du jour « <parole> »
-      Et la quête du jour propose « Oui, on y va ! » et « Autre chose »
+      Et la quête du jour propose « Jouer » et « Autre chose »
 
       Exemples:
         | dues | parole                                                                     |
@@ -97,11 +101,8 @@ Fonctionnalité: Quête du jour : le personnage guide propose une seule chose à
       Alors l'accueil de Léa ne propose aucune quête du jour
       Mais l'accueil de Léa n'affiche pas « Tu as fini ton parcours »
 
-    # Réponse 101.10 : le test de départ a sa propre tuile, la quête ne le propose jamais
-    Scénario: Tant que le test de départ n'est pas fait, la quête du jour ne le propose pas
-      Quand Léa choisit son profil enfant dans « Qui joue ? »
-      Alors la quête du jour de Léa propose la leçon « Le son in »
-      Et l'accueil de Léa propose la tuile « Mon test de départ », avec « Quelques questions pour commencer au bon endroit »
+    # Réponse 101.10 : la quête ne propose jamais le test de départ ; depuis #215, c'est le bouton « Jouer » qui le
+    # propose tant qu'il n'est pas fait (features/215-accueil-un-seul-bouton-jouer.feature)
 
     # Réponse 101.6 (B), règle « pas de quête sans données » du modèle (réponses 29.11 et 28.21)
     Plan du Scénario: <cas>, il n'y a pas de quête du jour, sans message d'erreur
@@ -119,36 +120,39 @@ Fonctionnalité: Quête du jour : le personnage guide propose une seule chose à
   Règle: Le personnage guide propose la quête du jour à l'accueil ; l'enfant l'accepte, ou choisit « Autre chose » sans rien perdre
 
     # Réponse 101.15 : la quête est une parole du personnage guide, les tuiles de l'accueil restent en dessous
-    Scénario: « Oui, on y va ! » commence la séance de révision proposée par la quête du jour
+    Scénario: « Jouer » commence la séance de révision proposée par la quête du jour
       Étant donné que Léa a 3 questions dues de la leçon « Les sons de révision »
       Et que Léa a choisi son profil enfant dans « Qui joue ? »
-      Quand Léa choisit « Oui, on y va ! » à la quête du jour
+      Quand Léa choisit « Jouer » à la quête du jour
       Alors l'écran s'intitule « Je révise mes erreurs », avec « Révision »
 
     # Réponse 101.15
-    Scénario: « Oui, on y va ! » ouvre la page de la leçon proposée par la quête du jour
+    Scénario: « Jouer » ouvre la page de la leçon proposée par la quête du jour
       Étant donné que Léa a choisi son profil enfant dans « Qui joue ? »
-      Quand Léa choisit « Oui, on y va ! » à la quête du jour
+      Quand Léa choisit « Jouer » à la quête du jour
       Alors Léa voit la page de la leçon « Le son in »
 
     # Réponse 101.9 (a) : « Autre chose », réponse douce, rien n'est enregistré, rien n'est perdu
-    Scénario: Après « Autre chose », le personnage guide laisse l'enfant choisir, et toutes les propositions de l'accueil restent ouvertes
+    # #215 (décision 215.5) : « Autre chose » déplie les autres idées ; « Jouer » reste, la quête n'est pas retirée
+    @issue-215
+    Scénario: Après « Autre chose », le personnage guide laisse l'enfant choisir parmi les autres idées, et « Jouer » reste proposé
       Étant donné que Léa a 3 questions dues de la leçon « Les sons de révision »
       Et que Léa a choisi son profil enfant dans « Qui joue ? »
       Quand Léa choisit « Autre chose » à la quête du jour
       Alors Noisette dit « D'accord, choisis ce qui te fait envie ! »
-      Et l'accueil de Léa ne propose plus la quête du jour
-      Mais l'accueil de Léa propose la tuile « À revoir », avec « 3 petites erreurs des jours passés »
+      Et les autres idées de l'accueil de Léa sont dépliées
+      Et la quête du jour de Léa propose la séance de révision
       Et la leçon du jour de Léa est « Le son in », avec « Français · CE1 »
 
-    # Réponse 101.9 (a) : le refus vaut le temps de l'utilisation
-    Scénario: Après « Autre chose », la quête du jour n'est plus proposée en revenant sur l'accueil
+    # Réponse 101.9 (a) : le refus vaut le temps de l'utilisation ; #215 : les autres idées restent dépliées
+    @issue-215
+    Scénario: Après « Autre chose », les autres idées restent dépliées en revenant sur l'accueil
       Étant donné que Léa a choisi son profil enfant dans « Qui joue ? »
       Et que Léa a choisi « Autre chose » à la quête du jour
       Et que Léa a ouvert son parcours depuis son accueil
       Quand Léa revient en arrière
       Alors Léa voit son accueil
-      Et l'accueil de Léa ne propose aucune quête du jour
+      Et les autres idées de l'accueil de Léa sont dépliées
 
     # Réponse 101.9 (a) : à la prochaine ouverture, la quête revient, sans reproche
     Scénario: À la prochaine ouverture de Savanturier, la quête du jour est proposée de nouveau, sans reproche
@@ -321,7 +325,7 @@ Fonctionnalité: Quête du jour : le personnage guide propose une seule chose à
     Scénario: La quête du jour s'accepte au clavier
       Étant donné que Léa joue sur un ordinateur, au clavier
       Et que Léa a choisi son profil enfant dans « Qui joue ? »
-      Quand Léa choisit « Oui, on y va ! » à la quête du jour, au clavier seulement
+      Quand Léa choisit « Jouer » à la quête du jour, au clavier seulement
       Alors Léa voit la page de la leçon « Le son in »
 
     # Réponse 101.15
@@ -330,7 +334,7 @@ Fonctionnalité: Quête du jour : le personnage guide propose une seule chose à
       Et que Léa a 3 questions dues de la leçon « Les sons de révision »
       Quand Léa choisit son profil enfant dans « Qui joue ? »
       Alors la page tient dans la largeur de l'écran
-      Et « Oui, on y va ! » et « Autre chose » mesurent au moins 44 px de haut
+      Et « Jouer » et « Autre chose » mesurent au moins 44 px de haut
 
     # Réponse 101.11 (a) : la fête respecte les mouvements réduits, son information reste
     Scénario: Avec les mouvements réduits, la fête de la quête accomplie apparaît sans mouvement et garde son texte

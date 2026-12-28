@@ -66,5 +66,6 @@ export async function servirLaBibliothequeDeLAccueil(page: Page): Promise<void> 
 
 /** Les scénarios de #29 qui ne sont pas aussi ceux de #24, #25 ou #26 jouent avec la bibliothèque de test de l'accueil. */
 export function utiliseLaBibliothequeDeLAccueil(tags: readonly string[]): boolean {
-  return (tags.includes("@issue-29") || tags.includes("@issue-101")) && !["@issue-24", "@issue-25", "@issue-26"].some((tag) => tags.includes(tag));
+  // #215 : l'accueil au bouton « Jouer » se joue avec la même bibliothèque de test que #29 et #101.
+  return (tags.includes("@issue-29") || tags.includes("@issue-101") || tags.includes("@issue-215")) && !["@issue-24", "@issue-25", "@issue-26"].some((tag) => tags.includes(tag));
 }

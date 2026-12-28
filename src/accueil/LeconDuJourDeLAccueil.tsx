@@ -10,26 +10,29 @@ import {
 } from "./textes-de-l-accueil.ts";
 
 type Props = {
-  readonly lecon: LeconDuJour;
+  readonly lecon: Extract<LeconDuJour, { genre: "aJouer" }>;
   readonly personnageGuide: string;
   readonly onCommencer: (leconId: string) => void;
 };
 
-/** La grande tuile : la leçon du jour que choisit le domaine, ou ce qui la remplace. Rien quand la bibliothèque est inconnue. */
+/** La grande tuile de la leçon du jour que choisit le domaine, parmi les autres idées quand « Jouer » fait autre chose. */
 export function LeconDuJourDeLAccueil({ lecon, personnageGuide, onCommencer }: Props) {
+  return (
+    <section className="grande-tuile" aria-labelledby="titre-de-la-lecon-du-jour" data-testid="lecon-du-jour">
+      <p className="matiere-et-niveau" data-testid="matiere-de-la-lecon-du-jour">
+        <PictogrammeDeMatiere matiere={lecon.matiere.code} />
+        {libelleDeLOnglet(lecon.matiere.code)} · {lecon.niveau.valeur}
+      </p>
+      <h2 id="titre-de-la-lecon-du-jour" data-testid="titre-de-la-lecon-du-jour">{lecon.titre}</h2>
+      <p>{personnageGuideAttend(personnageGuide)}</p>
+      <button type="button" className="commencer" onClick={() => onCommencer(lecon.lecon)}>{COMMENCER}</button>
+    </section>
+  );
+}
+
+/** Ce que l'accueil montre, toujours visible, quand il n'y a pas de leçon du jour : la félicitation du parcours fini, ou l'absence de leçon pour la classe. */
+export function SansLeconDuJour({ lecon }: { readonly lecon: LeconDuJour }) {
   switch (lecon.genre) {
-    case "aJouer":
-      return (
-        <section className="grande-tuile" aria-labelledby="titre-de-la-lecon-du-jour" data-testid="lecon-du-jour">
-          <p className="matiere-et-niveau" data-testid="matiere-de-la-lecon-du-jour">
-            <PictogrammeDeMatiere matiere={lecon.matiere.code} />
-            {libelleDeLOnglet(lecon.matiere.code)} · {lecon.niveau.valeur}
-          </p>
-          <h2 id="titre-de-la-lecon-du-jour" data-testid="titre-de-la-lecon-du-jour">{lecon.titre}</h2>
-          <p>{personnageGuideAttend(personnageGuide)}</p>
-          <button type="button" className="commencer" onClick={() => onCommencer(lecon.lecon)}>{COMMENCER}</button>
-        </section>
-      );
     case "parcoursFini":
       return (
         <section className="grande-tuile" aria-labelledby="titre-du-parcours-fini" data-testid="parcours-fini">
@@ -40,7 +43,7 @@ export function LeconDuJourDeLAccueil({ lecon, personnageGuide, onCommencer }: P
       );
     case "aucuneLeconPourTaClasse":
       return <p className="grande-tuile">{AUCUNE_LECON_POUR_LA_CLASSE}</p>;
-    case "inconnue":
+    default:
       return null;
   }
 }

@@ -8,6 +8,7 @@ import {
   type LeconDesClassesDAvant,
   type LeconDuParcours,
   type LeconReussieDUneClasseAuDessus,
+  matiereOuverteDuParcours,
   matieresDuParcours,
   type Parcours,
   parcoursDeLaMatiere,
@@ -30,6 +31,7 @@ import { SectionDesClassesDAvant } from "./SectionDesClassesDAvant.tsx";
 import { niveauDuProfil } from "./niveau-du-profil.ts";
 import { type LecturesDuParcours, useLecturesDuParcours } from "./useLecturesDuParcours.ts";
 import type { ProchainesLeconsConnues } from "./useProchainesLeconsConnues.ts";
+import { useLeconDeLaDerniereSeance } from "../accueil/useEntreesDuJour.ts";
 
 type Props = {
   readonly profil: ProfilEnCours;
@@ -48,11 +50,6 @@ type Props = {
   readonly onReleverLeDefi: (defi: Defi | GrandDefi) => void;
 };
 
-function matiereOuverte(matieres: readonly Matiere[], choisie: CodeDeMatiere | undefined): Matiere | undefined {
-  const parCode = (code: CodeDeMatiere) => matieres.find((matiere) => matiere.code === code);
-  return (choisie && parCode(choisie)) ?? parCode("francais") ?? matieres[0];
-}
-
 /** L'écran « Mon parcours » : les leçons du niveau de l'enfant, matière par matière. Il n'affiche que ce que le domaine calcule. */
 export function MonParcours(
   {
@@ -69,18 +66,21 @@ export function MonParcours(
   }: Props,
 ) {
   const lectures = useLecturesDuParcours(profil.id);
+  const derniere = useLeconDeLaDerniereSeance(profil.id);
   const niveau = niveauDuProfil(profil.niveau);
+  const luesToutes = lectures !== undefined && derniere !== undefined;
   return (
     <section className="mon-parcours" aria-labelledby="titre-de-mon-parcours">
       <h2 id="titre-de-mon-parcours">Mon parcours</h2>
       <p className="sous-titre-du-parcours etiquette-sur-le-decor" data-testid="sous-titre-du-parcours">{SOUS_TITRE_DU_PARCOURS}</p>
-      {lectures === undefined && <p role="status" className="etiquette-sur-le-decor">Chargement du parcours…</p>}
-      {lectures !== undefined && niveau === undefined && <p className="etiquette-sur-le-decor">{AUCUNE_LECON_POUR_LA_CLASSE}</p>}
-      {lectures !== undefined && niveau !== undefined && (
+      {!luesToutes && <p role="status" className="etiquette-sur-le-decor">Chargement du parcours…</p>}
+      {luesToutes && niveau === undefined && <p className="etiquette-sur-le-decor">{AUCUNE_LECON_POUR_LA_CLASSE}</p>}
+      {luesToutes && niveau !== undefined && (
         <ParcoursDuNiveau
           univers={univers}
           lectures={lectures}
           niveau={niveau}
+          leconDeLaDerniereSeance={derniere.lecon}
           matiereChoisie={matiereChoisie}
           onChoisirLaMatiere={onChoisirLaMatiere}
           classesDAvantDeplieesPour={classesDAvantDeplieesPour}
@@ -95,13 +95,19 @@ export function MonParcours(
   );
 }
 
-type PropsDuNiveau = Omit<Props, "profil"> & { readonly lectures: LecturesDuParcours; readonly niveau: Niveau };
+type PropsDuNiveau = Omit<Props, "profil"> & {
+  readonly lectures: LecturesDuParcours;
+  readonly niveau: Niveau;
+  /** Pour ouvrir, sans matière choisie, la matière de la leçon du jour (celle du bouton « Jouer » de l'accueil). */
+  readonly leconDeLaDerniereSeance: string | undefined;
+};
 
 function ParcoursDuNiveau(
   {
     univers,
     lectures,
     niveau,
+    leconDeLaDerniereSeance,
     matiereChoisie,
     onChoisirLaMatiere,
     classesDAvantDeplieesPour,
@@ -114,7 +120,8 @@ function ParcoursDuNiveau(
 ) {
   const entrees = { ...lectures, niveau };
   const matieres = matieresDuParcours(entrees);
-  const ouverte = matiereOuverte(matieres, matiereChoisie);
+  const matiereDeLaDerniereSeance = lectures.lecons.find((lecon) => lecon.id === leconDeLaDerniereSeance)?.matiere.code;
+  const ouverte = matiereOuverteDuParcours({ parcours: entrees, matiereDeLaDerniereSeance }, matiereChoisie);
   const codeDeLaMatiere = ouverte?.code;
   const memoriser = useCallback(
     (leconId: string | undefined) => {

@@ -5,12 +5,15 @@ import { useLecturesDuParcours } from "../parcours/index.ts";
 import { derniereSeanceTerminee } from "./derniere-seance-terminee.ts";
 import { entreesDuJour } from "./entrees-du-jour.ts";
 
-function useLeconDeLaDerniereSeance(profil: string): { readonly lecon: string | undefined } | undefined {
+/** La leçon de la dernière séance terminée du profil ; `undefined` pendant la lecture. */
+export function useLeconDeLaDerniereSeance(profil: string): { readonly lecon: string | undefined } | undefined {
   const [lue, setLue] = useState<{ readonly pour: string; readonly lecon: string | undefined } | undefined>();
   useEffect(() => {
     let annule = false;
-    void derniereSeanceTerminee(profil).then((seance) => {
+    derniereSeanceTerminee(profil).then((seance) => {
       if (!annule) setLue({ pour: profil, lecon: seance?.lecon });
+    }).catch(() => {
+      if (!annule) setLue({ pour: profil, lecon: undefined });
     });
     return () => {
       annule = true;

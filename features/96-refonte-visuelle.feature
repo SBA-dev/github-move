@@ -72,7 +72,7 @@ Fonctionnalité: Refonte visuelle de l'application de l'enfant
 
       Exemples:
         | écran            | élément                                                                       |
-        | son accueil      | « Commencer » et le bouton « Accueil » du dock, marqué comme l'écran en cours |
+        | son accueil      | « Jouer » et le bouton « Accueil » du dock, marqué comme l'écran en cours |
         | « Mon parcours » | la leçon marquée « À toi ! » et le bouton « Mon parcours » du dock            |
 
     # Réponse 96.4 : texte et boutons à 4,5:1 au moins sur leur fond (aujourd'hui, Animaux est à 4,26:1).
@@ -244,7 +244,7 @@ Fonctionnalité: Refonte visuelle de l'application de l'enfant
 
       Exemples:
         | écran            | bouton                                  |
-        | son accueil      | « Commencer »                           |
+        | son accueil      | « Jouer »                           |
         | son accueil      | le bouton « Mes médailles » du dock     |
         | « Mon parcours » | la leçon « Les sons ou, on, an »        |
 
@@ -252,23 +252,23 @@ Fonctionnalité: Refonte visuelle de l'application de l'enfant
       Étant donné que Léa a un profil enfant préparé de niveau CP dans l'univers « Sports »
       Et que Léa joue sur un ordinateur, au clavier
       Et que Léa est sur son accueil
-      Quand Léa valide « Commencer » au clavier
-      Alors « Commencer » s'enfonce puis revient à sa place
+      Quand Léa valide « Jouer » au clavier
+      Alors « Jouer » s'enfonce puis revient à sa place
 
     Scénario: Avec les mouvements réduits, un bouton touché change seulement de couleur
       Étant donné que l'appareil demande des mouvements réduits
       Et que Léa a un profil enfant préparé de niveau CP dans l'univers « Sports »
       Et que Léa est sur son accueil
-      Quand Léa touche « Commencer »
-      Alors « Commencer » change de couleur
-      Mais « Commencer » ne bouge pas
+      Quand Léa touche « Jouer »
+      Alors « Jouer » change de couleur
+      Mais « Jouer » ne bouge pas
 
     # Réponse 96.11
     Scénario: Un bouton touché puis quitté du doigt revient à sa place sans rien ouvrir
       Étant donné que Léa a un profil enfant préparé de niveau CP dans l'univers « Sports »
       Et que Léa est sur son accueil
-      Quand Léa pose le doigt sur « Commencer » puis le fait glisser hors du bouton avant de le lever
-      Alors « Commencer » revient à sa place
+      Quand Léa pose le doigt sur « Jouer » puis le fait glisser hors du bouton avant de le lever
+      Alors « Jouer » revient à sa place
       Et Léa voit son accueil
 
     Scénario: Après une erreur, le choix touché revient à sa place et Léa a une nouvelle chance
@@ -283,7 +283,7 @@ Fonctionnalité: Refonte visuelle de l'application de l'enfant
       Étant donné que l'écran de l'appareil mesure 360 px de large
       Et que Léa a un profil enfant préparé de niveau CP dans l'univers « Sports »
       Quand Léa arrive sur son accueil
-      Alors « Commencer », chaque tuile de l'accueil et chaque bouton du dock mesurent au moins 44 px de haut
+      Alors « Jouer », « Autre chose », chaque tuile de l'accueil et chaque bouton du dock mesurent au moins 44 px de haut
 
   Règle: Avancer d'un écran de l'enfant au suivant le fait arriver en glissant, revenir le fait glisser dans l'autre sens ; « Mes médailles », l'épisode et la fin de la séance arrivent en fondu ; avec les mouvements réduits, aucun mouvement
 
