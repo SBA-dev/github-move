@@ -1,7 +1,7 @@
 import type { Avancement } from "@domain/apprentissage";
 import type { EtatDuSon } from "@domain/voix";
 import { BoutonSon } from "../en-tete/BoutonSon.tsx";
-import { BarreDeProgressionDeLaSeance } from "./BarreDeProgressionDeLaSeance.tsx";
+import { CheminDeLaSeance } from "./CheminDeLaSeance.tsx";
 
 type Props = {
   readonly titre: string;
@@ -11,7 +11,7 @@ type Props = {
   readonly onBasculerLeSon: () => void;
 };
 
-/** Pendant une séance de leçon, cette barre remplace l'en-tête de l'application : Retour, nom de la leçon, son, avancement. */
+/** Pendant une séance de leçon, cette barre remplace l'en-tête de l'application : Retour, nom de la leçon, son, chemin de la séance. */
 export function BarreDuHautDeSeance({ titre, avancement, son, onRetour, onBasculerLeSon }: Props) {
   return (
     <header role="banner" className="barre-du-haut-de-seance">
@@ -22,7 +22,7 @@ export function BarreDuHautDeSeance({ titre, avancement, son, onRetour, onBascul
       </button>
       <h2 id="titre-de-la-seance">{titre}</h2>
       <BoutonSon son={son} onBasculer={onBasculerLeSon} />
-      <BarreDeProgressionDeLaSeance avancement={avancement} />
+      <CheminDeLaSeance avancement={avancement} />
     </header>
   );
 }
