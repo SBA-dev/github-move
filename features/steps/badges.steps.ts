@@ -5,6 +5,7 @@ import { ecranDe, lecturesParLot } from "./ecran-mes-medailles.steps.ts";
 import { Given, Then, When } from "./fixtures.ts";
 import { estSurUnProfilReel, rechargerAvecLeProfilReel } from "./profil-reel.ts";
 import { verifierModeDys } from "./reglages.steps.ts";
+import { verifierLeDessinEtLaCouleur } from "./couleur-et-dessin-de-la-matiere.steps.ts";
 import { normaliser, terminerLaLecture } from "./voix.steps.ts";
 
 // Story #31 : un badge par leçon acquise, dans « Mes badges » de « Mes médailles » et à l'écran de fin.
@@ -91,9 +92,9 @@ Then(/^aucune section « Mes badges » n'apparaît$/, async ({ page }) => {
   await expect(ecran.getByRole("heading", { level: 2, name: TITRE_DE_LA_SECTION })).toHaveCount(0);
 });
 
-const CODE_DE_MATIERE: Readonly<Record<string, { code: string; signe: string }>> = {
-  "français": { code: "francais", signe: "Aa" },
-  maths: { code: "maths", signe: "1+2" },
+const CODE_DE_MATIERE: Readonly<Record<string, { code: string }>> = {
+  "français": { code: "francais" },
+  maths: { code: "maths" },
 };
 
 Then(
@@ -106,8 +107,8 @@ Then(
     const pastille = pastilleDe(ecran, nom);
     await expect(pastille).toHaveCount(1, { timeout: DELAI_D_UN_APPEL_SERVEUR_MS });
     await expect(pastille).toHaveAttribute("data-matiere", attendue.code);
-    // L'icône est décorative : masquée aux lecteurs d'écran, elle ne porte que le signe de la matière.
-    await expect(pastille.locator('[aria-hidden="true"]')).toHaveText(attendue.signe);
+    // Depuis #217, l'icône est le pictogramme de la matière, décoratif, dans sa couleur de matière.
+    await verifierLeDessinEtLaCouleur(pastille, attendue.code);
   },
 );
 

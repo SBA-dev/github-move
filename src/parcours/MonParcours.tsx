@@ -21,6 +21,7 @@ import {
   annonceDeLaLeconDUneClasseAuDessus, AUCUNE_LECON_POUR_LA_CLASSE, compteurDuParcours, libelleDeLOnglet,
   SOUS_TITRE_DU_PARCOURS, titreDesLeconsDejaReussies,
 } from "./textes-du-parcours.ts";
+import { habillageDeLaMatiere, PictogrammeDeMatiere } from "../matieres/index.ts";
 import { DessinDuParcours } from "./DessinDuParcours.tsx";
 import { BoutonDeLecon } from "./BoutonDeLecon.tsx";
 import { RepereDuDefi } from "./RepereDuDefi.tsx";
@@ -127,7 +128,7 @@ function ParcoursDuNiveau(
     <>
       <OngletsDesMatieres matieres={matieres} ouverte={ouverte.code} onChoisir={onChoisirLaMatiere} />
       <div role="tabpanel" id="parcours-de-la-matiere" aria-labelledby={`onglet-${ouverte.code}`} className="parcours-de-la-matiere">
-        <h3 data-testid="titre-du-parcours">{ouverte.libelle} · {niveau.valeur}</h3>
+        <h3 className="titre-du-parcours" data-testid="titre-du-parcours"><PictogrammeDeMatiere matiere={ouverte.code} />{ouverte.libelle} · {niveau.valeur}</h3>
         <LeconsDuParcours
           key={ouverte.code}
           parcours={parcours}
@@ -181,6 +182,8 @@ function OngletsDesMatieres({ matieres, ouverte, onChoisir }: PropsDesOnglets) {
           type="button"
           role="tab"
           id={`onglet-${matiere.code}`}
+          data-matiere={matiere.code}
+          style={habillageDeLaMatiere(matiere.code)}
           aria-selected={matiere.code === ouverte}
           aria-controls="parcours-de-la-matiere"
           tabIndex={matiere.code === ouverte ? 0 : -1}
@@ -190,6 +193,7 @@ function OngletsDesMatieres({ matieres, ouverte, onChoisir }: PropsDesOnglets) {
           }}
           onClick={() => onChoisir(matiere.code)}
         >
+          <PictogrammeDeMatiere matiere={matiere.code} />
           {libelleDeLOnglet(matiere.code)}
         </button>
       ))}

@@ -436,10 +436,14 @@ async function hauteurDe(element: Locator, nom: string): Promise<number> {
 }
 
 Then(
-  /^le bouton d'accès à l'écran et chaque bouton « Écouter » mesurent au moins 44 px de haut$/,
+  /^le bouton d'accès à l'écran, chaque commande de l'en-tête et chaque bouton « Écouter » mesurent au moins 44 px de haut$/,
   async ({ page }) => {
     // La bulle du personnage guide n'apparaît qu'une fois les lectures de l'écran terminées.
     await expect(page.getByTestId("parole")).toBeVisible({ timeout: DELAI_D_UN_APPEL_SERVEUR_MS });
+    // #184 : sur les écrans du dock, les commandes de l'en-tête (profil, son, « Parent ») remplacent « Retour ».
+    const commandes = await page.getByRole("banner").getByRole("button").all();
+    expect(commandes.length).toBeGreaterThan(0);
+    for (const commande of commandes) expect(await hauteurDe(commande, "commande de l'en-tête")).toBeGreaterThanOrEqual(44);
     const boutons = await page.getByRole("button", { name: "Écouter", exact: true }).all();
     expect(boutons.length).toBeGreaterThan(0);
     for (const bouton of boutons) expect(await hauteurDe(bouton, "Écouter")).toBeGreaterThanOrEqual(44);

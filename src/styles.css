@@ -12,13 +12,7 @@
   --texte-doux: #4a4a5e;
   --contour: #33304a;
   --sur-principale: #ffffff;
-  /* Pastilles de matière : chacune atteint au moins 4,7:1 sous le texte blanc. */
-  --matiere-francais: #ce3970;
-  --matiere-maths: #2f6fd1;
-  --matiere-sciences: #197e8a;
-  --matiere-histoire: #9e6725;
-  --matiere-anglais: #7a4fd6;
-  --matiere-emc: #2d8254;
+  /* Couleurs de matière : src/matieres/couleurs-des-matieres.ts (#217), posées par --couleur-de-la-matiere. */
 
   --avertissement-fond: #fff3cd;
   --surbrillance: #ffd23f;
@@ -1419,13 +1413,6 @@ button.lecon-du-parcours[data-etat="prochaine"] { border-color: var(--principale
   text-align: left;
   overflow-wrap: anywhere;
 }
-.icone-de-matiere { display: inline-flex; flex: none; align-items: center; justify-content: center; width: 36px; height: 36px; border-radius: 50%; color: var(--sur-principale); font-size: .8rem; font-weight: 800; }
-.icone-de-matiere[data-matiere="francais"] { background: var(--matiere-francais); }
-.icone-de-matiere[data-matiere="maths"] { background: var(--matiere-maths); }
-.icone-de-matiere[data-matiere="sciences"] { background: var(--matiere-sciences); }
-.icone-de-matiere[data-matiere="histoire"] { background: var(--matiere-histoire); }
-.icone-de-matiere[data-matiere="anglais"] { background: var(--matiere-anglais); }
-.icone-de-matiere[data-matiere="emc"] { background: var(--matiere-emc); }
 .phrase-sans-badge { margin: 0; padding: 6px 14px; border-radius: var(--rayon); background: var(--surface-voilee); font-weight: 700; overflow-wrap: anywhere; }
 [data-mode-dys="true"] :is(.pastille-de-badge, .phrase-sans-badge, .pour-le-badge) { overflow-wrap: anywhere; line-height: inherit; }
 .pour-le-badge { display: grid; justify-items: center; gap: 4px; max-width: 100%; padding: 8px 16px; border: 3px solid var(--contour); border-radius: var(--rayon); background: var(--surface-dense); overflow-wrap: anywhere; animation: arrivee-d-un-objet .4s ease-out; }
@@ -1820,3 +1807,15 @@ button.lecon-du-parcours[data-etat="prochaine"] { border-color: var(--principale
   .seance:has(.boite-a-jetons) .guide-et-parole[data-en-question] { --taille-de-la-scene-de-reponse-fausse: 64px; }
   .seance:has(.addition-posee) .guide-et-parole[data-en-question] { --taille-du-personnage-guide: 40px; --hauteur-de-la-zone-de-parole: 40px; --marge-de-la-bulle-en-question: 4px 10px; --corps-de-la-bulle-en-question: 1rem; }
 }
+
+/* Couleur et pictogramme de matière (#217) : le dessin accompagne toujours le nom, la couleur ne porte rien seule. */
+.pictogramme-de-matiere { flex: none; width: 2.25rem; height: 2.25rem; vertical-align: middle; }
+button.tuile[data-matiere] { border-left: 8px solid var(--couleur-de-la-matiere); }
+button.tuile[data-matiere] .pictogramme-de-matiere { width: 3rem; height: 3rem; }
+button.lecon-du-parcours[data-matiere] { justify-content: flex-start; border-left: 8px solid var(--couleur-de-la-matiere); }
+button.lecon-du-parcours[data-matiere] .titre-de-la-lecon { flex: 1 1 auto; min-width: 0; }
+.onglets-des-matieres [role="tab"][data-matiere] { display: inline-flex; align-items: center; gap: 6px; padding-inline-start: 6px; }
+.onglets-des-matieres [role="tab"][data-matiere] .pictogramme-de-matiere { width: 1.75rem; height: 1.75rem; }
+.onglets-des-matieres [role="tab"][data-matiere][aria-selected="true"] { background: var(--couleur-de-la-matiere); }
+.grande-tuile .matiere-et-niveau, .page-de-la-lecon .niveau-et-matiere, .titre-du-parcours { display: inline-flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 8px; }
+.pastille-de-badge .pictogramme-de-matiere { width: 2.25rem; height: 2.25rem; }
